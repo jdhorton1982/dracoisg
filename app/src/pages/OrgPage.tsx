@@ -13,7 +13,7 @@ interface Org {
 interface Member { user_id: string; role: OrgRole; status: string; created_at: string;
   profile: { email: string; full_name: string | null } | null }
 interface Invitation { id: string; email: string; role: OrgRole; status: string; expires_at: string }
-interface Module { key: string; name: string; category: string; status: string; standalone_url: string | null }
+interface Module { key: string; name: string; category: string; status: string; standalone_url: string | null; description: string | null }
 interface OrgModule { module_key: string; source: string; active: boolean; ends_at: string | null }
 interface AuditRow { id: number; created_at: string; action: string; actor_id: string | null;
   target_type: string | null; target_id: string | null; details: Record<string, unknown>; aal: string | null }
@@ -82,7 +82,7 @@ function Modules({ org }: { org: Org }) {
   const [catalog, setCatalog] = useState<Module[]>([]);
   const [mine, setMine] = useState<OrgModule[]>([]);
   useEffect(() => {
-    supabase.from('modules').select('key,name,category,status,standalone_url').order('sort_order')
+    supabase.from('modules').select('key,name,category,status,standalone_url,description').neq('status', 'retired').order('sort_order')
       .then(({ data }) => setCatalog(data ?? []));
     supabase.from('org_modules').select('module_key,source,active,ends_at').eq('org_id', org.id)
       .then(({ data }) => setMine(data ?? []));
@@ -108,6 +108,7 @@ function Modules({ org }: { org: Org }) {
                   <span className="dr-appicon dr-appicon--lg" style={{ background: appIcon(m.key).color }}>{appIcon(m.key).initials}</span>
                   <div>
                     <div className="module-name">{m.name}</div>
+                    {m.description && <div className="module-desc">{m.description}</div>}
                     {active ? <span className="dr-badge">On · {active.source}</span>
                       : m.status === 'development' ? <span className="dr-badge dr-badge--pilot">Coming soon</span>
                       : <span className="small muted">Not included</span>}
