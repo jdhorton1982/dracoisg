@@ -2,13 +2,41 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
+import { OrgProvider, useOrg } from './lib/org';
+import { applyTheme } from './lib/theme';
 import { Shell } from './components/Shell';
 import { SignIn } from './pages/SignIn';
 import { MfaVerify } from './pages/MfaVerify';
 import { Security } from './pages/Security';
 import { Home } from './pages/Home';
 import { OrgPage } from './pages/OrgPage';
+import { Dashboard } from './pages/Dashboard';
+import { Onboarding } from './pages/Onboarding';
 import './styles.css';
+
+applyTheme();
+
+function SignedIn() {
+  const { loaded, orgs } = useOrg();
+  if (!loaded) return <div className="dr-root center muted">Loading…</div>;
+  // First run: no company yet → onboarding (create or join).
+  if (orgs.length === 0) {
+    return <Routes><Route path="*" element={<Onboarding />} /></Routes>;
+  }
+  const anyOpen = orgs.some((o) => o.accessible);
+  return (
+    <Shell>
+      <Routes>
+        <Route path="/" element={anyOpen ? <Dashboard /> : <Navigate to="/orgs" replace />} />
+        <Route path="/orgs" element={<Home />} />
+        <Route path="/welcome" element={<Onboarding />} />
+        <Route path="/security" element={<Security />} />
+        <Route path="/org/:orgId/*" element={<OrgPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Shell>
+  );
+}
 
 function Gate() {
   const { loading, session, currentLevel, nextLevel } = useAuth();
@@ -16,16 +44,7 @@ function Gate() {
   if (!session) return <SignIn />;
   // A user with a verified authenticator must complete it on every sign-in.
   if (nextLevel === 'aal2' && currentLevel !== 'aal2') return <MfaVerify />;
-  return (
-    <Shell>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/security" element={<Security />} />
-        <Route path="/org/:orgId/*" element={<OrgPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Shell>
-  );
+  return <OrgProvider><SignedIn /></OrgProvider>;
 }
 
 createRoot(document.getElementById('root')!).render(

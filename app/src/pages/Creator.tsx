@@ -118,7 +118,15 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
   const [selected, setSelected] = useState<string | null>(template.schema.fields[0]?.id ?? null);
   const [msg, setMsg] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [mode, setMode] = useState<'build' | 'preview' | 'history'>('build');
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [versions, setVersions] = useState<{ version: number; published_at: string }[]>([]);
   const fields = t.schema.fields;
+  useEffect(() => {
+    if (!t.id || mode !== 'history') return;
+    supabase.from('creator_template_versions').select('version,published_at').eq('template_id', t.id)
+      .order('version', { ascending: false }).then(({ data }) => setVersions(data ?? []));
+  }, [t.id, mode, t.current_version]);
   const sel = useMemo(() => fields.find((f) => f.id === selected) ?? null, [fields, selected]);
 
   const setFields = (fs: Field[]) => { setT({ ...t, schema: { fields: fs } }); setDirty(true); };
@@ -138,6 +146,20 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
     setFields(fs);
   };
   const remove = () => { setFields(fields.filter((f) => f.id !== selected)); setSelected(null); };
+  const duplicate = () => {
+    const i = fields.findIndex((f) => f.id === selected);
+    if (i < 0) return;
+    const copy = { ...fields[i]!, id: newId(), label: `${fields[i]!.label} (copy)` };
+    const fs = [...fields]; fs.splice(i + 1, 0, copy); setFields(fs); setSelected(copy.id);
+  };
+  const dropOn = (targetId: string) => {
+    if (!dragId || dragId === targetId) return;
+    const fs = [...fields];
+    const from = fs.findIndex((f) => f.id === dragId);
+    const [moved] = fs.splice(from, 1);
+    fs.splice(fs.findIndex((f) => f.id === targetId), 0, moved!);
+    setFields(fs); setDragId(null);
+  };
   const toggleApp = (k: string) => {
     setT({ ...t, module_keys: t.module_keys.includes(k) ? t.module_keys.filter((x) => x !== k) : [...t.module_keys, k] });
     setDirty(true);
@@ -173,7 +195,26 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
       <div className="row between">
         <button className="link" onClick={() => { if (!dirty || confirm('Leave without saving?')) onClose(); }}>← Back to Creator</button>
         {msg && <span className={msg.kind === 'error' ? 'error' : 'info'}>{msg.text}</span>}
+        <div className="seg" role="tablist" aria-label="Builder view">
+          <button role="tab" aria-selected={mode === 'build'} onClick={() => setMode('build')}>Build</button>
+          <button role="tab" aria-selected={mode === 'preview'} onClick={() => setMode('preview')}>Preview</button>
+          <button role="tab" aria-selected={mode === 'history'} onClick={() => setMode('history')} disabled={!t.id}>Versions</button>
+        </div>
       </div>
+      {mode === 'preview' && <Preview t={t} />}
+      {mode === 'history' && (
+        <section className="card">
+          <h2>Published versions</h2>
+          {versions.length === 0 ? <p className="muted">Not published yet.</p> : (
+            <table><thead><tr><th>Version</th><th>Published</th></tr></thead><tbody>
+              {versions.map((v) => <tr key={v.version}><td><span className="dr-badge">v{v.version}</span></td>
+                <td>{new Date(v.published_at).toLocaleString()}</td></tr>)}
+            </tbody></table>
+          )}
+          <p className="muted small">Records filled in the field keep the version they were filled on, so an audit shows exactly what the inspector saw.</p>
+        </section>
+      )}
+      {mode === 'build' && (
       <div className="dr-creator">
         <div className="dr-panel">
           <p className="dr-panel__label">Add a field</p>
@@ -196,13 +237,19 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
               : <span className="dr-badge dr-badge--pilot">Draft</span>}
           </div>
           {fields.map((f) => (
-            <div key={f.id} className={`dr-block ${f.type === 'section' ? 'dr-block--section' : ''}`}
-              aria-selected={f.id === selected} role="button" tabIndex={0}
+            <div key={f.id} className={`dr-block ${f.type === 'section' ? 'dr-block--section' : ''} ${dragId === f.id ? 'dragging' : ''}`}
+              aria-selected={f.id === selected} role="button" tabIndex={0} draggable={canEdit}
+              onDragStart={() => setDragId(f.id)} onDragEnd={() => setDragId(null)}
+              onDragOver={(e) => e.preventDefault()} onDrop={() => dropOn(f.id)}
               onClick={() => setSelected(f.id)} onKeyDown={(e) => { if (e.key === 'Enter') setSelected(f.id); }}>
               <b>{f.label}</b><span>{hintOf(f.type)}{f.required ? ' · required' : ''}</span>
             </div>
           ))}
-          <div className="dr-drop">{fields.length ? 'Pick a field on the left to add it here' : 'Start by picking a field on the left'}</div>
+          <div className="dr-drop">{fields.length ? 'Pick a field on the left to add it · drag fields to reorder' : 'Start by picking a field on the left'}</div>
+          <label className="desc">Instructions for the person filling it in
+            <textarea rows={2} maxLength={1000} disabled={!canEdit} value={t.description ?? ''}
+              onChange={(e) => { setT({ ...t, description: e.target.value }); setDirty(true); }}
+              placeholder={t.kind === 'checklist' ? 'e.g. Walk the line before hydro; every item must be Pass or N/A.' : 'e.g. One form per weld, filled at the time of inspection.'} /></label>
         </div>
 
         <div className="dr-panel dr-props">
@@ -234,6 +281,7 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
                 <div className="row">
                   <button className="btn" onClick={() => move(-1)}>Move up</button>
                   <button className="btn" onClick={() => move(1)}>Move down</button>
+                  <button className="btn" onClick={duplicate}>Duplicate</button>
                   <button className="link danger" onClick={remove}>Remove</button>
                 </div>
               )}
@@ -261,6 +309,61 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
           )}
         </div>
       </div>
+      )}
     </div>
+  );
+}
+
+/** How the form looks to the person filling it in (nothing is saved here). */
+function Preview({ t }: { t: Template }) {
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const set = (id: string, v: string) => setVals({ ...vals, [id]: v });
+  return (
+    <section className="card preview">
+      <div className="row between">
+        <h2 style={{ margin: 0 }}>{t.name || 'Untitled'}</h2>
+        <span className="dr-badge dr-badge--free">Preview — nothing is saved</span>
+      </div>
+      {t.description && <p className="muted" style={{ marginTop: 6 }}>{t.description}</p>}
+      <div className="stack" style={{ marginTop: 12 }}>
+        {t.schema.fields.map((f) => {
+          const req = f.required ? <span className="req" aria-label="required"> *</span> : null;
+          switch (f.type) {
+            case 'section':
+              return <h3 key={f.id} className="pv-section">{f.label}</h3>;
+            case 'passfail':
+              return (
+                <fieldset key={f.id} className="pv-pf">
+                  <legend>{f.label}{req}</legend>
+                  {['Pass', 'Fail', 'N/A'].map((o) => (
+                    <button type="button" key={o} aria-pressed={vals[f.id] === o} onClick={() => set(f.id, o)}
+                      className={`pf ${vals[f.id] === o ? `on ${o === 'Fail' ? 'fail' : ''}` : ''}`}>{o}</button>
+                  ))}
+                </fieldset>
+              );
+            case 'picklist':
+              return <label key={f.id}><span>{f.label}{req}</span><select value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)}>
+                <option value="">Choose…</option>{(f.options ?? []).filter(Boolean).map((o) => <option key={o}>{o}</option>)}</select></label>;
+            case 'date':
+              return <label key={f.id}><span>{f.label}{req}</span><input type="date" value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
+            case 'number':
+              return <label key={f.id}><span>{f.label}{req}</span><input inputMode="decimal" value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
+            case 'weld_number':
+            case 'heat_number':
+              return <label key={f.id}><span>{f.label}{req}</span><input className="mono-input" placeholder={f.type === 'weld_number' ? 'Search weld log… e.g. L4-W-0217' : 'Search MTRs… e.g. HT-55821'}
+                value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
+            case 'photo':
+              return <div key={f.id} className="pv-box"><b>{f.label}{req}</b><span>Tap to take or attach a photo</span></div>;
+            case 'signature':
+              return <div key={f.id} className="pv-box sig"><b>{f.label}{req}</b><span>Sign here</span></div>;
+            case 'hold_point':
+              return <div key={f.id} className="pv-box hold"><b>Hold point · {f.label}</b><span>Work stops until this is signed off</span></div>;
+            default:
+              return <label key={f.id}><span>{f.label}{req}</span><input value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
+          }
+        })}
+        {t.schema.fields.length === 0 && <p className="muted">Add fields in Build to see them here.</p>}
+      </div>
+    </section>
   );
 }

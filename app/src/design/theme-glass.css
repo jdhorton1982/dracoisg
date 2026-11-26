@@ -1,0 +1,60 @@
+/* Draco Glass theme — frosted panels over a deep navy/teal ground.
+   Swaps the design-system tokens, so every dr- component and page follows.
+   Turned on by class "theme-glass" on <html>. Light theme = no class. */
+.theme-glass {
+  --surface-page: transparent;
+  --surface-card: rgba(255, 255, 255, 0.07);
+  --surface-subtle: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.1);
+  --surface-dark: rgba(255, 255, 255, 0.06);
+  --surface-dark-raised: rgba(255, 255, 255, 0.14);
+  --surface-dark-hover: rgba(255, 255, 255, 0.09);
+  --ink: #ffffff;
+  --text: #dbe1ea;
+  --text-muted: #a9b3c2;
+  --text-disabled: #6b7686;
+  --text-on-dark: #c5cbd6;
+  --text-on-dark-label: #8f9aab;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-subtle: rgba(255, 255, 255, 0.09);
+  --line-control: rgba(255, 255, 255, 0.2);
+  --line-dashed: rgba(255, 255, 255, 0.24);
+  --primary: #b9ccff;
+  --primary-soft: rgba(185, 204, 255, 0.16);
+  --status-success-bg: rgba(95, 211, 160, 0.16);
+  --status-success-fg: #7ee2b5;
+  --status-warning-bg: rgba(255, 179, 138, 0.16);
+  --status-warning-fg: #ffc6a6;
+  --dot-critical: #ff6b5e;
+  --dot-warning: #ffb38a;
+  --dot-ok: #5fd3a0;
+  --shadow-lift: 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-tile-hover: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+}
+html.theme-glass, .theme-glass body {
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(29, 58, 138, 0.9), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(14, 112, 144, 0.45), transparent 60%),
+    linear-gradient(160deg, #0b1222 0%, #101828 45%, #13204a 100%);
+  background-attachment: fixed;
+  color-scheme: dark;
+}
+/* frosted panels */
+.theme-glass .card, .theme-glass .dr-panel, .theme-glass .dr-canvas, .theme-glass .dr-tile,
+.theme-glass .dr-kpi, .theme-glass .dr-app__top, .theme-glass .dr-app__rail, .theme-glass .module {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.theme-glass .card, .theme-glass .dr-panel, .theme-glass .dr-canvas { border-radius: 20px; }
+.theme-glass .dr-app { background: transparent; }
+.theme-glass .dr-app__rail { margin: 12px 0 12px 12px; border: 1px solid var(--line); border-radius: 20px; }
+.theme-glass .dr-app__top { margin: 12px 12px 0; border: 1px solid var(--line); border-radius: 16px; }
+/* primary buttons: white on glass */
+.theme-glass .btn.primary, .theme-glass .dr-btn--primary { background: #ffffff; border-color: #ffffff; color: #101828; }
+.theme-glass .dr-root a:hover { color: #ffffff; }
+.theme-glass input:not([type="checkbox"]), .theme-glass select, .theme-glass textarea { background: rgba(0, 0, 0, 0.25); color: #ffffff; }
+.theme-glass .dr-brand__mark { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .theme-glass .dr-app__rail { margin: 8px 8px 0; }
+  .theme-glass .dr-app__top { margin: 8px 8px 0; }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { useOrg } from '../lib/org';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 
 interface OrgAccess {
@@ -15,6 +16,7 @@ const slugify = (s: string) =>
 export function Home() {
   const { hasVerifiedFactor } = useAuth();
   const navigate = useNavigate();
+  const { reload: reloadOrgs, setCurrent } = useOrg();
   const [orgs, setOrgs] = useState<OrgAccess[]>([]);
   const [invites, setInvites] = useState<Invite[]>([]);
   const [name, setName] = useState('');
@@ -38,12 +40,15 @@ export function Home() {
     setError('');
     const { data, error } = await supabase.rpc('create_organization', { p_name: name, p_slug: slug });
     if (error) return setError(error.code === '23505' ? 'That short name is taken — try another.' : errorText(error));
-    navigate(`/org/${data.id}`);
+    setCurrent(data.id);
+    await reloadOrgs();
+    navigate('/');
   }
 
   async function accept(id: string) {
     const { error } = await supabase.rpc('accept_invitation', { p_invitation: id });
     if (error) return setError(errorText(error));
+    await reloadOrgs();
     load();
   }
 
@@ -76,7 +81,7 @@ export function Home() {
               </div>
             </div>
             {o.accessible ? (
-              <Link className="btn" to={`/org/${o.org_id}`}>Open</Link>
+              <button className="btn" onClick={() => { setCurrent(o.org_id); navigate('/'); }}>Open</button>
             ) : (
               <Link className="btn warn" to="/security">
                 {hasVerifiedFactor ? 'Verify MFA to open' : 'Set up MFA to open'}

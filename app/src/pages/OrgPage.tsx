@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
 import { Creator } from './Creator';
+import { useOrg } from '../lib/org';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -23,6 +24,8 @@ export function OrgPage() {
   const [org, setOrg] = useState<Org | null>(null);
   const [myRole, setMyRole] = useState<OrgRole | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const { setCurrent } = useOrg();
+  useEffect(() => { if (orgId) setCurrent(orgId); }, [orgId, setCurrent]);
 
   const load = useCallback(async () => {
     const [o, m] = await Promise.all([

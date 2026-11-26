@@ -49,7 +49,17 @@ export function SignIn() {
   }
 
   return (
-    <div className="dr-root auth-wrap">
+    <div className="dr-root auth-wrap auth-split">
+      <section className="auth-hero" aria-hidden="false">
+        <img src="/draco-dragon-mark.png" alt="" className="auth-dragon" />
+        <h1>The QC suite for every trade on the job.</h1>
+        <p>Enter a record once, where the work happens, and never key it again.</p>
+        <ul>
+          <li>One login for Hot Pass QC, Sparky QC, IsoSketch and every Draco app</li>
+          <li>Your company's forms, built once in Creator, used everywhere</li>
+          <li>Auditor seats are free · export everything, any time</li>
+        </ul>
+      </section>
       <div className="card auth-card">
         <div className="auth-brand">
           <span className="dr-brand__mark"><img src="/draco-dragon-mark.png" alt="" /></span>
