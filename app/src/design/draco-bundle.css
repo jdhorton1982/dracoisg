@@ -1,0 +1,145 @@
+/* Draco Industrial — component styles, taken from the dracoisg.com stylesheet.
+   Every value is a token from tokens.json; classes are prefixed dr- so they
+   can sit beside an app's own CSS. */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap");
+
+.dr-root { background: var(--surface-page); color: var(--text); font: 400 17px/1.6 var(--font-body); }
+.dr-root *, .dr-root *::before, .dr-root *::after { box-sizing: border-box; }
+.dr-root a { color: var(--primary); }
+.dr-root a:hover { color: var(--signal-red); }
+.dr-root :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-xs); }
+.dr-root h1, .dr-root h2, .dr-root h3 { font-family: var(--font-display); color: var(--ink); letter-spacing: -0.02em; line-height: 1.08; margin: 0; }
+
+/* Button */
+.dr-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: 46px; padding: 0 20px; border-radius: var(--radius-md); font: 600 15px/1 var(--font-body); text-decoration: none; border: 1px solid var(--line-control); color: var(--ink); background: var(--surface-card); cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.dr-btn:hover { color: var(--ink); box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+.dr-btn--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.dr-btn--primary:hover { color: #fff; }
+.dr-btn--on-dark { background: var(--surface-card); border-color: var(--surface-card); color: var(--ink); }
+
+/* Pill (eyebrow) */
+.dr-pill { display: inline-flex; gap: var(--space-8); align-items: center; font: 500 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--primary); background: var(--primary-soft); padding: 8px 12px; border-radius: var(--radius-pill); }
+
+/* Badge */
+.dr-badge { display: inline-block; font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: var(--radius-xs); background: var(--status-success-bg); color: var(--status-success-fg); }
+.dr-badge--pilot { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+.dr-badge--free { background: var(--primary-soft); color: var(--primary); }
+
+/* App icon + tile */
+.dr-appicon { width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font: 700 11px var(--font-display); color: #fff; flex: 0 0 auto; }
+.dr-appicon--lg { width: 52px; height: 52px; border-radius: 14px; font-size: 16px; }
+.dr-tile { background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-24); display: flex; flex-direction: column; gap: var(--space-12); transition: border-color .15s, box-shadow .15s; }
+.dr-tile:hover { border-color: var(--primary); box-shadow: var(--shadow-tile-hover); }
+.dr-tile h3 { font-size: 22px; font-weight: 600; }
+.dr-tile__trade { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+.dr-tile p { margin: 0; font-size: 16px; line-height: 1.5; flex-grow: 1; }
+.dr-tile a { font-weight: 600; text-decoration: none; font-size: 15px; }
+.dr-tile--bench { background: none; border: 1.5px dashed var(--line-dashed); }
+
+/* Nav */
+.dr-nav { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
+.dr-nav a { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--text); padding: 10px 14px; border-radius: var(--radius-sm); }
+.dr-nav a:hover { background: var(--surface-hover); color: var(--ink); }
+.dr-nav a[aria-current="page"] { color: var(--primary); background: var(--primary-soft); }
+.dr-brand { display: flex; align-items: center; gap: var(--space-12); text-decoration: none; }
+.dr-brand__mark { width: 48px; height: 48px; border-radius: var(--radius-lg); background: var(--surface-dark); display: flex; align-items: center; justify-content: center; }
+.dr-brand__mark img { height: 38px; width: auto; }
+.dr-brand b { font: 700 21px/1 var(--font-display); color: var(--ink); display: block; }
+.dr-brand small { display: block; font: 500 13px/1.2 var(--font-body); color: var(--text-muted); margin-top: 3px; }
+
+/* KPI */
+.dr-kpi { border: 1px solid var(--line-subtle); border-radius: var(--radius-lg); padding: 14px 16px; background: var(--surface-card); }
+.dr-kpi span { font-size: 13px; color: var(--text-muted); }
+.dr-kpi b { display: block; font: 600 28px/1.2 var(--font-display); color: var(--ink); }
+
+/* Audit flag */
+.dr-flag { display: flex; align-items: center; gap: var(--space-12); padding: 12px 0; border-top: 1px solid var(--line-subtle); font-size: 15px; }
+.dr-flag__dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; background: var(--dot-ok); }
+.dr-flag__dot--critical { background: var(--dot-critical); }
+.dr-flag__dot--warning { background: var(--dot-warning); }
+.dr-flag em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+/* Suite sidebar (dark shell) */
+.dr-side { background: var(--surface-dark); color: var(--text-on-dark); padding: 20px 14px; display: flex; flex-direction: column; gap: var(--space-4); }
+.dr-side__head { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; color: #fff; font: 600 16px var(--font-display); }
+.dr-side__head img { height: 28px; width: auto; }
+.dr-side__label { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-on-dark-label); padding: 10px 8px 6px; }
+.dr-side__item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: var(--radius-sm); font: 500 14px var(--font-body); border: 0; background: none; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.dr-side__item:hover { background: var(--surface-dark-hover); color: #fff; }
+.dr-side__item[aria-pressed="true"] { background: var(--surface-dark-raised); color: #fff; }
+
+/* Form */
+.dr-field label { display: block; font-weight: 600; font-size: 14px; color: var(--ink); margin-bottom: 6px; }
+.dr-field input, .dr-field select, .dr-field textarea { width: 100%; font: 400 16px/1.4 var(--font-body); padding: 12px 14px; border: 1px solid var(--line-control); border-radius: var(--radius-md); background: var(--surface-card); color: var(--ink); }
+.dr-field input:focus, .dr-field select:focus, .dr-field textarea:focus { border-color: var(--primary); }
+.dr-confirm { padding: 14px 16px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--ink); font-size: 15px; }
+
+/* Facts table */
+.dr-facts { background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.dr-facts div { display: grid; grid-template-columns: 10em 1fr; border-top: 1px solid var(--line-subtle); }
+.dr-facts div:first-child { border-top: 0; }
+.dr-facts span { padding: 13px 18px; font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); background: var(--surface-subtle); border-right: 1px solid var(--line-subtle); }
+.dr-facts strong { padding: 12px 18px; font-weight: 500; color: var(--ink); }
+
+/* CTA band */
+.dr-cta { background: var(--surface-dark); border-radius: var(--radius-xl); padding: 40px; display: flex; justify-content: space-between; align-items: center; gap: var(--space-32); flex-wrap: wrap; color: var(--text-on-dark); }
+.dr-cta h2 { color: #fff; font-size: 34px; margin-bottom: 12px; }
+.dr-cta p { margin: 0 0 24px; font-size: 18px; }
+.dr-cta img { height: 130px; width: auto; }
+
+/* ===== Inside the apps =====================================================
+   Every Draco app (and the Draco Suite shell) uses this one frame:
+   dark Control Rail on the left, a top bar, and the work area. */
+
+/* App shell (Control Rail) */
+.dr-app { display: grid; grid-template-columns: 248px 1fr; grid-template-rows: 60px 1fr; min-height: 100vh; background: var(--surface-page); font: 400 15px/1.5 var(--font-body); color: var(--text); }
+.dr-app__rail { grid-row: 1 / 3; background: var(--surface-dark); color: var(--text-on-dark); padding: 16px 12px; display: flex; flex-direction: column; gap: var(--space-4); }
+.dr-app__brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px; color: #fff; font: 600 15px/1.2 var(--font-display); }
+.dr-app__brand img { height: 28px; width: auto; }
+.dr-app__brand small { display: block; font: 500 11px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-on-dark-label); }
+.dr-app__top { display: flex; align-items: center; gap: var(--space-12); padding: 0 24px; background: var(--surface-card); border-bottom: 1px solid var(--line); }
+.dr-app__crumbs { font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.dr-app__crumbs b { color: var(--ink); font-weight: 500; }
+.dr-app__spacer { flex: 1; }
+.dr-app__main { padding: 24px; min-width: 0; }
+.dr-app__title { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); }
+.dr-app__title h1 { font-size: 28px; font-weight: 600; }
+.dr-select { font: 600 14px var(--font-body); color: var(--ink); background: var(--surface-subtle); border: 1px solid var(--line-control); border-radius: var(--radius-sm); padding: 8px 12px; }
+.dr-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font: 700 12px var(--font-display); }
+
+/* Tabs — every app shows the same tab row; Creator is always the last tab */
+.dr-tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--line); margin-bottom: var(--space-24); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.dr-tabs a, .dr-tabs button { font: 600 14px var(--font-body); color: var(--text-muted); text-decoration: none; padding: 10px 14px; border: 0; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.dr-tabs a:hover, .dr-tabs button:hover { color: var(--ink); }
+.dr-tabs [aria-current="page"], .dr-tabs [aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.dr-tabs__creator { margin-left: auto; }
+
+/* Creator (shared builder for forms, checklists and report templates) */
+.dr-creator { display: grid; grid-template-columns: 220px 1fr 260px; gap: var(--space-16); align-items: start; }
+.dr-panel { background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-16); }
+.dr-panel__label { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
+.dr-palette { display: flex; flex-direction: column; gap: 6px; }
+.dr-palette button { display: flex; align-items: center; gap: 10px; text-align: left; font: 500 14px var(--font-body); color: var(--ink); background: var(--surface-subtle); border: 1px solid var(--line-subtle); border-radius: var(--radius-sm); padding: 8px 10px; cursor: grab; }
+.dr-palette button:hover { border-color: var(--primary); }
+.dr-palette i { font: 500 11px var(--font-mono); color: var(--primary); width: 22px; font-style: normal; }
+.dr-canvas { background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-24); display: flex; flex-direction: column; gap: var(--space-12); }
+.dr-canvas__head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line-subtle); padding-bottom: var(--space-12); }
+.dr-canvas__head h2 { font-size: 20px; font-weight: 600; }
+.dr-block { border: 1px solid var(--line-subtle); border-radius: var(--radius-sm); padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; background: var(--surface-card); }
+.dr-block b { color: var(--ink); font-weight: 600; font-size: 14px; }
+.dr-block span { font: 500 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.dr-block[aria-selected="true"] { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.dr-block--section { background: var(--surface-subtle); }
+.dr-drop { border: 1.5px dashed var(--line-dashed); border-radius: var(--radius-sm); padding: 12px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.dr-props { display: flex; flex-direction: column; gap: var(--space-12); }
+.dr-props .dr-field input, .dr-props .dr-field select { padding: 8px 10px; font-size: 14px; }
+.dr-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.dr-uses { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@media (max-width: 1100px) { .dr-creator { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .dr-app { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+  .dr-app__rail { grid-row: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .dr-app__main { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .dr-btn, .dr-tile { transition: none; } }

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
+import { appIcon } from '../lib/apps';
+import { Creator } from './Creator';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -43,17 +45,28 @@ export function OrgPage() {
 
   return (
     <div className="page">
-      <h1>{org.name}</h1>
-      <nav className="tabs">
-        <NavLink to="modules">Modules</NavLink>
+      <div className="dr-app__title">
+        <span className="dr-brand__mark"><img src="/draco-dragon-mark.png" alt="" /></span>
+        <div>
+          <h1 style={{ margin: 0 }}>{org.name}</h1>
+          <span className="dr-app__crumbs">
+            {org.plan_type === 'suite' ? 'Draco Suite' : org.plan_type === 'single_app' ? 'Single app' : 'No plan yet'}
+            {org.require_mfa ? ' · MFA required' : ''}
+          </span>
+        </div>
+      </div>
+      <nav className="dr-tabs" aria-label={org.name}>
+        <NavLink to="modules">Apps</NavLink>
         <NavLink to="members">Members</NavLink>
         {isAdmin && <NavLink to="settings">Security settings</NavLink>}
         {isAdmin && <NavLink to="audit">Audit log</NavLink>}
+        <NavLink to="creator" className="dr-tabs__creator">Creator</NavLink>
       </nav>
       <Routes>
         <Route index element={<Navigate to="modules" replace />} />
         <Route path="modules" element={<Modules org={org} />} />
         <Route path="members" element={<Members org={org} myRole={myRole} />} />
+        <Route path="creator" element={<Creator orgId={org.id} myRole={myRole} />} />
         {isAdmin && <Route path="settings" element={<Settings org={org} onSaved={load} />} />}
         {isAdmin && <Route path="audit" element={<Audit org={org} />} />}
         <Route path="*" element={<Navigate to="modules" replace />} />
@@ -88,10 +101,13 @@ function Modules({ org }: { org: Org }) {
             {catalog.filter((m) => m.category === cat).map((m) => {
               const active = on.get(m.key);
               return (
-                <div key={m.key} className={`module ${active ? 'on' : ''}`}>
-                  <div className="module-name">{m.name}</div>
-                  <div className="small muted">
-                    {active ? `On · ${active.source}` : m.status === 'development' ? 'Coming soon' : 'Not included'}
+                <div key={m.key} className={`module ${active ? '' : 'off'}`}>
+                  <span className="dr-appicon dr-appicon--lg" style={{ background: appIcon(m.key).color }}>{appIcon(m.key).initials}</span>
+                  <div>
+                    <div className="module-name">{m.name}</div>
+                    {active ? <span className="dr-badge">On · {active.source}</span>
+                      : m.status === 'development' ? <span className="dr-badge dr-badge--pilot">Coming soon</span>
+                      : <span className="small muted">Not included</span>}
                   </div>
                 </div>
               );

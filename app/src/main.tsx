@@ -12,7 +12,7 @@ import './styles.css';
 
 function Gate() {
   const { loading, session, currentLevel, nextLevel } = useAuth();
-  if (loading) return <div className="center muted">Loading…</div>;
+  if (loading) return <div className="dr-root center muted">Loading…</div>;
   if (!session) return <SignIn />;
   // A user with a verified authenticator must complete it on every sign-in.
   if (nextLevel === 'aal2' && currentLevel !== 'aal2') return <MfaVerify />;

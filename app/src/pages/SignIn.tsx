@@ -49,10 +49,13 @@ export function SignIn() {
   }
 
   return (
-    <div className="auth-wrap">
+    <div className="dr-root auth-wrap">
       <div className="card auth-card">
-        <div className="brand big"><span className="brand-mark">D</span><span>Draco Industrial Software Group</span></div>
-        <p className="muted">One login · every QC app</p>
+        <div className="auth-brand">
+          <span className="dr-brand__mark"><img src="/draco-dragon-mark.png" alt="" /></span>
+          <span><b>Draco</b><small>Industrial Software Group</small></span>
+        </div>
+        <span className="dr-pill">One login · every QC app</span>
 
         <button className="btn sso" onClick={() => oauth('azure')}>Sign in with Microsoft</button>
         <button className="btn sso" onClick={() => oauth('google')}>Sign in with Google</button>

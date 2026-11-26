@@ -30,7 +30,7 @@ export function MfaVerify() {
   }
 
   return (
-    <div className="auth-wrap">
+    <div className="dr-root auth-wrap">
       <form className="card auth-card stack" onSubmit={submit}>
         <h2>Two-step verification</h2>
         <p className="muted">Enter the 6-digit code from your authenticator app.</p>
