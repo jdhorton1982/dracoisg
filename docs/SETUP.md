@@ -5,8 +5,7 @@ Project ref: `lxpbnkqxwfqdjzgbtrrk` · Callback URL used below:
 `https://lxpbnkqxwfqdjzgbtrrk.supabase.co/auth/v1/callback`
 
 ## 1. GitHub
-1. Create an **empty private** repo `jdhorton1982/draco-core` (no README, no .gitignore).
-2. Tell Claude — it pushes this code there.
+1. Repo: `jdhorton1982/dracoisg` (created 2026-11-26) — done.
 
 ## 2. Supabase → Authentication → URL Configuration
 - **Site URL:** `https://app.dracoisg.com`
@@ -43,7 +42,7 @@ Project ref: `lxpbnkqxwfqdjzgbtrrk` · Callback URL used below:
 Supabase's built-in mailer is rate-limited and not for production. Supabase → Authentication → **SMTP Settings**: use a sender such as `no-reply@dracoisg.com` through Resend or Google Workspace SMTP. Customize the confirm / reset / invite templates with Draco branding.
 
 ## 8. Netlify + DNS
-1. Netlify → Add new site → import `jdhorton1982/draco-core` (it reads `netlify.toml`: base `app`, publish `dist`).
+1. Netlify → Add new site → import `jdhorton1982/dracoisg` (it reads `netlify.toml`: base `app`, publish `dist`).
 2. Domain management → add custom domain **app.dracoisg.com**.
 3. At the DNS host for dracoisg.com add: `CNAME  app  →  <your-site>.netlify.app`
 4. Wait for HTTPS certificate, then sign in at https://app.dracoisg.com.
