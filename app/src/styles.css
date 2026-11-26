@@ -4,6 +4,7 @@
 @import './design/tokens.css';
 @import './design/draco-bundle.css';
 @import './design/theme-glass.css';
+@import './design/theme-frost.css';
 
 body { margin: 0; background: var(--surface-page); }
 .dr-root h1 { font-size: 28px; font-weight: 600; margin-bottom: var(--space-16); }
@@ -86,7 +87,7 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; padding: 10px 8px; font: 500 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--line); }
 td { padding: 10px 8px; border-bottom: 1px solid var(--line-subtle); vertical-align: top; color: var(--ink); }
 
-@media (max-width: 760px) { .hide-sm { display: none; } .rail-foot { margin-top: 0; flex-direction: row; align-items: center; } }
+@media (max-width: 760px) { .hide-sm { display: none; } .rail-foot { margin-top: 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .dr-app__rail { min-width: 0; } .dr-app { grid-template-columns: minmax(0, 1fr); } }
 .dr-root .dr-app__rail a.dr-side__item { color: var(--text-on-dark); }
 .dr-root .dr-app__rail a.dr-side__item:hover, .dr-root .dr-app__rail a.dr-side__item.active { color: #fff; }
 
@@ -159,7 +160,7 @@ textarea { font: 400 15px/1.4 var(--font-body); padding: 10px 12px; border: 1px 
 .auth-hero li { padding-left: 26px; position: relative; }
 .auth-hero li::before { content: '✓'; position: absolute; left: 0; color: var(--dot-ok); font-weight: 700; }
 .auth-dragon { height: 96px; width: auto; padding: 14px; border-radius: 24px; background: var(--surface-dark); border: 1px solid var(--line); }
-html:not(.theme-glass) .auth-dragon { background: #101828; }
+html:not(.theme-glass):not(.theme-frost) .auth-dragon { background: #101828; }
 @media (max-width: 760px) { .auth-hero { display: none; } }
 .module { align-items: flex-start; }
 .module-desc { font-size: 13px; line-height: 1.4; color: var(--text-muted); margin: 2px 0 6px; }

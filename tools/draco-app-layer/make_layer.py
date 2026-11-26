@@ -37,15 +37,19 @@ inject = '''<!-- Draco design layer: this app on the Draco Industrial design sys
      Loaded last so it wins over the inline styles above. Remove this link (and
      the theme script) to return to the previous design, kept in legacy/LEGACY/. -->
 <script>
-try { if (localStorage.getItem('draco-theme') === 'glass') document.documentElement.classList.add('theme-glass'); } catch (e) {}
+try { var t0 = localStorage.getItem('draco-theme'); if (t0 === 'glass' || t0 === 'frost') document.documentElement.classList.add('theme-' + t0); } catch (e) {}
+var DRACO_THEMES = [['light', 'Classic'], ['glass', 'Dark glass'], ['frost', 'Light glass']];
+function dracoThemeNow() { var c = document.documentElement.classList; return c.contains('theme-glass') ? 'glass' : c.contains('theme-frost') ? 'frost' : 'light'; }
+function dracoThemeLabel() { var b = document.getElementById('draco-theme-label'), n = dracoThemeNow(); if (b) for (var i = 0; i < DRACO_THEMES.length; i++) if (DRACO_THEMES[i][0] === n) b.textContent = 'Theme: ' + DRACO_THEMES[i][1]; }
 function toggleDracoTheme() {
-  var on = !document.documentElement.classList.contains('theme-glass');
-  document.documentElement.classList.toggle('theme-glass', on);
-  try { localStorage.setItem('draco-theme', on ? 'glass' : 'light'); } catch (e) {}
-  var b = document.getElementById('draco-theme-label');
-  if (b) b.textContent = on ? 'Light theme' : 'Glass theme';
+  var n = dracoThemeNow(), i = 0;
+  for (var k = 0; k < DRACO_THEMES.length; k++) if (DRACO_THEMES[k][0] === n) i = (k + 1) % DRACO_THEMES.length;
+  var next = DRACO_THEMES[i][0], c = document.documentElement.classList;
+  c.toggle('theme-glass', next === 'glass'); c.toggle('theme-frost', next === 'frost');
+  try { localStorage.setItem('draco-theme', next); } catch (e) {}
+  dracoThemeLabel();
 }
-window.addEventListener('DOMContentLoaded', function () { var b = document.getElementById('draco-theme-label'); if (b && document.documentElement.classList.contains('theme-glass')) b.textContent = 'Light theme'; });
+window.addEventListener('DOMContentLoaded', function () { dracoThemeLabel(); });
 </script>
 <link rel="stylesheet" href="draco-design.css">
 '''.replace('LEGACY', legacy)
@@ -66,6 +70,6 @@ if not sec:
 assert sec, 'account menu not found'
 if 'toggleDracoTheme()"' not in s.split('</head>',1)[1]:
     icon = next((i for i in ('ic-bolt', 'ic-sun', 'ic-lock', 'ic-shield') if f'id="{i}"' in s), 'ic-lock')
-    s = s.replace(sec.group(0), sec.group(0) + f'\n{sec.group(1)}<button onclick="toggleDracoTheme()"><svg><use href="#{icon}"/></svg><span id="draco-theme-label">Glass theme</span></button>', 1)
+    s = s.replace(sec.group(0), sec.group(0) + f'\n{sec.group(1)}<button onclick="toggleDracoTheme()"><svg><use href="#{icon}"/></svg><span id="draco-theme-label">Theme: Classic</span></button>', 1)
 idx.write_text(s, encoding='utf-8')
 print('ok', name)

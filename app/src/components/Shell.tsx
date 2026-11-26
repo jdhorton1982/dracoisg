@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useOrg } from '../lib/org';
 import { appIcon } from '../lib/apps';
-import { getTheme, setTheme, type Theme } from '../lib/theme';
+import { getTheme, setTheme, nextTheme, THEMES, type Theme } from '../lib/theme';
 
 /** Draco AppShell (design system: AppShell) — Control Rail, top bar, work area. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -23,7 +23,7 @@ export function Shell({ children }: { children: ReactNode }) {
     : pathname.startsWith('/orgs') ? 'Organizations' : pathname.split('/')[3]?.replace(/^\w/, (c) => c.toUpperCase()) ?? '';
 
   function toggleTheme() {
-    const next: Theme = theme === 'glass' ? 'light' : 'glass';
+    const next: Theme = nextTheme(theme);
     setTheme(next);
     setThemeState(next);
   }
@@ -71,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <NavLink to="/orgs" className="dr-side__item">All organizations</NavLink>
           <NavLink to="/security" className="dr-side__item">Account security</NavLink>
           <button className="dr-side__item" onClick={toggleTheme}>
-            {theme === 'glass' ? 'Switch to light theme' : 'Switch to glass theme'}
+            Theme: {THEMES.find((x) => x.id === theme)!.label}
           </button>
           <span className={`dr-badge ${currentLevel === 'aal2' ? '' : 'dr-badge--pilot'}`}>
             {currentLevel === 'aal2' ? 'MFA verified' : 'MFA not verified'}
