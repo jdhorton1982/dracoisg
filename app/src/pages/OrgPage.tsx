@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
+import ModuleFrame from './ModuleFrame';
 import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
 
@@ -13,7 +14,7 @@ interface Org {
 interface Member { user_id: string; role: OrgRole; status: string; created_at: string;
   profile: { email: string; full_name: string | null } | null }
 interface Invitation { id: string; email: string; role: OrgRole; status: string; expires_at: string }
-interface Module { key: string; name: string; category: string; status: string; standalone_url: string | null; description: string | null }
+interface Module { key: string; name: string; category: string; status: string; standalone_url: string | null; description: string | null; sold_separately: boolean }
 interface OrgModule { module_key: string; source: string; active: boolean; ends_at: string | null }
 interface AuditRow { id: number; created_at: string; action: string; actor_id: string | null;
   target_type: string | null; target_id: string | null; details: Record<string, unknown>; aal: string | null }
@@ -68,6 +69,7 @@ export function OrgPage() {
       <Routes>
         <Route index element={<Navigate to="modules" replace />} />
         <Route path="modules" element={<Modules org={org} />} />
+        <Route path="m/:moduleKey" element={<ModuleFrame />} />
         <Route path="members" element={<Members org={org} myRole={myRole} />} />
         <Route path="creator" element={<Creator orgId={org.id} myRole={myRole} />} />
         {isAdmin && <Route path="settings" element={<Settings org={org} onSaved={load} />} />}
@@ -82,7 +84,7 @@ function Modules({ org }: { org: Org }) {
   const [catalog, setCatalog] = useState<Module[]>([]);
   const [mine, setMine] = useState<OrgModule[]>([]);
   useEffect(() => {
-    supabase.from('modules').select('key,name,category,status,standalone_url,description').neq('status', 'retired').order('sort_order')
+    supabase.from('modules').select('key,name,category,status,standalone_url,description,sold_separately').neq('status', 'retired').order('sort_order')
       .then(({ data }) => setCatalog(data ?? []));
     supabase.from('org_modules').select('module_key,source,active,ends_at').eq('org_id', org.id)
       .then(({ data }) => setMine(data ?? []));
@@ -111,7 +113,9 @@ function Modules({ org }: { org: Org }) {
                     {m.description && <div className="module-desc">{m.description}</div>}
                     {active ? <span className="dr-badge">On · {active.source}</span>
                       : m.status === 'development' ? <span className="dr-badge dr-badge--pilot">Coming soon</span>
+                      : !m.sold_separately ? <span className="small muted">Draco Suite only</span>
                       : <span className="small muted">Not included</span>}
+                    {active && m.standalone_url && <NavLink className="dr-btn dr-btn--sm module-open" to={`../m/${m.key}`}>Open</NavLink>}
                   </div>
                 </div>
               );

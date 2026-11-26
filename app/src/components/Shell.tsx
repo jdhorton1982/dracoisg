@@ -53,7 +53,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {modules.map((m) => {
               const ic = appIcon(m.module_key);
               return (
-                <NavLink key={m.module_key} to={`${base}/modules`} className="dr-side__item">
+                <NavLink key={m.module_key} to={m.url ? `${base}/m/${m.module_key}` : `${base}/modules`} className="dr-side__item">
                   <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span>{m.name}
                 </NavLink>
               );
