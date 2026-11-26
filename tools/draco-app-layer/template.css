@@ -1,0 +1,161 @@
+/* =========================================================================
+   DRACO DESIGN LAYER — {{NAME}} on the Draco Industrial design system
+   -------------------------------------------------------------------------
+   Loaded after every inline <style>, so it wins on equal specificity.
+   It changes only colours, type, radii and the sidebar header; no layout or
+   behaviour. Remove the <link> to draco-design.css in index.html to go back
+   to the previous design, which is also kept in {{LEGACY}}.
+
+   Spec: the "Draco Industrial" design system (Draco > AppShell, CreatorTab).
+   - Navy (#1d3a8a) does the work: buttons, links, focus, active tab.
+   - The app's own accent ({{ACCENT}}, {{NAME}} accent) appears only on its icon.
+   - Sora headings, Figtree body, IBM Plex Mono for data.
+   - Optional Draco Glass theme: class "theme-glass" on <html>.
+   ========================================================================= */
+
+:root {
+  --bg: #f4f6fa;
+  --bg-panel: #ffffff;
+  --bg-panel-2: #fafbfd;
+  --bg-raised: #e8ecf4;
+  --border: #dde2ea;
+  --border-strong: #d0d5dd;
+  --border-soft: #eaecf0;
+  --row-hover: #f3f6fd;
+  --steel: #98a2b3;
+  --text: #101828;
+  --text-dim: #344054;
+  --text-faint: #667085;
+  --placeholder: #98a2b3;
+  --amber: #1d3a8a;
+  --amber-ink: #1d3a8a;
+  --blue: #1d3a8a;
+  --blue-hover: #162d6d;
+  --blue-tint: #e3e9f8;
+  --navy: #101828;
+  --navy-2: #1f2a40;
+  --navy-text: #c5cbd6;
+  --navy-muted: #8790a0;
+  --orange: {{ACCENT}};        /* Hot Pass accent: icon only */
+  --orange-ink: {{ACCENT}};
+  --pass: #085d3a;
+  --pass-dim: #dcfae6;
+  --pending: #93370d;
+  --pending-dim: #fef0c7;
+  --arc: #d92d20;
+  --bad: #d92d20;
+  --radius: 10px;
+  --radius-card: 16px;
+  /* aliases used by sibling apps (Control Rail v2 and others) */
+  --accent: #1d3a8a; --spark: #1d3a8a;
+  --accent-100: #e3e9f8; --accent-200: #c9d5f2; --accent-600: #1d3a8a; --accent-700: #162d6d; --accent-800: #122559;
+  --text-muted: #344054;
+  --qc-red: #d92d20; --qc-red-100: #fdecec;
+  --caution: #93370d; --caution-fill: #fef0c7;
+  --arc-dim: #fdecec;
+  --font-display: 'Sora', 'Figtree', system-ui, sans-serif;
+  --font-mark: 'Sora', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+
+h1, h2, h3, .app-topbar .tb-left h1, .auth-body h2 { font-family: var(--font-display); letter-spacing: -0.02em; }
+::selection { background: #1d3a8a; color: #fff; }
+
+/* ---- Sidebar = Draco Control Rail ---- */
+.app-sidebar {
+  --bg-panel: #101828; --bg-panel-2: #1f2a40; --bg-raised: #1f2a40;
+  --border: #1f2a40; --border-soft: #1f2a40; --steel: #8790a0;
+  --text: #ffffff; --text-dim: #c5cbd6; --text-faint: #8790a0;
+  --accent-100: #1f2a40; --accent-800: #ffffff; --accent: #b9ccff;
+  background: #101828; color: #c5cbd6; border-right: 0;
+}
+.app-sidebar label, .ws-jobpick label { color: #8790a0; }
+.app-sidebar .ws-search input, .app-sidebar .ws-search-input-wrap input { background: rgba(255,255,255,.06); color: #fff; border-color: #1f2a40; }
+.ws-jobpick select, .app-sidebar select { background: rgba(255,255,255,.06); color: #fff; border-color: #1f2a40; }
+.app-sidebar .app-nav-item { color: #c5cbd6; }
+.app-sidebar .app-nav-item:hover { background: #18233a; color: #fff; }
+.app-sidebar .app-nav-divider { color: #8790a0; }
+.app-sidebar .app-nav-item.active { background: #1f2a40; color: #fff; box-shadow: inset 3px 0 0 #b9ccff; }
+/* Icon rail beside the sidebar (Turnaround QC daily screens) joins the dark shell */
+.app-sidebar .app-sidebar-foot { border-top-color: #1f2a40; }
+.ws-rail { background: #0b1222; border-right: 1px solid #1f2a40; }
+.ws-rail .rail-item { color: #c5cbd6; }
+.ws-rail .rail-item:hover, .ws-rail .rail-item.active { background: #1f2a40; color: #fff; }
+.ws-rail .rl { color: #8790a0; }
+html.theme-glass .ws-rail { background: rgba(255,255,255,.04); border-right-color: rgba(255,255,255,.12); }
+.app-nav-item.active { background: #1f2a40; color: #fff; box-shadow: inset 3px 0 0 #b9ccff; }
+.app-nav-divider { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #8790a0; }
+.acct-menu-pop { background: #101828; border-color: #1f2a40; }
+
+/* Draco brand block: dragon + "{{NAME}}" + "Draco Suite" */
+.draco-brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
+.draco-brand .draco-dragon { height: 30px; width: auto; flex: none; }
+.draco-brand .draco-names { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.draco-brand .draco-app { display: flex; align-items: center; gap: 7px; color: #fff; font: 600 15px var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
+.draco-brand .draco-app i { width: 18px; height: 18px; border-radius: 5px; background: {{ACCENT}}; color: #fff; font: 700 8px var(--font-display); font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+.draco-brand .draco-suite { font: 500 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #8790a0; }
+.app-shell.nav-autohide .app-sidebar:not(:hover):not(:focus-within):not(.rail-open) .draco-names { display: none; }
+
+/* ---- Buttons, badges, cards ---- */
+.btn-primary, .nav-cta, .btn-add, .btn-ghost, .trial-banner button, .view-toggle button {
+  font-family: var(--font-body); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.btn-primary { box-shadow: 0 6px 16px -8px rgba(16, 24, 40, 0.35); }
+.btn-primary, .nav-cta, .btn-add, .lg-submit { border-radius: var(--radius); }
+.badge { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 6px; }
+.app-topbar { border-bottom-color: var(--border); }
+.app-topbar .tb-left .sub { font-family: var(--font-body); }
+
+/* Data reads in mono so columns line up */
+td.mono, .mono, .weld-id, .heat-no { font-family: var(--font-mono); }
+
+/* Creator stays the last tab, pushed to the end of the list */
+.app-nav-item[data-tab="creator"] { margin-top: 6px; }
+
+/* =========================================================================
+   DRACO GLASS THEME (opt-in: account menu > Glass theme)
+   Frosted panels over a deep navy/teal ground. Token swaps carry most of it;
+   the rules below catch panels that hard-code white.
+   ========================================================================= */
+html.theme-glass {
+  /* accent works both as a fill under white text and as text on the dark ground */
+  --accent: #5b7be0; --spark: #5b7be0; --stamp: #5b7be0; --color-accent: #5b7be0; --accent-100: rgba(185,204,255,.16); --accent-200: rgba(185,204,255,.24); --accent-600: #ffffff; --accent-700: #e3e9f8; --accent-800: #ffffff;
+  --qc-red: #ff6b5e; --qc-red-100: rgba(255,107,94,.14); --caution: #ffc6a6; --caution-fill: rgba(255,179,138,.16); --text-muted: #dbe1ea;
+  --bg: transparent;
+  --bg-panel: rgba(255, 255, 255, 0.07);
+  --bg-panel-2: rgba(255, 255, 255, 0.05);
+  --bg-raised: rgba(255, 255, 255, 0.1);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-soft: rgba(255, 255, 255, 0.09);
+  --row-hover: rgba(255, 255, 255, 0.06);
+  --text: #ffffff;
+  --text-dim: #dbe1ea;
+  --text-faint: #a9b3c2;
+  --placeholder: #7d8898;
+  --amber: #5b7be0; --amber-ink: #b9ccff; --blue: #ffffff; --blue-hover: #e3e9f8; --blue-tint: rgba(185, 204, 255, 0.16);
+  --pass: #7ee2b5; --pass-dim: rgba(95, 211, 160, 0.16);
+  --pending: #ffc6a6; --pending-dim: rgba(255, 179, 138, 0.16);
+  --arc: #ff6b5e; --bad: #ff6b5e; --arc-dim: rgba(255, 107, 94, 0.14);
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(29, 58, 138, 0.9), transparent 60%),
+    radial-gradient(900px 600px at 0% 100%, rgba(14, 112, 144, 0.45), transparent 60%),
+    linear-gradient(160deg, #0b1222 0%, #101828 45%, #13204a 100%);
+  background-attachment: fixed;
+  color-scheme: dark;
+}
+html.theme-glass body, html.theme-glass .app-main { background: transparent; }
+html.theme-glass .app-sidebar { background: rgba(255, 255, 255, 0.06); border-right: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+html.theme-glass .app-topbar { background: rgba(255, 255, 255, 0.06); border-bottom-color: rgba(255, 255, 255, 0.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+html.theme-glass .btn-primary, html.theme-glass .nav-cta, html.theme-glass .btn-add, html.theme-glass .lg-submit { background: #ffffff; color: #101828; }
+html.theme-glass .btn-ghost, html.theme-glass .btn-export, html.theme-glass .btn-small, html.theme-glass .pdf-upload-label,
+html.theme-glass .hero-actions .btn-ghost, html.theme-glass .auth-tab.active {
+  background: rgba(255, 255, 255, 0.08); color: #ffffff; border-color: rgba(255, 255, 255, 0.2);
+}
+html.theme-glass input, html.theme-glass select, html.theme-glass textarea { background: rgba(0, 0, 0, 0.25); color: #ffffff; border-color: rgba(255, 255, 255, 0.2); }
+html.theme-glass .ws-search-results { --bg-panel-2: #172036; --border: rgba(255,255,255,.14); --text: #fff; --text-dim: #dbe1ea; --text-faint: #a9b3c2; background: #172036; }
+html.theme-glass .auth-tabs { background: rgba(0, 0, 0, 0.25); }
+/* Printed job books and PDFs always render on white */
+@media print {
+  html.theme-glass { background: #fff; --bg: #fff; --bg-panel: #fff; --text: #101828; --text-dim: #344054; --text-faint: #667085; --border: #dde2ea; }
+}
