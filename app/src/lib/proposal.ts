@@ -3,7 +3,8 @@
 // as a PDF on the company letterhead and filed in the project's documents.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { PDFDocument, type PDFPage } from 'pdf-lib';
-import { C, clean, dracoFonts, embedLogo, eyebrow, footers, gradientBand, logoChip, roundRect, wrap } from './pdfTheme';
+import { palette, type DocColors, type DocPalette } from './docColors';
+import { themed, clean, dracoFonts, embedLogo, eyebrow, footers, gradientBand, logoChip, roundRect, wrap } from './pdfTheme';
 import { supabase } from './supabase';
 import { SCEN, calcEstimate, type Estimate } from './estimate';
 import type { Project } from './pm';
@@ -54,14 +55,15 @@ const fdate = (d: string) => new Date((d || today()).slice(0, 10) + 'T12:00:00')
 const addDays = (d: string, n: number) => { const x = new Date((d || today()).slice(0, 10) + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 
 export async function loadLetterhead(orgId: string) {
-  const { data: org } = await supabase.from('organizations').select('name, logo_path').eq('id', orgId).single();
+  const { data: org } = await supabase.from('organizations').select('name, logo_path, doc_colors').eq('id', orgId).single();
   let logo: ArrayBuffer | null = null, logoMime: string | null = null;
   if (org?.logo_path) { const d = await supabase.storage.from('branding').download(org.logo_path); if (d.data) { logo = await d.data.arrayBuffer(); logoMime = d.data.type; } }
-  return { orgName: (org?.name as string) ?? '', logo, logoMime };
+  return { orgName: (org?.name as string) ?? '', logo, logoMime, colors: palette(org?.doc_colors as DocColors | null) };
 }
 
 /** Black Bull printProposal(), as a PDF in Draco's look (fonts, navy band, indigo accents, card panels). */
-export async function proposalPdf(pr: Proposal, p: Project, lh: { orgName: string; logo: ArrayBuffer | null; logoMime: string | null }) {
+export async function proposalPdf(pr: Proposal, p: Project, lh: { orgName: string; logo: ArrayBuffer | null; logoMime: string | null; colors?: DocPalette }) {
+  const C = themed(lh.colors ?? null);
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Proposal ${pr.number} - ${p.name}`); pdf.setProducer('Draco Industrial Software'); pdf.setAuthor(lh.orgName); pdf.setCreator('Draco');
   const f = await dracoFonts(pdf);
@@ -73,7 +75,7 @@ export async function proposalPdf(pr: Proposal, p: Project, lh: { orgName: strin
 
   // ---- first-page header band
   const BAND = 104;
-  gradientBand(page, 0, H - BAND, W, BAND);
+  gradientBand(page, 0, H - BAND, W, BAND, C.navyTop, C.navyBottom);
   let x = M;
   if (logo) x += logoChip(page, logo, M, H - 26) + 14;
   page.drawText(clean(org), { x, y: H - 46, size: 15, font: f.head, color: C.white });
@@ -87,7 +89,7 @@ export async function proposalPdf(pr: Proposal, p: Project, lh: { orgName: strin
   // continuation pages get a slim band
   const newPage = () => {
     page = pdf.addPage([W, H]);
-    gradientBand(page, 0, H - 30, W, 30);
+    gradientBand(page, 0, H - 30, W, 30, C.navyTop, C.navyBottom);
     page.drawText(clean(org), { x: M, y: H - 19, size: 9.5, font: f.head, color: C.white });
     const r = `Proposal ${pr.number}`;
     page.drawText(r, { x: W - M - f.semi.widthOfTextAtSize(r, 9), y: H - 19, size: 9, font: f.semi, color: C.onDark });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { DocColorsCard } from '../components/DocColorsCard';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
 
@@ -66,6 +67,7 @@ export function Creator({ orgId, myRole }: { orgId: string; myRole: OrgRole | nu
   return (
     <div className="stack">
       <LogoCard orgId={orgId} canEdit={myRole === 'owner' || myRole === 'admin'} />
+      <DocColorsCard orgId={orgId} canEdit={myRole === 'owner' || myRole === 'admin'} />
       <nav className="dr-tabs" aria-label="Creator">
         {(['form', 'checklist', 'report'] as Kind[]).map((k) => (
           <button key={k} aria-selected={tab === k} onClick={() => setTab(k)}>{KIND_LABEL[k]}</button>

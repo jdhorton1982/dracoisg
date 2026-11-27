@@ -4,6 +4,7 @@
 // computer.
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
+import type { DocPalette } from './docColors';
 import figtree400 from '@fontsource/figtree/files/figtree-latin-400-normal.woff?url';
 import figtree600 from '@fontsource/figtree/files/figtree-latin-600-normal.woff?url';
 import figtree700 from '@fontsource/figtree/files/figtree-latin-700-normal.woff?url';
@@ -17,6 +18,12 @@ export const C = {
   line: hex('#e4e7f2'), lineStrong: hex('#c9cee4'), panel: hex('#f5f6fd'), panelEdge: hex('#e2e5f7'), headRow: hex('#eef0fb'), white: rgb(1, 1, 1),
   good: hex('#12805c'), bad: hex('#c4320a'),
 };
+/** The company's document colours (lib/docColors) over Draco's defaults. */
+export function themed(pal: DocPalette | null | undefined): typeof C {
+  if (!pal) return C;
+  return { ...C, navyTop: hex(pal.headerTop), navyBottom: hex(pal.headerBottom), navy: hex(pal.headerTop), primary: hex(pal.accent),
+    panel: hex(pal.panel), panelEdge: hex(pal.panelEdge), headRow: hex(pal.headRow) };
+}
 export interface Fonts { body: PDFFont; semi: PDFFont; bold: PDFFont; head: PDFFont; headBold: PDFFont }
 
 const cache = new Map<string, ArrayBuffer>();

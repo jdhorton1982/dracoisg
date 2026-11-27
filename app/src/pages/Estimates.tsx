@@ -6,6 +6,7 @@ import { SCEN, calcEstimate, type EstLine, type Estimate } from '../lib/estimate
 import { Kpi, Modal, ProjectHeader, Status, canManage, canWrite } from '../components/PmParts';
 import { estimateWorkbook, workbookName } from '../lib/estimateXlsx';
 import { draftFromEstimate } from '../lib/proposal';
+import type { DocColors } from '../lib/docColors';
 import { loadProject } from '../lib/pm';
 import { useAuth } from '../lib/auth';
 
@@ -117,8 +118,8 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
     setBusy('Building the workbook…'); setErr('');
     try {
       const proj = row!.project_id ? await loadProject(row!.project_id) : null;
-      const { data: org } = await supabase.from('organizations').select('name').eq('id', row!.org_id).single();
-      const blob = await estimateWorkbook(est!, proj ?? { name: est!.name }, (org?.name as string) ?? '');
+      const { data: org } = await supabase.from('organizations').select('name, doc_colors').eq('id', row!.org_id).single();
+      const blob = await estimateWorkbook(est!, proj ?? { name: est!.name }, (org?.name as string) ?? '', org?.doc_colors as DocColors | null);
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
       a.href = url; a.download = workbookName(proj?.number, est!); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
       setMsg(`Workbook ready: ${a.download}`);

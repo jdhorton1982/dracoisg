@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Worksheet, CellValue } from 'exceljs';
 import { SCEN, calcEstimate, type Estimate } from './estimate';
+import { palette, type DocColors, type DocPalette } from './docColors';
 
 type Any = Record<string, any>;
 const N = (v: unknown) => { const x = parseFloat(String(v ?? '').replace(/[$,%\s]/g, '')); return isNaN(x) ? 0 : x; };
@@ -13,9 +14,15 @@ const col = (i: number) => { let s = '', n = i + 1; while (n > 0) { const m = (n
 const colIdx = (c: string) => c.split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 
 // Draco's colours: navy header rows, indigo inputs, lavender totals, navy tabs.
-const BLUE = { argb: 'FF3B4FD0' }, NAVY = 'FF16264F';
-const HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } } as const;
-const TOTAL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF0FB' } } as const;
+// Set per workbook from the company's document colours (see estimateWorkbook).
+let BLUE = { argb: 'FF3B4FD0' }, NAVY = 'FF16264F';
+let HEAD = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: NAVY } };
+let TOTAL = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFEEF0FB' } };
+const argb = (h: string) => 'FF' + h.slice(1).toUpperCase();
+function useColors(pal: DocPalette) {
+  NAVY = argb(pal.headerTop); BLUE = { argb: argb(pal.accent) };
+  HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }; TOTAL = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(pal.totalRow) } };
+}
 const MONEY = '#,##0;[Red](#,##0)', MONEY2 = '#,##0.00', PCT = '0.0%';
 
 /** Write a row of values at 0-based row r (like SheetJS sheet_add_aoa). */
@@ -29,8 +36,9 @@ const totalRow = (ws: Worksheet, r: number, n: number, size = 11) => { for (let 
 const header = (ws: Worksheet, r: number, n: number) => { ws.getRow(r + 1).height = 30; for (let i = 1; i <= n; i++) { const c = ws.getCell(r + 1, i); c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = HEAD; c.alignment = { wrapText: true, vertical: 'middle' }; } };
 const input = (ws: Worksheet, r: number, cols: number[]) => cols.forEach((c) => { ws.getCell(r + 1, c + 1).font = { color: BLUE }; });
 
-export async function estimateWorkbook(e: Estimate, project: { number?: string | null; name: string; location?: string | null; delivery?: string | null }, company: string) {
+export async function estimateWorkbook(e: Estimate, project: { number?: string | null; name: string; location?: string | null; delivery?: string | null }, company: string, colors?: DocColors | null) {
   const { Workbook } = await import('exceljs');
+  useColors(palette(colors));
   const c = calcEstimate(e);
   const wb = new Workbook(); wb.creator = company; wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -40,7 +48,7 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
   // Sheets are created in the order they show; filled below.
   const wsS = wb.addWorksheet('Summary'), wsD = wb.addWorksheet('Estimate Detail'), wsG = wb.addWorksheet('General Conditions');
   const wsT = wb.addWorksheet('Trade Scopes'), wsA = wb.addWorksheet('Assumptions & RFIs'), wsL = wb.addWorksheet('Labor Rates');
-  for (const w of [wsS, wsD, wsG, wsT, wsA, wsL]) { w.properties.tabColor = { argb: w === wsS ? 'FF3B4FD0' : NAVY }; }
+  for (const w of [wsS, wsD, wsG, wsT, wsA, wsL]) { w.properties.tabColor = { argb: w === wsS ? BLUE.argb : NAVY }; }
   wsS.views = [{ showGridLines: false }];
 
   // ---------- Labor Rates ----------
