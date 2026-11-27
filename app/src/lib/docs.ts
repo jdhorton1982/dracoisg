@@ -15,11 +15,17 @@ export interface Revision {
   approved_by: string | null; approved_at: string | null; superseded_at: string | null;
 }
 export type MarkupKind = 'pen' | 'highlight' | 'text' | 'callout' | 'cloud' | 'arrow' | 'line' | 'rect' | 'ellipse'
-  | 'polygon' | 'measure_length' | 'measure_area' | 'stamp' | 'signature' | 'note';
+  | 'polygon' | 'measure_length' | 'measure_area' | 'stamp' | 'signature' | 'note'
+  | 'shape' | 'textbox' | 'dimension' | 'pipe' | 'symbol' | 'weld';
 export type Pt = [number, number];
 export interface MarkupData {
   points?: Pt[]; a?: Pt; b?: Pt; x?: number; y?: number; w?: number; h?: number; text?: string; size?: number;
   width?: number; label?: string; by?: string; date?: string; scale?: number; unit?: string;
+  /** Style: dash pattern, fill colour / opacity, font, stacking order. */
+  dash?: 'solid' | 'dashed' | 'dotted'; fill?: string | null; fillOpacity?: number;
+  font?: 'Helvetica' | 'Times' | 'Courier'; bold?: boolean; italic?: boolean; z?: number;
+  /** shape = Visio / Bluebeam shape name; symbol = IsoSketch piping symbol; weld = field weld flag. */
+  shape?: string; symbol?: string; field?: boolean; iso?: boolean;
 }
 export interface Markup {
   id: string; revision_id: string; org_id: string; page: number; kind: MarkupKind; data: MarkupData;
