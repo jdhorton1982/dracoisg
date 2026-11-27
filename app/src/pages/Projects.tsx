@@ -195,14 +195,18 @@ function ImportPage({ orgId, myRole }: { orgId: string; myRole: OrgRole | null }
 // ------------------------------------------------------------ project area
 interface Area { p: Project; recs: PmRecord[]; reload: () => Promise<void>; myRole: OrgRole | null }
 
-function ProjectArea({ myRole }: { myRole: OrgRole | null }) {
+function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
   const { pid = '' } = useParams();
   const [p, setP] = useState<Project | null | undefined>(undefined);
   const [recs, setRecs] = useState<PmRecord[]>([]);
+  // Access on this project can differ from the company role (assigned by an admin, up to admin).
+  const [myRole, setMyRole] = useState<OrgRole | null>(orgRole);
   const reload = useCallback(async () => {
-    const [proj, r] = await Promise.all([loadProject(pid),
-      supabase.from('pm_records').select('*').eq('project_id', pid).order('number')]);
+    const [proj, r, role] = await Promise.all([loadProject(pid),
+      supabase.from('pm_records').select('*').eq('project_id', pid).order('number'),
+      supabase.rpc('my_project_role', { p_project: pid })]);
     setP(proj); setRecs((r.data as PmRecord[]) ?? []);
+    if (!role.error) setMyRole((role.data as OrgRole | null) ?? null);
   }, [pid]);
   useEffect(() => { reload(); }, [reload]);
   if (p === undefined) return <div className="pm muted">Loading…</div>;
@@ -216,6 +220,7 @@ function ProjectArea({ myRole }: { myRole: OrgRole | null }) {
       <Route path="payapps" element={<PayApps {...a} />} />
       <Route path="payapps/:aid" element={<PayAppPage {...a} />} />
       <Route path="edit" element={<ProjectEdit {...a} />} />
+      <Route path="team" element={<TeamPage {...a} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -237,6 +242,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
     <div className="pm">
       <ProjectHeader p={p}>
         <Phase p={p.phase} />
+        <Link className="btn" to="team">Team</Link>
         {canManage(myRole) && <Link className="btn" to="edit">Edit project</Link>}
       </ProjectHeader>
       <div className="kpis">
@@ -310,6 +316,74 @@ function ProjectEdit({ p, reload }: Area) {
         {err && <p className="error w12">{err}</p>}
         <div className="w12 row"><button className="btn primary">Save</button><Link className="btn" to="..">Cancel</Link></div>
       </form>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ team
+const ROLE_LABEL: Record<string, string> = { admin: 'Admin', manager: 'Manager', inspector: 'Project staff (QC inspector)', auditor: 'Auditor (read only)', viewer: 'Viewer (read only)' };
+const RANK: Record<string, number> = { owner: 6, admin: 5, manager: 4, inspector: 3, auditor: 2, viewer: 1 };
+interface TeamRow { user_id: string; role: OrgRole; role_note: string | null }
+function TeamPage({ p, myRole }: Area) {
+  const [rows, setRows] = useState<TeamRow[] | null>(null);
+  const [people, setPeople] = useState<{ user_id: string; name: string; role: OrgRole }[]>([]);
+  const [err, setErr] = useState(''); const [msg, setMsg] = useState('');
+  const isAdmin = RANK[myRole ?? ''] >= 5;
+  const load = useCallback(async () => {
+    const [t, n, m] = await Promise.all([
+      supabase.from('project_members').select('user_id,role,role_note').eq('project_id', p.id),
+      supabase.rpc('org_member_names', { p_org: p.org_id }),
+      supabase.from('org_members').select('user_id,role').eq('org_id', p.org_id)]);
+    setRows((t.data as TeamRow[]) ?? []);
+    const names = new Map(((n.data ?? []) as { user_id: string; name: string }[]).map((x) => [x.user_id, x.name]));
+    setPeople(((m.data ?? []) as { user_id: string; role: OrgRole }[]).map((x) => ({ ...x, name: names.get(x.user_id) ?? 'Member' })));
+  }, [p.id, p.org_id]);
+  useEffect(() => { load(); }, [load]);
+  const grantable = Object.keys(ROLE_LABEL).filter((r) => RANK[r] <= RANK[myRole ?? '']);
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault(); setErr(''); setMsg('');
+    const f = new FormData(e.currentTarget);
+    const { error } = await supabase.from('project_members').insert({ project_id: p.id, org_id: p.org_id, user_id: String(f.get('user')),
+      role: String(f.get('role')), role_note: String(f.get('note') || '') || null });
+    if (error) setErr(errorText(error)); else { setMsg('Added to the project.'); e.currentTarget.reset(); load(); }
+  }
+  async function setRole(uid: string, role: string) {
+    const { error } = await supabase.from('project_members').update({ role }).eq('project_id', p.id).eq('user_id', uid);
+    if (error) setErr(errorText(error)); else load();
+  }
+  async function remove(uid: string) {
+    const { error } = await supabase.from('project_members').delete().eq('project_id', p.id).eq('user_id', uid);
+    if (error) setErr(errorText(error)); else load();
+  }
+  const name = (uid: string) => people.find((x) => x.user_id === uid)?.name ?? 'Member';
+  const companyWide = people.filter((x) => RANK[x.role] >= 4);
+  const free = people.filter((x) => !rows?.some((r) => r.user_id === x.user_id));
+  return (
+    <div className="pm">
+      <ProjectHeader p={p} title="Project team" />
+      <p className="small muted">Company owners, admins and managers see every project. Everyone else sees only the projects they're added to here, with the role set here — up to admin. A higher role here applies on this project only (for example, a QC inspector who is this job's manager sees its billing).</p>
+      {err && <p className="error">{err}</p>}{msg && <p className="info">{msg}</p>}
+      <div className="pm-table card"><table>
+        <thead><tr><th>Person</th><th>Company role</th><th>Role on this project</th><th>Note</th><th /></tr></thead>
+        <tbody>
+          {(rows ?? []).map((r) => (
+            <tr key={r.user_id}><td><strong>{name(r.user_id)}</strong></td><td className="small">{people.find((x) => x.user_id === r.user_id)?.role ?? '—'}</td>
+              <td>{isAdmin ? <select value={r.role} onChange={(e) => setRole(r.user_id, e.target.value)}>{grantable.map((g) => <option key={g} value={g}>{ROLE_LABEL[g]}</option>)}</select> : ROLE_LABEL[r.role]}</td>
+              <td className="small">{r.role_note ?? ''}</td>
+              <td className="right">{isAdmin && <button className="btn sm danger" onClick={() => remove(r.user_id)}>Remove</button>}</td></tr>))}
+          {companyWide.filter((x) => !rows?.some((r) => r.user_id === x.user_id)).map((x) => (
+            <tr key={x.user_id} className="muted"><td>{x.name}</td><td className="small">{x.role}</td><td className="small">All projects (company {x.role})</td><td /><td /></tr>))}
+        </tbody>
+      </table>
+        {isAdmin && free.length > 0 && (
+          <form className="pm-form pm-addline" onSubmit={add}>
+            <label className="w4">Person<select name="user" required>{free.map((x) => <option key={x.user_id} value={x.user_id}>{x.name} ({x.role})</option>)}</select></label>
+            <label className="w4">Role on this project<select name="role" defaultValue="inspector">{grantable.map((g) => <option key={g} value={g}>{ROLE_LABEL[g]}</option>)}</select></label>
+            <label className="w2">Note<input name="note" placeholder="e.g. Welding QC" /></label>
+            <div className="w2 pm-addline__btn"><button className="btn primary">Add</button></div>
+          </form>)}
+        {!isAdmin && <p className="small muted pm-addline">Only an admin can change the team.</p>}
+      </div>
     </div>
   );
 }
