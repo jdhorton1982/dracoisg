@@ -299,3 +299,9 @@ a.pm-log:hover { border-color: var(--primary); box-shadow: var(--shadow-lift); }
 .theme-frost .pm-modal__box { background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(24px); }
 .theme-glass .pm-modal__box { background: rgba(16, 24, 40, 0.97); backdrop-filter: blur(24px); }
 .theme-glass .pm-form textarea, .theme-glass .pm-cell { color: var(--ink); }
+.pm-file input[type="file"] { padding: 10px; }
+.pm-import-counts { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.pm-import-counts div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--line-subtle); }
+.pm-import-counts b { font-size: 20px; }
+.pm-import-counts span { font-size: 12px; color: var(--text-muted); }
+.pm-import-log { margin: 0; padding-left: 18px; line-height: 1.7; }

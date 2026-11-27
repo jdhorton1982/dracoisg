@@ -6,6 +6,7 @@ import {
   loadProject, logDef, money, nextNumber, payAppCalc, toForm,
   type Field, type LogDef, type PayApp, type PmRecord, type Project, type SovLine,
 } from '../lib/pm';
+import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const canManage = (r: OrgRole | null) => r === 'owner' || r === 'admin' || r === 'manager';
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -16,6 +17,7 @@ export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: s
     <Routes>
       <Route index element={<ProjectList orgId={orgId} orgName={orgName} myRole={myRole} />} />
       <Route path="new" element={<ProjectNew orgId={orgId} />} />
+      <Route path="import" element={<ImportPage orgId={orgId} myRole={myRole} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
       <Route path="*" element={<Navigate to="." replace />} />
     </Routes>
@@ -38,7 +40,7 @@ function ProjectList({ orgId, orgName, myRole }: { orgId: string; orgName: strin
     <div className="pm">
       <header className="pm-head">
         <div><span className="pm-crumb">{orgName}</span><h1>Projects</h1></div>
-        {canManage(myRole) && <Link className="btn primary" to="new">New project</Link>}
+        {canManage(myRole) && <div className="row"><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
       </header>
       <div className="kpis">
         <Kpi label="Active jobs" value={String(active.length)} sub={money(active.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0)) + ' under contract'} />
@@ -117,6 +119,70 @@ function ProjectNew({ orgId }: { orgId: string }) {
         {err && <p className="error w12">{err}</p>}
         <div className="w12 row"><button className="btn primary" disabled={busy}>Create project</button><Link className="btn" to="..">Cancel</Link></div>
       </form>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- import
+function ImportPage({ orgId, myRole }: { orgId: string; myRole: OrgRole | null }) {
+  const [backup, setBackup] = useState<Record<string, unknown> | null>(null);
+  const [sum, setSum] = useState<BbSummary | null>(null);
+  const [fileName, setFileName] = useState('');
+  const [err, setErr] = useState('');
+  const [lines, setLines] = useState<string[]>([]);
+  const [state, setState] = useState<'idle' | 'running' | 'done'>('idle');
+  const [skipped, setSkipped] = useState<string[]>([]);
+  if (!canManage(myRole)) return <div className="pm"><p className="warn-text">Importing is for managers and up.</p></div>;
+  async function pick(f: File | undefined) {
+    setErr(''); setBackup(null); setSum(null); setLines([]); setState('idle');
+    if (!f) return;
+    setFileName(f.name);
+    try { const d = readBackup(await f.text()); setBackup(d); setSum(summarize(d)); }
+    catch (e) { setErr(e instanceof SyntaxError ? 'That file is not valid JSON.' : errorText(e)); }
+  }
+  async function run() {
+    if (!backup) return;
+    setState('running'); setErr(''); setLines([]);
+    try {
+      const r = await importBackup(orgId, backup, (m) => setLines((l) => [...l, m]));
+      setSkipped(r.skipped); setState('done');
+    } catch (e) { setErr(errorText(e)); setState('idle'); }
+  }
+  const C = sum?.counts ?? {};
+  return (
+    <div className="pm">
+      <header className="pm-head"><div><Link className="pm-crumb" to="..">Projects</Link><h1>Import from Black Bull</h1></div></header>
+      <div className="card stack">
+        <p>In Black Bull, open <b>Company &amp; Users</b> and press <b>Back up to file</b>. Choose that file here. Draco reads its projects, logs, directory, billing, estimates, crew and timesheets and files them under this company.</p>
+        <p className="small muted">Projects whose number is already in Draco are skipped, so running the import again won't make copies. Black Bull users are not imported: invite them under Members and they keep their roles (Administrator → Admin, Project Manager → Manager, Project Staff → Inspector, Read Only → Viewer). Attached files stay in Black Bull for now.</p>
+        <label className="pm-file">Black Bull backup (.json)<input type="file" accept=".json,application/json" onChange={(e) => pick(e.target.files?.[0])} /></label>
+        {err && <p className="error">{err}</p>}
+      </div>
+      {sum && (
+        <div className="card stack">
+          <h2 style={{ margin: 0 }}>{sum.company || 'Black Bull backup'}</h2>
+          <span className="small muted">{fileName}</span>
+          <div className="pm-import-counts">
+            {[['Projects', C.projects], ['Directory', C.directory], ['Submittals', C.submittals], ['RFIs', C.rfis], ['Change orders', C.changes],
+              ['Transmittals', C.transmittals], ['Daily reports', C.dailies], ['Deficiencies', C.deficiencies], ['Closeout items', C.closeout],
+              ['SOV lines', C.sov], ['Pay apps', C.payapps], ['Estimates', C.estimates], ['Bid packages', C.bidpackages],
+              ['Employees', C.employees], ['Timesheets', C.timesheets], ['Certified payrolls', C.certpayroll]].map(([l, n]) => (
+              <div key={l as string}><b>{n as number}</b><span>{l as string}</span></div>))}
+          </div>
+          <table><thead><tr><th>No.</th><th>Project</th><th>Phase</th></tr></thead>
+            <tbody>{sum.projects.map((p) => <tr key={p.number + p.name}><td className="mono">{p.number}</td><td>{p.name}</td><td><Phase p={p.phase || 'Active'} /></td></tr>)}</tbody></table>
+          {sum.users.length > 0 && <p className="small muted">Users in the backup (invite them under Members): {sum.users.join(', ')}</p>}
+          {state !== 'done' && <div className="row"><button className="btn primary" onClick={run} disabled={state === 'running'}>{state === 'running' ? 'Importing…' : `Import ${C.projects} projects`}</button></div>}
+        </div>
+      )}
+      {lines.length > 0 && (
+        <div className="card stack">
+          <h3 style={{ margin: 0 }}>{state === 'done' ? 'Import complete' : 'Importing…'}</h3>
+          <ul className="pm-import-log">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          {skipped.length > 0 && <p className="small muted">Already in Draco, skipped: {skipped.join(', ')}</p>}
+          {state === 'done' && <Link className="btn primary" to="..">Open projects</Link>}
+        </div>
+      )}
     </div>
   );
 }
