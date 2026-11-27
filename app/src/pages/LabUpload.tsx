@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { errorText, supabase } from '../lib/supabase';
 import { LAB_TESTS, fileSize, labComplete, labInfo, labSubmit, type LabInfo } from '../lib/lab';
+import { applyBrand } from '../lib/brand';
 
 const OK = ['application/pdf', 'image/jpeg', 'image/png', 'text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -13,7 +14,13 @@ export function LabUpload({ token }: { token: string }) {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(''); const [err, setErr] = useState(''); const [done, setDone] = useState(false);
 
-  useEffect(() => { document.title = 'Send test results'; labInfo(token).then(setInfo, (e) => setBad(errorText(e))); }, [token]);
+  useEffect(() => {
+    document.title = 'Send test results';
+    // Always the light look here (a lab's browser may have any Draco look saved), in the company's colours.
+    const c = document.documentElement.classList; c.remove('theme-glass'); c.add('theme-frost');
+    document.getElementById('draco-brand-style')?.remove();
+    labInfo(token).then((i) => { setInfo(i); applyBrand(i.doc_colors ?? null, false); }, (e) => setBad(errorText(e)));
+  }, [token]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const types = info?.test_types.length ? info.test_types : LAB_TESTS;
 

@@ -1,21 +1,28 @@
 // Company document colours: pick a preset or your own header and accent colours,
 // with a live preview of how proposals and workbooks will look.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { errorText, supabase } from '../lib/supabase';
 import { PRESETS, contrast, palette, resolveColors, type DocColors } from '../lib/docColors';
+import { applyBrand } from '../lib/brand';
+import { useOrg } from '../lib/org';
 
 export function DocColorsCard({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
-  const [saved, setSaved] = useState<DocColors>({}); const [v, setV] = useState<DocColors>({ preset: 'draco' });
+  const [saved, setSaved] = useState<DocColors>({}); const [loaded, setLoaded] = useState(false); const [v, setV] = useState<DocColors>({ preset: 'draco' });
+  const { current } = useOrg();
   const [name, setName] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => {
     supabase.from('organizations').select('name, doc_colors').eq('id', orgId).single().then(({ data }) => {
       const c = (data?.doc_colors as DocColors) ?? {}; setName((data?.name as string) ?? '');
-      const init = c.preset || c.header ? c : { preset: 'draco' }; setSaved(init); setV(init);
+      const init = c.preset || c.header ? c : { preset: 'draco' }; setSaved(init); setV(init); setLoaded(true);
     });
   }, [orgId]);
   const custom = !v.preset;
   const { header, accent } = resolveColors(v); const pal = palette(v);
   const changed = JSON.stringify(v) !== JSON.stringify(saved);
+  // Try it on the whole screen while choosing; leaving without saving puts the saved scheme back.
+  useEffect(() => { if (loaded && canEdit && current?.org_id === orgId) applyBrand(v.preset ? { preset: v.preset } : { header, accent }); }, [v, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  const savedRef = useRef(saved); savedRef.current = saved;
+  useEffect(() => () => { if (current?.org_id === orgId && savedRef.current && Object.keys(savedRef.current).length) applyBrand(savedRef.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const adjusted = custom && ((v.header && v.header.toLowerCase() !== header) || (v.accent && v.accent.toLowerCase() !== accent));
 
   async function save() {
@@ -23,13 +30,15 @@ export function DocColorsCard({ orgId, canEdit }: { orgId: string; canEdit: bool
     const body: DocColors = v.preset ? { preset: v.preset } : { header, accent };
     const { error } = await supabase.rpc('set_org_doc_colors', { p_org: orgId, p_colors: body });
     setBusy(false);
-    if (error) setErr(errorText(error)); else { setSaved(body); setV(body); setMsg('Saved. New proposals and workbooks use these colours.'); }
+    if (error) setErr(errorText(error));
+    else { setSaved(body); setV(body); if (current?.org_id === orgId) applyBrand(body); setMsg('Saved. Draco, and the proposals and workbooks it makes, now use these colours.'); }
   }
 
   return (
     <div className="card stack doc-colors">
-      <div><h3 style={{ margin: 0 }}>Document colours</h3>
-        <p className="small muted" style={{ margin: '4px 0 0' }}>The header and accent colours on the PDFs and Excel files Draco makes: proposals and estimate workbooks.</p></div>
+      <div><h3 style={{ margin: 0 }}>Colour scheme</h3>
+        <p className="small muted" style={{ margin: '4px 0 0' }}>Your company's colours across Draco: the side rail, buttons, highlights and page backgrounds, the Piping Drawings program,
+          the lab upload page, and the PDFs and Excel files Draco makes. Everyone in the company sees it; each person still picks dark glass, light glass or classic.</p></div>
       <div className="dc-presets" role="radiogroup" aria-label="Colour scheme">
         {PRESETS.map((p) => (
           <button key={p.key} type="button" role="radio" aria-checked={v.preset === p.key} disabled={!canEdit}

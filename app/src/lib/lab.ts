@@ -7,7 +7,7 @@ export const LAB_TESTS = [
   'Hardness', 'PMI', 'Hydrotest chart', 'Holiday / coating', 'Other',
 ];
 
-export interface LabInfo { company: string; project_label: string; lab_name: string; test_types: string[]; expires_at: string }
+export interface LabInfo { company: string; project_label: string; lab_name: string; test_types: string[]; expires_at: string; doc_colors?: Record<string, string> | null }
 export interface LabFile { name: string; size: number; type: string; path: string }
 export interface LabSubmission {
   id: string; link_id: string; org_id: string; project_id: string | null; project_label: string; lab_name: string; test_type: string; test_date: string;

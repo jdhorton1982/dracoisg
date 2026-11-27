@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import { OrgProvider, useOrg } from './lib/org';
 import { applyTheme } from './lib/theme';
+import { applySavedBrand } from './lib/brand';
 import { Shell } from './components/Shell';
 import { SignIn } from './pages/SignIn';
 import { MfaVerify } from './pages/MfaVerify';
@@ -17,6 +18,7 @@ import { LabUpload } from './pages/LabUpload';
 import './styles.css';
 
 applyTheme();
+applySavedBrand();
 
 function SignedIn() {
   const { loaded, orgs } = useOrg();

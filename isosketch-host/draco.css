@@ -1,4 +1,5 @@
-/* Draco host: the program fills the frame and wears Draco's colours.
+/* Draco host: the program fills the frame and wears Draco's colours (and the
+   company's colour scheme, as --b-* variables the bridge sets).
    The engine paints everything from CSS variables on .isk-root (its own
    themes set them through data-theme); these rules sit above those, keyed on
    the Draco theme the bridge copies onto <html>. The drawing sheet itself
@@ -9,29 +10,29 @@ html, body { height: 100%; margin: 0; }
 html.draco-glass .isk-root[data-theme], html.draco-glass .isk-root {
   --bg: #0d1528; --panel: #131d36; --panel2: #1a2646; --hover: #22305a; --line: rgba(255,255,255,.14);
   --text: #dbe1ea; --dim: #a9b3c2; --field: #1b2747; --sel: rgba(185,204,255,.18);
-  --accent: #b9ccff; --accent-ink: #101828; --accent-text: #b9ccff;
+  --accent: var(--b-accent-light, #b9ccff); --accent-ink: #101828; --accent-text: var(--b-accent-light, #b9ccff);
   --shadow: 0 8px 24px -12px rgba(0,0,0,.6); --shadow-sm: 0 2px 8px rgba(0,0,0,.4);
 }
-html.draco-glass body { background: linear-gradient(160deg, #0b1222 0%, #101828 45%, #13204a 100%); }
-html.draco-glass .isk-root #topbar { background: linear-gradient(180deg, #16264f 0%, #121d3d 100%); }
+html.draco-glass body { background: linear-gradient(160deg, #0b1222 0%, #101828 45%, var(--b-header-2, #13204a) 100%); }
+html.draco-glass .isk-root #topbar { background: linear-gradient(180deg, var(--b-header, #16264f) 0%, var(--b-header-2, #121d3d) 100%); }
 html.draco-glass .isk-root .btn.primary { background: #ffffff; border-color: #ffffff; color: #101828; }
 
 /* Light glass */
 html.draco-frost .isk-root[data-theme], html.draco-frost .isk-root {
   --bg: #eef0fb; --panel: rgba(255,255,255,.86); --panel2: #f6f7fe; --hover: #e7eafb; --line: rgba(29,58,138,.16);
   --text: #101828; --dim: #5d6679; --field: #ffffff; --sel: rgba(59,79,208,.12);
-  --accent: #3b4fd0; --accent-ink: #ffffff; --accent-text: #3b4fd0;
+  --accent: var(--b-accent, #3b4fd0); --accent-ink: #ffffff; --accent-text: var(--b-accent, #3b4fd0);
   --shadow: 0 10px 30px -14px rgba(60,64,140,.35); --shadow-sm: 0 2px 8px rgba(60,64,140,.15);
 }
 html.draco-frost body { background: linear-gradient(160deg, #f8f9ff 0%, #eef0fb 50%, #f3eefc 100%); }
-html.draco-frost .isk-root #topbar { background: linear-gradient(180deg, #1d3a8a 0%, #121d3d 100%); --text: #ffffff; --dim: #c9d2f0; --panel2: rgba(255,255,255,.14); --line: rgba(255,255,255,.22); --field: rgba(255,255,255,.12); }
-html.draco-frost .isk-root .btn.primary { background: linear-gradient(135deg, #3b4fd0, #7c5cf0); border-color: transparent; color: #fff; }
+html.draco-frost .isk-root #topbar { background: linear-gradient(180deg, var(--b-header, #1d3a8a) 0%, var(--b-header-2, #121d3d) 100%); --text: #ffffff; --dim: #c9d2f0; --panel2: rgba(255,255,255,.14); --line: rgba(255,255,255,.22); --field: rgba(255,255,255,.12); }
+html.draco-frost .isk-root .btn.primary { background: linear-gradient(135deg, var(--b-accent, #3b4fd0), var(--b-accent-dark, #7c5cf0)); border-color: transparent; color: #fff; }
 
 /* Classic */
 html.draco-light .isk-root[data-theme], html.draco-light .isk-root {
   --bg: #f2f4f7; --panel: #ffffff; --panel2: #f8f9fb; --hover: #eef1f6; --line: #d0d5dd;
   --text: #101828; --dim: #475467; --field: #ffffff; --sel: rgba(29,58,138,.10);
-  --accent: #1d3a8a; --accent-ink: #ffffff; --accent-text: #1d3a8a;
+  --accent: var(--b-accent-dark, #1d3a8a); --accent-ink: #ffffff; --accent-text: var(--b-accent-dark, #1d3a8a);
   --shadow: 0 10px 30px rgba(0,0,0,.12); --shadow-sm: 0 2px 8px rgba(0,0,0,.08);
 }
-html.draco-light .isk-root #topbar { background: #16264f; --text: #ffffff; --dim: #c9d2f0; --panel2: rgba(255,255,255,.12); --line: rgba(255,255,255,.2); --field: rgba(255,255,255,.1); }
+html.draco-light .isk-root #topbar { background: var(--b-header, #16264f); --text: #ffffff; --dim: #c9d2f0; --panel2: rgba(255,255,255,.12); --line: rgba(255,255,255,.2); --field: rgba(255,255,255,.1); }

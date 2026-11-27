@@ -20,9 +20,17 @@
     try { var v = localStorage.getItem('draco-theme'); if (v === 'frost' || v === 'light') t = v; } catch (e) {}
     var c = document.documentElement.classList;
     ['glass', 'frost', 'light'].forEach(function (x) { c.toggle('draco-' + x, x === t); });
+    /* The company's colour scheme (lib/brand.ts keeps it under draco-brand). */
+    var st = document.documentElement.style, b = null;
+    try { b = JSON.parse(localStorage.getItem('draco-brand') || 'null'); } catch (e) {}
+    var map = { '--b-header': 'header', '--b-header-2': 'header2', '--b-accent': 'accent', '--b-accent-dark': 'accentDark', '--b-accent-light': 'accentLight' };
+    Object.keys(map).forEach(function (v) {
+      var val = b && /^#[0-9a-f]{6}$/i.test(b[map[v]] || '') ? b[map[v]] : null;
+      if (val) st.setProperty(v, val); else st.removeProperty(v);
+    });
   }
   theme();
-  window.addEventListener('storage', function (e) { if (e.key === 'draco-theme') theme(); });
+  window.addEventListener('storage', function (e) { if (e.key === 'draco-theme' || e.key === 'draco-brand') theme(); });
 
   var parentApi = function () { try { return window.parent && window.parent !== window ? window.parent.dracoIso : null; } catch (e) { return null; } };
 

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { supabase, type OrgRole } from './supabase';
 import { useAuth } from './auth';
+import { applyBrand } from './brand';
+import type { DocColors } from './docColors';
 
 export interface OrgAccess {
   org_id: string; org_name: string; role: OrgRole; plan_type: string;
@@ -40,6 +42,13 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   const current = orgs.find((o) => o.org_id === currentId && o.accessible)
     ?? orgs.find((o) => o.accessible) ?? null;
+
+  // The company's colour scheme recolours the whole platform.
+  useEffect(() => {
+    if (!current) return;
+    supabase.from('organizations').select('doc_colors').eq('id', current.org_id).maybeSingle()
+      .then(({ data }) => applyBrand((data?.doc_colors as DocColors | null) ?? null));
+  }, [current?.org_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!current) { setModules([]); return; }
