@@ -65,8 +65,7 @@ function draw(page: PDFPage, m: Markup, fk: FontKit, font: PDFFont, bold: PDFFon
   const H = page.getHeight(), color = hex(m.color), s = shape(m), d = m.data;
   const at = { x: 0, y: H };
   if (s.fill) page.drawSvgPath(s.fill, { ...at, color: s.fillColor ? hex(s.fillColor) : color, opacity: s.fillOpacity ?? 1, borderWidth: 0 });
-  // Symbols and dimensions keep solid lines so the piping symbol reads correctly.
-  const dash = m.kind === 'symbol' || m.kind === 'weld' ? undefined : dashArray(d);
+  const dash = dashArray(d);
   if (s.stroke) page.drawSvgPath(s.stroke, { ...at, borderColor: color, borderWidth: s.width,
     borderOpacity: m.kind === 'highlight' ? 0.35 : 1, borderLineCap: LineCapStyle.Round, borderDashArray: dash?.map((v) => v * Math.max(1, s.width / 2)) });
   const label = labelOf(m), pos = labelAt(m);
@@ -81,7 +80,6 @@ function draw(page: PDFPage, m: Markup, fk: FontKit, font: PDFFont, bold: PDFFon
     });
     return;
   }
-  if (m.kind === 'weld' && label) { page.drawText(safe(label), { x, y: H - y - 11, size: d.size ?? 9, font: bold, color }); return; }
   if (m.kind === 'stamp') {
     const t = safe(label ?? ''), sz = 14, tw = bold.widthOfTextAtSize(t, sz), sub = safe(`${m.data.by ?? ''} ${m.data.date ?? ''}`.trim());
     const w = Math.max(tw, font.widthOfTextAtSize(sub, 8)) + 20;
@@ -101,7 +99,7 @@ function draw(page: PDFPage, m: Markup, fk: FontKit, font: PDFFont, bold: PDFFon
   const sz = d.size ?? (meas ? 10 : 12);
   const f = d.font || d.bold || d.italic ? fk(d) : m.kind === 'signature' ? italic : meas ? bold : font;
   const lines = safe(label).split('\n').flatMap((l) => wrap(l, 320, f, sz));
-  if (m.kind === 'callout' || meas || m.kind === 'pipe') {
+  if (m.kind === 'callout' || meas) {
     const w = Math.max(...lines.map((l) => f.widthOfTextAtSize(l, sz))) + 8;
     page.drawRectangle({ x: x - 2, y: H - y - lines.length * (sz + 2) - 4, width: w, height: lines.length * (sz + 2) + 6,
       color: rgb(1, 1, 1), opacity: 0.85, borderColor: color, borderWidth: m.kind === 'callout' ? 1 : 0 });

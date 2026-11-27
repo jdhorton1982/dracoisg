@@ -2,10 +2,8 @@
 // The same SVG paths draw the on-screen overlay and the flattened PDF
 // (pdf-lib drawSvgPath), so printed output matches the screen.
 //
-// Shapes follow Visio / Bluebeam; piping symbols, weld marks and iso snapping
-// follow IsoSketch's conventions (bowtie valves with stem and handwheel,
-// flanges as two faces wider than the pipe, a tick per butt weld, FW tag for
-// field welds), drawn along the direction the user drags.
+// Shapes follow Visio / Bluebeam. Piping isometrics are drawn in the Piping
+// Drawings module (the IsoSketch program), not with viewer markups.
 import type { Markup, MarkupData, MarkupKind, Pt } from './docs';
 
 export const STAMPS = ['APPROVED', 'APPROVED AS NOTED', 'REVISE & RESUBMIT', 'REJECTED', 'REVIEWED', 'AS-BUILT', 'FOR CONSTRUCTION', 'VOID'];
@@ -13,8 +11,8 @@ export const COLORS = ['#e5251f', '#1f6feb', '#16a34a', '#d97706', '#9333ea', '#
 export const FONTS = ['Helvetica', 'Times', 'Courier'] as const;
 export const KIND_LABEL: Record<MarkupKind, string> = { pen: 'Pen', highlight: 'Highlight', text: 'Text', callout: 'Callout', cloud: 'Cloud',
   arrow: 'Arrow', line: 'Line', rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', measure_length: 'Length', measure_area: 'Area',
-  stamp: 'Stamp', signature: 'Signature', note: 'Note', shape: 'Shape', textbox: 'Text box', dimension: 'Dimension', pipe: 'Pipe run',
-  symbol: 'Symbol', weld: 'Weld' };
+  stamp: 'Stamp', signature: 'Signature', note: 'Note', shape: 'Shape', textbox: 'Text box', dimension: 'Dimension'
+ };
 
 /** Visio / Bluebeam shape library (drawn inside the dragged box). */
 export const SHAPES: { key: string; label: string; group: string }[] = [
@@ -33,27 +31,6 @@ export const SHAPES: { key: string; label: string; group: string }[] = [
   { key: 'revtri', label: 'Revision triangle', group: 'Drawing' }, { key: 'section', label: 'Section mark', group: 'Drawing' },
 ];
 
-/** IsoSketch piping symbols (names match IsoSketch's symbol library). */
-export const SYMBOLS: { key: string; label: string; group: string }[] = [
-  { key: 'valveGate', label: 'Gate valve', group: 'Valves' }, { key: 'valveGlobe', label: 'Globe valve', group: 'Valves' },
-  { key: 'valveBall', label: 'Ball valve', group: 'Valves' }, { key: 'valvePlug', label: 'Plug valve', group: 'Valves' },
-  { key: 'valveCheck', label: 'Check valve', group: 'Valves' }, { key: 'valveBfly', label: 'Butterfly valve', group: 'Valves' },
-  { key: 'valveNeedle', label: 'Needle valve', group: 'Valves' }, { key: 'valveRelief', label: 'Relief / PSV', group: 'Valves' },
-  { key: 'valveControl', label: 'Control valve', group: 'Valves' },
-  { key: 'flangeWn', label: 'Flange pair', group: 'Fittings' }, { key: 'flangeBl', label: 'Blind flange', group: 'Fittings' },
-  { key: 'specBlind', label: 'Spectacle blind', group: 'Fittings' }, { key: 'redCon', label: 'Reducer, concentric', group: 'Fittings' },
-  { key: 'redEcc', label: 'Reducer, eccentric', group: 'Fittings' }, { key: 'capBw', label: 'Cap', group: 'Fittings' },
-  { key: 'union', label: 'Union', group: 'Fittings' }, { key: 'coupling', label: 'Coupling', group: 'Fittings' },
-  { key: 'tee', label: 'Tee (branch)', group: 'Fittings' }, { key: 'weldolet', label: 'Weldolet / olet', group: 'Fittings' },
-  { key: 'strainerY', label: 'Y-strainer', group: 'Fittings' }, { key: 'orificeFl', label: 'Orifice flange', group: 'Fittings' },
-  { key: 'buttWeld', label: 'Butt weld tick', group: 'Joints' }, { key: 'thd', label: 'Threaded joint', group: 'Joints' },
-  { key: 'sw', label: 'Socket weld', group: 'Joints' },
-  { key: 'supRest', label: 'Support: rest', group: 'Supports' }, { key: 'supGuide', label: 'Support: guide', group: 'Supports' },
-  { key: 'supAnchor', label: 'Support: anchor', group: 'Supports' }, { key: 'supShoe', label: 'Support: shoe', group: 'Supports' },
-  { key: 'supHanger', label: 'Support: hanger', group: 'Supports' },
-  { key: 'flowArrow', label: 'Flow arrow', group: 'Other' }, { key: 'breakLine', label: 'Break line', group: 'Other' },
-];
-
 const f = (n: number) => Math.round(n * 100) / 100;
 export const dist = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 export function polyArea(p: Pt[]) { let s = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s) / 2; }
@@ -62,26 +39,15 @@ export const norm = (d: MarkupData) => {
   return { x, y, w: Math.abs(d.w!), h: Math.abs(d.h!) };
 };
 
-// ------------------------------------------------------------- iso snapping
-const ISO = [0, 30, 90, 150, 180, 210, 270, 330].map((d) => (d * Math.PI) / 180);
-/** Snap b so a→b runs along an isometric axis (30°, 90°, 150° and opposites; 0° too). */
-export function isoSnap(a: Pt, b: Pt): Pt {
+/** Shift-drag: snap the line a→b to 15° steps. */
+export function angleSnap(a: Pt, b: Pt): Pt {
   const len = dist(a, b); if (len < 1) return b;
-  const ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
-  let best = ISO[0], bd = 9;
-  for (const t of ISO) { const d = Math.abs(Math.atan2(Math.sin(ang - t), Math.cos(ang - t))); if (d < bd) { bd = d; best = t; } }
-  return [a[0] + Math.cos(best) * len, a[1] - Math.sin(best) * len];
+  const step = Math.PI / 12, ang = Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) / step) * step;
+  return [a[0] + Math.cos(ang) * len, a[1] + Math.sin(ang) * len];
 }
-/** Unit vectors along a run and across it. In iso mode "across" is the other iso axis, so symbols lean like IsoSketch's. */
-function frame(a: Pt, b: Pt, iso?: boolean) {
+function frame(a: Pt, b: Pt) {
   const L = dist(a, b) || 1, s: Pt = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
-  let u: Pt = [-s[1], s[0]];
-  if (iso) {
-    const axes: Pt[] = [[Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6)], [Math.cos(5 * Math.PI / 6), -Math.sin(5 * Math.PI / 6)], [0, -1]];
-    const pick = axes.filter((v) => Math.abs(v[0] * s[0] + v[1] * s[1]) < 0.95);
-    if (pick.length) { const v = pick.find((x) => Math.abs(x[1]) > 0.9) ?? pick[0]; u = v; }
-  }
-  return { s, u, L };
+  return { s, u: [-s[1], s[0]] as Pt, L };
 }
 const P = (c: Pt, fr: { s: Pt; u: Pt }, along: number, across: number): Pt => [c[0] + fr.s[0] * along + fr.u[0] * across, c[1] + fr.s[1] * along + fr.u[1] * across];
 const M = (p: Pt) => `M ${f(p[0])} ${f(p[1])}`;
@@ -149,53 +115,6 @@ function shapePath(d: MarkupData): string {
   }
 }
 
-// ---------------------------------------------------------- piping symbols
-/** IsoSketch-style symbol between a and b (the drag). Returns stroke and filled paths. */
-function symbolPaths(d: MarkupData): { stroke: string; fill: string } {
-  const a = d.a!, b = d.b!, fr = frame(a, b, d.iso), c: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const half = Math.max(4, fr.L / 2), r = Math.max(4, Math.min(half * 0.85, 24));
-  const st: string[] = [], fl: string[] = [];
-  const bowtie = (h = half) => { st.push(poly([P(c, fr, -h, -r), P(c, fr, -h, r), c], true), poly([P(c, fr, h, -r), P(c, fr, h, r), c], true)); };
-  const stem = (wheel: boolean) => { const tip = P(c, fr, 0, -r * 2.1); st.push(seg(c, tip)); if (wheel) st.push(seg(P(tip, fr, -r * 0.95, 0), P(tip, fr, r * 0.95, 0))); return tip; };
-  const lever = () => { const tip = P(c, fr, 0, -r * 2.1); st.push(seg(tip, P(tip, fr, r * 1.6, 0))); };
-  const faces = (at: Pt, gap: number, k = 1.25) => { st.push(seg(P(at, fr, -gap, -r * k), P(at, fr, -gap, r * k)), seg(P(at, fr, gap, -r * k), P(at, fr, gap, r * k))); };
-  switch (d.symbol) {
-    case 'valveGate': bowtie(); stem(true); break;
-    case 'valveGlobe': bowtie(); st.push(circ(c, r * 0.5)); stem(true); break;
-    case 'valveBall': bowtie(); st.push(circ(c, r * 0.55)); stem(false); lever(); break;
-    case 'valvePlug': bowtie(); fl.push(poly([P(c, fr, -r * 0.35, -r * 0.5), P(c, fr, r * 0.35, -r * 0.5), P(c, fr, r * 0.35, r * 0.5), P(c, fr, -r * 0.35, r * 0.5)], true)); stem(false); lever(); break;
-    case 'valveCheck': bowtie(); st.push(seg(P(c, fr, -half, r * 1.1), P(c, fr, half, -r * 1.1))); fl.push(poly([P(c, fr, half, -r), P(c, fr, half, r), c], true)); break;
-    case 'valveBfly': st.push(seg(P(c, fr, -half * 0.5, -r), P(c, fr, -half * 0.5, r)), seg(P(c, fr, half * 0.5, -r), P(c, fr, half * 0.5, r)), seg(P(c, fr, -half * 0.5, r * 0.8), P(c, fr, half * 0.5, -r * 0.8))); stem(false); lever(); break;
-    case 'valveNeedle': bowtie(); { const tip = stem(false); st.push(poly([P(tip, fr, -r * 0.3, 0), P(tip, fr, r * 0.3, 0), P(tip, fr, 0, r * 0.5)], true)); } break;
-    case 'valveRelief': st.push(poly([P(c, fr, -half, -r), P(c, fr, -half, r), c], true), poly([c, P(c, fr, -r, -half), P(c, fr, r, -half)], true)); { const tip = P(c, fr, 0, -half - r); st.push(seg(P(c, fr, 0, -half), tip)); fl.push(arrowHead(P(c, fr, 0, -half), tip, r * 0.6)); } break;
-    case 'valveControl': bowtie(); { const tip = P(c, fr, 0, -r * 1.8); st.push(seg(c, tip)); st.push(`${M(P(tip, fr, -r, 0))} A ${f(r)} ${f(r * 0.8)} 0 0 1 ${f(P(tip, fr, r, 0)[0])} ${f(P(tip, fr, r, 0)[1])} Z`); } break;
-    case 'flangeWn': faces(c, r * 0.22); break;
-    case 'flangeBl': faces(c, r * 0.22); st.push(seg(P(c, fr, r * 0.22, -r * 1.25), P(c, fr, r * 0.22, r * 1.25))); fl.push(poly([P(c, fr, r * 0.22, -r * 1.25), P(c, fr, r * 0.5, -r * 1.25), P(c, fr, r * 0.5, r * 1.25), P(c, fr, r * 0.22, r * 1.25)], true)); break;
-    case 'specBlind': faces(c, r * 0.22); st.push(circ(P(c, fr, 0, -r * 1.9), r * 0.55), seg(P(c, fr, 0, -r * 1.25), P(c, fr, 0, -r * 1.35))); fl.push(circ(c, r * 0.3)); break;
-    case 'orificeFl': faces(c, r * 0.3); st.push(seg(P(c, fr, 0, -r * 1.25), P(c, fr, 0, -r * 2)), seg(P(c, fr, -r * 0.3, -r * 2), P(c, fr, r * 0.3, -r * 2))); break;
-    case 'redCon': st.push(poly([P(c, fr, -half, -r), P(c, fr, half, -r * 0.55), P(c, fr, half, r * 0.55), P(c, fr, -half, r)], true)); break;
-    case 'redEcc': st.push(poly([P(c, fr, -half, -r), P(c, fr, half, -r), P(c, fr, half, r * 0.1), P(c, fr, -half, r)], true)); break;
-    case 'capBw': st.push(`${M(P(c, fr, 0, -r))} A ${f(r * 0.6)} ${f(r)} 0 0 1 ${f(P(c, fr, 0, r)[0])} ${f(P(c, fr, 0, r)[1])}`, seg(P(c, fr, -half, 0), c)); break;
-    case 'union': st.push(seg(P(c, fr, -r * 0.3, -r), P(c, fr, -r * 0.3, r)), seg(P(c, fr, r * 0.3, -r), P(c, fr, r * 0.3, r)), seg(P(c, fr, 0, -r * 0.7), P(c, fr, 0, r * 0.7))); break;
-    case 'coupling': st.push(poly([P(c, fr, -r * 0.6, -r * 0.8), P(c, fr, r * 0.6, -r * 0.8), P(c, fr, r * 0.6, r * 0.8), P(c, fr, -r * 0.6, r * 0.8)], true)); break;
-    case 'tee': st.push(seg(P(c, fr, -half, 0), P(c, fr, half, 0)), seg(c, P(c, fr, 0, -half))); fl.push(circ(c, Math.max(1.5, r * 0.15))); break;
-    case 'weldolet': st.push(poly([P(c, fr, -r * 0.7, 0), P(c, fr, -r * 0.4, -r), P(c, fr, r * 0.4, -r), P(c, fr, r * 0.7, 0)], false), seg(P(c, fr, 0, -r), P(c, fr, 0, -half - r))); break;
-    case 'strainerY': st.push(seg(P(c, fr, -half, 0), P(c, fr, half, 0)), poly([P(c, fr, -r * 0.3, 0), P(c, fr, r * 0.6, r * 1.5), P(c, fr, r * 1.2, r * 1.2), P(c, fr, r * 0.5, 0)], false)); break;
-    case 'buttWeld': st.push(seg(P(c, fr, 0, -r * 0.85), P(c, fr, 0, r * 0.85))); break;
-    case 'thd': st.push(seg(P(c, fr, -r * 0.28, -r * 0.85), P(c, fr, -r * 0.28, r * 0.85)), seg(P(c, fr, r * 0.28, -r * 0.85), P(c, fr, r * 0.28, r * 0.85))); break;
-    case 'sw': st.push(seg(P(c, fr, 0, -r * 0.85), P(c, fr, 0, r * 0.85)), seg(P(c, fr, r * 0.4, -r * 0.5), P(c, fr, r * 0.4, r * 0.5))); break;
-    case 'supRest': st.push(poly([P(c, fr, 0, r * 0.3), P(c, fr, -r * 0.8, r * 1.4), P(c, fr, r * 0.8, r * 1.4)], true)); break;
-    case 'supGuide': st.push(seg(P(c, fr, -r, -r * 0.6), P(c, fr, r, -r * 0.6)), seg(P(c, fr, -r, r * 0.6), P(c, fr, r, r * 0.6))); break;
-    case 'supAnchor': st.push(seg(P(c, fr, -r, -r), P(c, fr, r, r)), seg(P(c, fr, -r, r), P(c, fr, r, -r)), circ(c, r * 0.9)); break;
-    case 'supShoe': st.push(poly([P(c, fr, -r, r * 0.4), P(c, fr, r, r * 0.4), P(c, fr, r * 0.7, r * 1.1), P(c, fr, -r * 0.7, r * 1.1)], true)); break;
-    case 'supHanger': st.push(seg(c, P(c, fr, 0, -r * 2.2)), seg(P(c, fr, -r * 0.6, -r * 2.2), P(c, fr, r * 0.6, -r * 2.2)), `${M(P(c, fr, -r * 0.6, 0))} A ${f(r * 0.6)} ${f(r * 0.6)} 0 0 0 ${f(P(c, fr, r * 0.6, 0)[0])} ${f(P(c, fr, r * 0.6, 0)[1])}`); break;
-    case 'flowArrow': st.push(seg(P(c, fr, -half, 0), P(c, fr, half, 0))); fl.push(arrowHead(P(c, fr, -half, 0), P(c, fr, half, 0), r * 0.9)); break;
-    case 'breakLine': st.push(poly([P(c, fr, -half, 0), P(c, fr, -r * 0.3, 0), P(c, fr, -r * 0.1, -r * 0.8), P(c, fr, r * 0.1, r * 0.8), P(c, fr, r * 0.3, 0), P(c, fr, half, 0)], false)); break;
-    default: bowtie();
-  }
-  return { stroke: st.join(' '), fill: fl.join(' ') };
-}
-
 /** Stroke path, optional filled path, and stroke width for a markup. */
 export function shape(m: Pick<Markup, 'kind' | 'data'>): { stroke?: string; fill?: string; fillOpacity?: number; fillColor?: string | null; width: number } {
   const d = m.data, w = d.width ?? 2;
@@ -217,9 +136,6 @@ export function shape(m: Pick<Markup, 'kind' | 'data'>): { stroke?: string; fill
     case 'shape': return withFill(shapePath(d));
     case 'polygon': return withFill(poly(d.points ?? [], true));
     case 'measure_area': return { stroke: poly(d.points ?? [], true), fill: poly(d.points ?? [], true), fillOpacity: d.fillOpacity ?? 0.15, fillColor: d.fill, width: w };
-    case 'pipe': return { stroke: poly(d.points ?? [], false), width: d.width ?? 3 };
-    case 'symbol': { const s = symbolPaths(d); return { stroke: s.stroke, fill: s.fill || undefined, width: d.width ?? 1.5 }; }
-    case 'weld': { const c: Pt = [d.x!, d.y!], r = 4; return d.field ? { stroke: circ(c, r + 1), fill: circ(c, r * 0.6), width: 1.5 } : { fill: circ(c, r), width: 1 }; }
     case 'callout': return { stroke: d.a ? seg(d.a, [d.x!, d.y!]) : undefined, fill: d.a ? arrowHead([d.x!, d.y!], d.a, 9) : undefined, width: w };
     default: return { width: w };
   }
@@ -237,11 +153,9 @@ export function labelOf(m: Pick<Markup, 'kind' | 'data'>): string | null {
     const a = polyArea(d.points);
     return d.scale ? `${(a * d.scale * d.scale).toFixed(2)} ${d.unit ?? ''}²` : `${a.toFixed(0)} pt² (set scale)`;
   }
-  if (m.kind === 'text' || m.kind === 'callout' || m.kind === 'textbox' || m.kind === 'shape' || m.kind === 'pipe') return d.text ?? (m.kind === 'shape' && d.shape === 'motor' ? 'M' : null);
+  if (m.kind === 'text' || m.kind === 'callout' || m.kind === 'textbox' || m.kind === 'shape') return d.text ?? (m.kind === 'shape' && d.shape === 'motor' ? 'M' : null);
   if (m.kind === 'stamp') return d.label ?? '';
   if (m.kind === 'signature') return d.text ?? '';
-  if (m.kind === 'weld') return `${d.label ?? ''}${d.field ? ' FW' : ''}`;
-  if (m.kind === 'symbol') return d.text ?? null;
   return null;
 }
 /** Where a label sits (top-left), in points. */
@@ -251,9 +165,6 @@ export function labelAt(m: Pick<Markup, 'kind' | 'data'>): Pt | null {
   if (m.kind === 'measure_area' && d.points?.length) {
     const cx = d.points.reduce((s, p) => s + p[0], 0) / d.points.length, cy = d.points.reduce((s, p) => s + p[1], 0) / d.points.length; return [cx - 20, cy - 6];
   }
-  if (m.kind === 'pipe' && d.points?.length) { const [p, q] = [d.points[0], d.points[1] ?? d.points[0]]; return [(p[0] + q[0]) / 2 + 4, (p[1] + q[1]) / 2 - 14]; }
-  if (m.kind === 'symbol' && d.a && d.b) return [(d.a[0] + d.b[0]) / 2 + 10, (d.a[1] + d.b[1]) / 2 + 8];
-  if (m.kind === 'weld') return [d.x! + 6, d.y! - 16];
   if ((m.kind === 'textbox' || m.kind === 'shape') && d.w != null) { const n = norm(d); return [n.x + 6, n.y + 6]; }
   if (d.x != null && d.y != null) return [d.x, d.y];
   return null;
@@ -264,11 +175,9 @@ export function bbox(m: Pick<Markup, 'kind' | 'data'>) {
   const d = m.data; const pts: Pt[] = [];
   if (d.points) pts.push(...d.points);
   if (d.a) pts.push(d.a); if (d.b) pts.push(d.b);
-  if (m.kind === 'symbol' && d.a && d.b) { const r = Math.min(dist(d.a, d.b) / 2 * 0.85, 24) * 2.4; pts.push([d.a[0] - r, d.a[1] - r], [d.b[0] + r, d.b[1] + r]); }
   if (d.x != null && d.y != null) {
     pts.push([d.x, d.y]);
     if (d.w != null && d.h != null) pts.push([d.x + d.w, d.y + d.h]);
-    else if (m.kind === 'weld') pts.push([d.x - 6, d.y - 18], [d.x + 50, d.y + 6]);
     else { const t = labelOf(m) ?? ''; const sz = d.size ?? 12; pts.push([d.x + Math.max(40, t.length * sz * 0.55) + 16, d.y + (m.kind === 'stamp' ? 46 : sz + 10)]); }
   }
   if (!pts.length) return { x: 0, y: 0, w: 0, h: 0 };
@@ -282,8 +191,3 @@ export function moved(d: MarkupData, dx: number, dy: number): MarkupData {
 }
 export const dashArray = (d: MarkupData) => (d.dash === 'dashed' ? [8, 5] : d.dash === 'dotted' ? [1.5, 4] : undefined);
 export const fontCss = (d: MarkupData) => (d.font === 'Times' ? 'Times New Roman, Times, serif' : d.font === 'Courier' ? 'Courier New, Courier, monospace' : 'Helvetica, Arial, sans-serif');
-/** Next weld number on this revision (W-1, W-2 …). */
-export function nextWeld(all: Pick<Markup, 'kind' | 'data'>[]) {
-  const n = all.filter((m) => m.kind === 'weld').reduce((mx, m) => Math.max(mx, parseInt(String(m.data.label ?? '').replace(/\D+/g, ''), 10) || 0), 0);
-  return `W-${n + 1}`;
-}

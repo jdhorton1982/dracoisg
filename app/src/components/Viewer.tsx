@@ -4,7 +4,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { errorText, supabase } from '../lib/supabase';
 import { downloadRevision, isImage, isPdf, nextRevisionLabel, uploadRevision, type Doc, type Markup, type MarkupData, type MarkupKind, type Pt, type Reply, type Revision } from '../lib/docs';
-import { COLORS, FONTS, KIND_LABEL, SHAPES, STAMPS, SYMBOLS, bbox, dashArray, dist, fontCss, isoSnap, labelAt, labelOf, moved, nextWeld, norm, shape } from '../lib/markupGeom';
+import { COLORS, FONTS, KIND_LABEL, SHAPES, STAMPS, angleSnap, bbox, dashArray, dist, fontCss, labelAt, labelOf, moved, norm, shape } from '../lib/markupGeom';
 import { flatten, printPdf } from '../lib/flatten';
 import { download } from '../lib/exports';
 import { Modal } from './PmParts';
@@ -23,10 +23,8 @@ const TOOLS: { t: Tool; label: string; key: string }[] = [
   { t: 'measure_length', label: 'Length', key: 'm' }, { t: 'measure_area', label: 'Area', key: 'n' }, { t: 'calibrate', label: 'Set scale', key: 'k' },
   { t: 'stamp', label: 'Stamp', key: 's' }, { t: 'signature', label: 'Sign', key: 'x' }, { t: 'note', label: 'Note', key: 'o' },
   { t: 'shape', label: 'Shapes', key: 'f' }, { t: 'textbox', label: 'Text box', key: 'b' }, { t: 'dimension', label: 'Dimension', key: 'd' },
-  { t: 'pipe', label: 'Pipe run', key: 'u' }, { t: 'symbol', label: 'Pipe symbol', key: 'y' }, { t: 'weld', label: 'Weld', key: 'w' },
 ];
-const ISO_TOOLS: MarkupKind[] = ['pipe', 'symbol', 'weld'];
-const TEXT_KINDS: MarkupKind[] = ['text', 'callout', 'textbox', 'shape', 'dimension', 'pipe', 'symbol', 'signature'];
+const TEXT_KINDS: MarkupKind[] = ['text', 'callout', 'textbox', 'shape', 'dimension', 'signature'];
 const FILL_KINDS: MarkupKind[] = ['rect', 'ellipse', 'cloud', 'polygon', 'shape', 'textbox'];
 const groups = <T extends { group: string }>(xs: T[]) => [...new Set(xs.map((x) => x.group))].map((g) => [g, xs.filter((x) => x.group === g)] as const);
 interface Style { width: number; dash: 'solid' | 'dashed' | 'dotted'; fill: string | null; fillOpacity: number; font: 'Helvetica' | 'Times' | 'Courier'; size: number; bold: boolean; italic: boolean }
@@ -74,9 +72,7 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
   const [color, setColor] = useState(COLORS[0]);
   const [stamp, setStamp] = useState(STAMPS[0]);
   const [st, setSt] = useState<Style>({ width: 2, dash: 'solid', fill: null, fillOpacity: 0.25, font: 'Helvetica', size: 12, bold: false, italic: false });
-  const [shapeKey, setShapeKey] = useState('process'); const [symbolKey, setSymbolKey] = useState('valveGate');
-  const [isoGrid, setIsoGrid] = useState(false); const [isoOn, setIsoOn] = useState(false);
-  const [weldField, setWeldField] = useState(false); const [bendWelds, setBendWelds] = useState(true);
+  const [shapeKey, setShapeKey] = useState('process');
   const [marks, setMarks] = useState<Markup[]>([]);
   const [draft, setDraft] = useState<Pick<Markup, 'kind' | 'data'> | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -174,8 +170,8 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
     const z = zAt ?? Math.max(0, ...marks.filter((m) => m.page === page).map((m) => m.data.z ?? 0)) + 1;
     const text = TEXT_KINDS.includes(kind) ? { font: st.font, bold: st.bold || undefined, italic: st.italic || undefined, size: data.size ?? st.size } : {};
     const fill = FILL_KINDS.includes(kind) && st.fill ? { fill: st.fill, fillOpacity: st.fillOpacity } : {};
-    const dash = st.dash !== 'solid' && kind !== 'symbol' && kind !== 'weld' ? { dash: st.dash } : {};
-    data = { ...data, ...text, ...fill, ...dash, z, ...(isoOn && ISO_TOOLS.includes(kind) ? { iso: true } : {}) };
+    const dash = st.dash !== 'solid' ? { dash: st.dash } : {};
+    data = { ...data, ...text, ...fill, ...dash, z };
     const { data: row, error } = await supabase.from('document_markups').insert({ revision_id: rev.id, org_id: rev.org_id, page, kind, data,
       color, comment: comment || null }).select('*').single();
     if (error) { setErr(errorText(error)); return; }
@@ -215,20 +211,13 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
       return;
     }
     if (!canWrite) { setMsg('Your role on this project can view but not mark up.'); return; }
-    if (tool === 'polygon' || tool === 'measure_area' || tool === 'pipe') {
-      // Clicking back on the first point closes a polygon; a pipe run ends with a double-click or Enter.
+    if (tool === 'polygon' || tool === 'measure_area') {
+      // Clicking back on the first point closes the shape.
       const pts = draft?.data.points;
-      if (tool !== 'pipe' && pts && pts.length >= 4 && dist(p, pts[0]) < 10 / scale) { finishPoly(); return; }
-      const q = pts && pts.length >= 2 && isoOn && tool === 'pipe' ? isoSnap(pts[pts.length - 2], p) : p;
-      if (pts && draft) { const np = [...pts]; np[np.length - 1] = q; setDraft({ ...draft, data: { ...draft.data, points: [...np, q] } }); }
-      else setDraft({ kind: tool, data: sc({ points: [p, p], width: tool === 'pipe' ? Math.max(st.width, 3) : st.width }) });
+      if (pts && pts.length >= 4 && dist(p, pts[0]) < 10 / scale) { finishPoly(); return; }
+      if (pts && draft) { const np = [...pts]; np[np.length - 1] = p; setDraft({ ...draft, data: { ...draft.data, points: [...np, p] } }); }
+      else setDraft({ kind: tool, data: sc({ points: [p, p], width: st.width }) });
       return;
-    }
-    if (tool === 'weld') {
-      // Snap to the nearest pipe vertex so weld markers land on the joint.
-      let q = p, best = 12 / scale;
-      for (const m of onPage) if (m.kind === 'pipe') for (const v of m.data.points ?? []) { const dd = dist(v, p); if (dd < best) { best = dd; q = v; } }
-      save('weld', { x: q[0], y: q[1], label: nextWeld(marks), field: weldField || undefined }); return;
     }
     if (tool === 'text') { setAsk({ title: 'Text', label: 'Text', multiline: true, onOk: (v) => v && save('text', { x: p[0], y: p[1], text: v, size: 12 }) }); return; }
     if (tool === 'note') { setAsk({ title: 'Note', label: 'Comment', multiline: true, onOk: (v) => v && save('note', { x: p[0], y: p[1] }, v) }); return; }
@@ -243,7 +232,6 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
     else if (tool === 'rect' || tool === 'ellipse' || tool === 'cloud' || tool === 'textbox') setDraft({ kind: tool, data: { x: p[0], y: p[1], w: 0, h: 0, width: st.width } });
     else if (tool === 'shape') setDraft({ kind: 'shape', data: { x: p[0], y: p[1], w: 0, h: 0, width: st.width, shape: shapeKey } });
     else if (tool === 'dimension') setDraft({ kind: 'dimension', data: sc({ a: p, b: p, width: Math.min(st.width, 1.5) }) });
-    else if (tool === 'symbol') setDraft({ kind: 'symbol', data: { a: p, b: p, width: 1.5, symbol: symbolKey, iso: isoOn || undefined } });
     else if (tool === 'callout') setDraft({ kind: 'callout', data: { a: p, x: p[0], y: p[1], width: st.width } });
   }
   function move(e: RPointerEvent<SVGSVGElement>) {
@@ -254,12 +242,12 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
       setMarks((ms) => ms.map((m) => (m.id === sel ? { ...m, data: moved(drag.current!.orig!, dx, dy) } : m))); return;
     }
     if (!draft) return;
-    if ((tool === 'polygon' || tool === 'measure_area' || tool === 'pipe') && draft.data.points) {
-      const pts = [...draft.data.points]; pts[pts.length - 1] = isoOn && tool === 'pipe' && pts.length >= 2 ? isoSnap(pts[pts.length - 2], p) : p; setDraft({ ...draft, data: { ...draft.data, points: pts } }); return;
+    if ((tool === 'polygon' || tool === 'measure_area') && draft.data.points) {
+      const pts = [...draft.data.points]; pts[pts.length - 1] = p; setDraft({ ...draft, data: { ...draft.data, points: pts } }); return;
     }
     if (!drag.current) return;
     if (draft.kind === 'pen' || draft.kind === 'highlight') setDraft({ ...draft, data: { ...draft.data, points: [...(draft.data.points ?? []), p] } });
-    else if (draft.data.a && draft.kind !== 'callout') setDraft({ ...draft, data: { ...draft.data, b: isoOn || e.shiftKey ? isoSnap(draft.data.a, p) : p } });
+    else if (draft.data.a && draft.kind !== 'callout') setDraft({ ...draft, data: { ...draft.data, b: e.shiftKey ? angleSnap(draft.data.a, p) : p } });
     else if (draft.kind === 'callout') setDraft({ ...draft, data: { ...draft.data, x: p[0], y: p[1] } });
     else setDraft({ ...draft, data: { ...draft.data, w: p[0] - draft.data.x!, h: p[1] - draft.data.y! } });
   }
@@ -267,13 +255,8 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
     const d = drag.current; drag.current = null;
     if (d?.pan) return;
     if (tool === 'select' && d?.orig && sel) { const m = marks.find((x) => x.id === sel); if (m) update(m.id, { data: m.data }); return; }
-    if (!draft || tool === 'polygon' || tool === 'measure_area' || tool === 'pipe') return;
-    let dr = draft; setDraft(null);
-    // A plain click with the symbol tool drops a standard-size symbol.
-    if (dr.kind === 'symbol' && dr.data.a && dr.data.b && dist(dr.data.a, dr.data.b) < 6) {
-      const a = dr.data.a, b: Pt = isoOn ? [a[0] + 26 * Math.cos(Math.PI / 6), a[1] - 13] : [a[0] + 28, a[1]];
-      dr = { ...dr, data: { ...dr.data, b } };
-    }
+    if (!draft || tool === 'polygon' || tool === 'measure_area') return;
+    const dr = draft; setDraft(null);
     if (tool === 'calibrate' && dr.data.a && dr.data.b) {
       const pts = dist(dr.data.a, dr.data.b); if (pts < 5) return;
       setAsk({ title: 'Set scale', label: 'Real length of the line you drew (e.g. 10 ft, 3 m, 24 in)', extra: 'scale', onOk: (v) => {
@@ -293,20 +276,9 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
   const finishPoly = useCallback(() => {
     if (!draft?.data.points) return;
     const pts = draft.data.points.slice(0, -1).filter((q, i, a) => i === 0 || dist(q, a[i - 1]) > 1); setDraft(null);
-    if (draft.kind === 'pipe') {
-      if (pts.length < 2) return;
-      const z = Math.max(0, ...marks.filter((m) => m.page === page).map((m) => m.data.z ?? 0)) + 1;
-      save('pipe', { ...draft.data, points: pts }, undefined, z).then(async () => {
-        // IsoSketch habit: a butt weld at each bend, numbered on from the last weld.
-        if (!bendWelds) return;
-        let n = parseInt(nextWeld(marks).slice(2), 10), zz = z + 1;
-        for (const v of pts.slice(1, -1)) await save('weld', { x: v[0], y: v[1], label: `W-${n++}` }, undefined, zz++);
-      });
-      return;
-    }
     if (pts.length >= 3) save(draft.kind, { ...draft.data, points: pts });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, bendWelds, marks, st, isoOn]);
+  }, [draft, marks, st]);
 
   // ---- keyboard
   useEffect(() => {
@@ -436,10 +408,6 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
           {tool === 'stamp' && <select value={stamp} onChange={(e) => setStamp(e.target.value)} aria-label="Stamp">{STAMPS.map((s) => <option key={s}>{s}</option>)}</select>}
           {tool === 'shape' && <select value={shapeKey} onChange={(e) => setShapeKey(e.target.value)} aria-label="Shape">
             {groups(SHAPES).map(([g, xs]) => <optgroup key={g} label={g}>{xs.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}</select>}
-          {tool === 'symbol' && <select value={symbolKey} onChange={(e) => setSymbolKey(e.target.value)} aria-label="Piping symbol">
-            {groups(SYMBOLS).map(([g, xs]) => <optgroup key={g} label={g}>{xs.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}</optgroup>)}</select>}
-          {tool === 'weld' && <label className="small vw-check"><input type="checkbox" checked={weldField} onChange={(e) => setWeldField(e.target.checked)} /> Field weld (FW)</label>}
-          {tool === 'pipe' && <label className="small vw-check"><input type="checkbox" checked={bendWelds} onChange={(e) => setBendWelds(e.target.checked)} /> Weld at each bend</label>}
         </>}
         <span className="vw-sep" />
         <button className="btn sm" onClick={() => setZoom(Math.max(0.2, (zoom === 'fit' ? scale : zoom) / 1.25))}>−</button>
@@ -452,8 +420,7 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
         <button className="btn sm" onClick={() => setPage(Math.min(pages, page + 1))} disabled={page >= pages}>›</button>
         {cal && <span className="small muted">Scale: 1 pt = {cal.scale.toPrecision(3)} {cal.unit}</span>}
         {(tool === 'polygon' || tool === 'measure_area') && <span className="small muted">Click points · click the first point, double-click or Enter to finish · Esc to cancel</span>}
-        {tool === 'pipe' && <span className="small muted">Click each bend · double-click or Enter to end the run</span>}
-        {(tool === 'symbol' || tool === 'dimension') && <span className="small muted">Drag along the pipe to set direction and size{tool === 'symbol' ? ' (or click for a standard size)' : ''} · Shift snaps to iso angles</span>}
+        {['line', 'arrow', 'dimension', 'measure_length'].includes(tool) && <span className="small muted">Hold Shift to snap to 15° steps</span>}
       </div>
       {canWrite && (
         <div className="vw-tools vw-style" role="toolbar" aria-label={selEdit ? 'Selected markup style' : 'Markup style'}>
@@ -482,11 +449,7 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
             <button className="btn sm" onClick={() => restack('up')} title="Bring forward one step">Forward</button>
             <button className="btn sm" onClick={() => restack('down')} title="Send backward one step">Backward</button>
             <button className="btn sm" onClick={() => restack('back')} title="Send to back">To back</button>
-            {selM!.kind === 'weld' && <label className="small vw-check"><input type="checkbox" checked={!!selM!.data.field} onChange={(e) => update(selM!.id, { data: { ...selM!.data, field: e.target.checked || undefined } })} /> FW</label>}
           </>}
-          <span className="vw-sep" />
-          <label className="small vw-check"><input type="checkbox" checked={isoGrid} onChange={(e) => setIsoGrid(e.target.checked)} /> Iso grid</label>
-          <label className="small vw-check"><input type="checkbox" checked={isoOn} onChange={(e) => setIsoOn(e.target.checked)} /> Iso snap</label>
         </div>)}
       {(err || msg || busy) && <div className="vw-msg">{err && <span className="error">{err} <button className="btn sm" onClick={() => setErr('')}>✕</button></span>}{msg && <span className="info">{msg} <button className="btn sm" onClick={() => setMsg('')}>✕</button></span>}{busy && <span className="muted">{busy}</span>}</div>}
       <div className="vw-body">
@@ -500,11 +463,6 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
               <canvas ref={canvasRef} />
               <svg ref={svgRef} className={`vw-ink vw-ink--${tool}`} viewBox={`0 0 ${size.w} ${size.h}`} width={size.w * scale} height={size.h * scale}
                 onPointerDown={down} onPointerMove={move} onPointerUp={up} onDoubleClick={finishPoly}>
-                {isoGrid && <>
-                  <defs><pattern id="vw-iso" width={34.64} height={20} patternUnits="userSpaceOnUse">
-                    <path d="M0 20 L34.64 0 M0 0 L34.64 20 M0 0 V20 M-17.32 10 L0 0 M0 20 L-17.32 10 M34.64 0 L51.96 10 M34.64 20 L51.96 10" stroke="#2563eb" strokeWidth={0.3} opacity={0.45} fill="none" /></pattern></defs>
-                  <rect x={0} y={0} width={size.w} height={size.h} fill="url(#vw-iso)" pointerEvents="none" />
-                </>}
                 {hitRects.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill="#facc15" opacity={0.45} />)}
                 {onPage.map((m) => <Ink key={m.id} m={m} selected={m.id === sel} name={names.get(m.author_id ?? '') ?? ''} />)}
                 {draft && <Ink m={{ ...draft, id: 'draft', color, status: 'open' } as Markup} selected={false} name="" />}
@@ -530,7 +488,7 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
                   {m.id === sel && (
                     <div className="vw-detail">
                       <textarea rows={2} placeholder="Comment" defaultValue={m.comment ?? ''} disabled={!editable(m)} onBlur={(e) => { if (e.target.value !== (m.comment ?? '')) update(m.id, { comment: e.target.value || null }); }} />
-                      {(['text', 'callout', 'textbox', 'shape', 'dimension', 'pipe', 'symbol'] as MarkupKind[]).includes(m.kind) && editable(m) && <textarea rows={2} placeholder={m.kind === 'pipe' ? 'Line number / spec (e.g. 6"-P-1001-A1)' : m.kind === 'dimension' ? 'Override text (blank = measured length)' : 'Text'} defaultValue={m.data.text ?? ''} onBlur={(e) => update(m.id, { data: { ...m.data, text: e.target.value } })} />}
+                      {(['text', 'callout', 'textbox', 'shape', 'dimension'] as MarkupKind[]).includes(m.kind) && editable(m) && <textarea rows={2} placeholder={m.kind === 'dimension' ? 'Override text (blank = measured length)' : 'Text'} defaultValue={m.data.text ?? ''} onBlur={(e) => update(m.id, { data: { ...m.data, text: e.target.value } })} />}
                       <div className="row">
                         {canWrite && <select value={m.status} onChange={(e) => update(m.id, { status: e.target.value as Markup['status'] })}><option value="open">Open</option><option value="resolved">Resolved</option><option value="rejected">Rejected</option></select>}
                         {(mine(m) || canManage) && canWrite && <button className="btn sm danger" onClick={() => remove(m.id)}>Delete</button>}
@@ -575,10 +533,10 @@ export function Viewer({ doc, revisions, startRevisionId, canWrite, canManage, u
 function Ink({ m, selected, name }: { m: Markup; selected: boolean; name: string }) {
   const s = shape(m), d = m.data, c = m.color ?? '#e5251f', lab = labelOf(m), at = labelAt(m), op = m.status === 'rejected' ? 0.35 : 1;
   const b = selected ? bbox(m) : null;
-  const dash = m.kind === 'symbol' || m.kind === 'weld' ? undefined : dashArray(d)?.map((v) => v * Math.max(1, s.width / 2)).join(' ');
+  const dash = dashArray(d)?.map((v) => v * Math.max(1, s.width / 2)).join(' ');
   const meas = m.kind.startsWith('measure') || m.kind === 'dimension';
-  const ff = fontCss(d), fz = d.size ?? (meas ? 10 : m.kind === 'weld' ? 9 : 12);
-  const fw = d.bold || meas || m.kind === 'weld' ? 700 : 400, fs = d.italic || (m.kind === 'signature' && !d.font) ? 'italic' : 'normal';
+  const ff = fontCss(d), fz = d.size ?? (meas ? 10 : 12);
+  const fw = d.bold || meas ? 700 : 400, fs = d.italic || (m.kind === 'signature' && !d.font) ? 'italic' : 'normal';
   return (
     <g opacity={op}>
       {s.fill && <path d={s.fill} fill={s.fillColor ?? c} fillOpacity={s.fillOpacity ?? 1} stroke="none" />}
@@ -596,7 +554,7 @@ function Ink({ m, selected, name }: { m: Markup; selected: boolean; name: string
       })()}
       {m.kind !== 'stamp' && m.kind !== 'note' && m.kind !== 'textbox' && m.kind !== 'shape' && lab != null && at && (
         <text x={at[0] + 2} y={at[1] + fz} fill={c} fontSize={fz} fontWeight={fw} fontStyle={fs} fontFamily={ff}
-          paintOrder="stroke" stroke="#fff" strokeWidth={meas || m.kind === 'callout' || m.kind === 'pipe' || m.kind === 'weld' ? 3 : 0}>
+          paintOrder="stroke" stroke="#fff" strokeWidth={meas || m.kind === 'callout' ? 3 : 0}>
           {lab.split('\n').map((ln, i) => <tspan key={i} x={at[0] + 2} dy={i ? fz + 2 : 0}>{ln}</tspan>)}
         </text>)}
       {m.kind === 'signature' && at && d.date && <text x={at[0] + 2} y={at[1] + (d.size ?? 16) + 12} fill={c} fontSize={8} fontFamily="Helvetica, Arial, sans-serif">{d.date}</text>}
