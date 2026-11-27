@@ -13,6 +13,7 @@ import { OrgPage } from './pages/OrgPage';
 import { Dashboard } from './pages/Dashboard';
 import { Onboarding } from './pages/Onboarding';
 import { OAuthConsent } from './pages/OAuthConsent';
+import { LabUpload } from './pages/LabUpload';
 import './styles.css';
 
 applyTheme();
@@ -50,12 +51,15 @@ function Gate() {
   return <OrgProvider><SignedIn /></OrgProvider>;
 }
 
-createRoot(document.getElementById('root')!).render(
+// A testing lab's upload link: public, no sign-in, nothing else of Draco loads.
+const labToken = window.location.pathname.match(/^\/lab\/([0-9a-f]{64})\/?$/)?.[1];
+
+createRoot(document.getElementById('root')!).render(labToken ? <StrictMode><LabUpload token={labToken} /></StrictMode> : (
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
         <Gate />
       </AuthProvider>
     </BrowserRouter>
-  </StrictMode>,
-);
+  </StrictMode>
+));

@@ -428,3 +428,21 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .iso-bar .iso-name { min-width: 160px; max-width: 260px; }
 .iso-bar select { max-width: 260px; }
 .iso-bar .btn { white-space: nowrap; }
+
+/* Lab upload (public page) and lab results */
+.lab-page { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 32px 14px; box-sizing: border-box;
+  background: linear-gradient(160deg, #f8f9ff 0%, #eef0fb 50%, #f3eefc 100%); color: #101828; font-family: var(--font-body); }
+.lab-card h1 { font-family: var(--font-display); }
+.lab-card { width: 100%; max-width: 760px; background: #fff; border-radius: 14px; padding: 22px 24px; box-shadow: 0 10px 30px -14px rgba(60,64,140,.35); }
+.lab-card h1 { margin: 4px 0 6px; font-size: 1.5rem; }
+.lab-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #16264f; }
+.lab-brand img { width: 28px; height: 28px; }
+.lab-drop { border: 1.5px dashed rgba(29,58,138,.3); border-radius: 10px; padding: 10px 12px; }
+.lab-drop ul { margin: 8px 0 0; padding-left: 18px; }
+.lab-drop li { margin: 3px 0; }
+.lab-tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; border: 1px solid var(--line-control, rgba(127,127,127,.3)); border-radius: 8px; padding: 8px 10px; }
+.lab-dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 0; }
+.lab-dl dt { color: var(--text-muted, #667085); }
+.lab-dl dd { margin: 0; }
+.lab-files { list-style: none; padding: 0; margin: 0; }
+.lab-files li { margin: 4px 0; }

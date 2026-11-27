@@ -59,6 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <NavLink to={`${base}/projects`} className="dr-side__item">Projects</NavLink>
             <NavLink to={`${base}/forms?m=safety`} className="dr-side__item">Safety</NavLink>
             <NavLink to={`${base}/forms`} end className="dr-side__item">Forms</NavLink>
+            <NavLink to={`${base}/lab`} className="dr-side__item">Lab results</NavLink>
 
             {/* The left rail is the company's own modules: only what it signed up for. */}
             {groups.map((g) => (

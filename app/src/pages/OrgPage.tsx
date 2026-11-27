@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { LabResults } from './LabResults';
 import { NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
@@ -56,6 +57,9 @@ export function OrgPage() {
   if (/^\/org\/[^/]+\/forms(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="forms" element={<FormsPage orgId={org.id} orgName={org.name} projectId={null} projectLabel={null} myRole={myRole}
       header={<header className="pm-head"><div><span className="pm-crumb">{org.name}</span><h1>Forms &amp; Safety</h1></div></header>} />} /></Routes></div>;
+  }
+  if (/^\/org\/[^/]+\/lab(\/|$)/.test(location.pathname)) {
+    return <div className="page page--module"><Routes><Route path="lab" element={<LabResults orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
   }
   if (/\/projects(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="projects/*" element={<Projects orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
