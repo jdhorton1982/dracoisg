@@ -12,7 +12,10 @@ const N = (v: unknown) => { const x = parseFloat(String(v ?? '').replace(/[$,%\s
 const col = (i: number) => { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 const colIdx = (c: string) => c.split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 
-const BLUE = { argb: 'FF1F4E9E' }, HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDDE4EC' } } as const;
+// Draco's colours: navy header rows, indigo inputs, lavender totals, navy tabs.
+const BLUE = { argb: 'FF3B4FD0' }, NAVY = 'FF16264F';
+const HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } } as const;
+const TOTAL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF0FB' } } as const;
 const MONEY = '#,##0;[Red](#,##0)', MONEY2 = '#,##0.00', PCT = '0.0%';
 
 /** Write a row of values at 0-based row r (like SheetJS sheet_add_aoa). */
@@ -21,8 +24,9 @@ function put(ws: Worksheet, r: number, values: CellValue[], c0 = 0) {
 }
 const fx = (ws: Worksheet, r: number, c: number, formula: string, fmt = MONEY) => { const cell = ws.getCell(r + 1, c + 1); cell.value = { formula }; cell.numFmt = fmt; };
 const widths = (ws: Worksheet, w: number[]) => w.forEach((x, i) => { ws.getColumn(i + 1).width = x; });
-const title = (ws: Worksheet, r: number) => { ws.getRow(r + 1).font = { bold: true, size: 13 }; };
-const header = (ws: Worksheet, r: number, n: number) => { for (let i = 1; i <= n; i++) { const c = ws.getCell(r + 1, i); c.font = { bold: true }; c.fill = HEAD; c.alignment = { wrapText: true, vertical: 'top' }; } };
+const title = (ws: Worksheet, r: number) => { const row = ws.getRow(r + 1); row.font = { bold: true, size: 15, color: { argb: NAVY } }; row.height = 24; };
+const totalRow = (ws: Worksheet, r: number, n: number, size = 11) => { for (let i = 1; i <= n; i++) { const c = ws.getCell(r + 1, i); c.fill = TOTAL; c.font = { ...(c.font ?? {}), bold: true, size, color: { argb: NAVY } }; } };
+const header = (ws: Worksheet, r: number, n: number) => { ws.getRow(r + 1).height = 30; for (let i = 1; i <= n; i++) { const c = ws.getCell(r + 1, i); c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = HEAD; c.alignment = { wrapText: true, vertical: 'middle' }; } };
 const input = (ws: Worksheet, r: number, cols: number[]) => cols.forEach((c) => { ws.getCell(r + 1, c + 1).font = { color: BLUE }; });
 
 export async function estimateWorkbook(e: Estimate, project: { number?: string | null; name: string; location?: string | null; delivery?: string | null }, company: string) {
@@ -36,6 +40,8 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
   // Sheets are created in the order they show; filled below.
   const wsS = wb.addWorksheet('Summary'), wsD = wb.addWorksheet('Estimate Detail'), wsG = wb.addWorksheet('General Conditions');
   const wsT = wb.addWorksheet('Trade Scopes'), wsA = wb.addWorksheet('Assumptions & RFIs'), wsL = wb.addWorksheet('Labor Rates');
+  for (const w of [wsS, wsD, wsG, wsT, wsA, wsL]) { w.properties.tabColor = { argb: w === wsS ? 'FF3B4FD0' : NAVY }; }
+  wsS.views = [{ showGridLines: false }];
 
   // ---------- Labor Rates ----------
   put(wsL, 0, ['Labor Rates — ' + company]); title(wsL, 0);
@@ -66,7 +72,7 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
   for (const dv of order) {
     const ls = e.lines.filter((l) => l.div === dv); if (!ls.length) continue;
     const dn = e.divisions.find((x) => x.div === dv)?.name || '';
-    put(wsD, R, [`DIVISION ${dv} - ${dn.toUpperCase()}`]); wsD.getRow(R + 1).font = { bold: true }; R++;
+    put(wsD, R, [`DIVISION ${dv} - ${dn.toUpperCase()}`]); wsD.getRow(R + 1).font = { bold: true, color: BLUE }; R++;
     const start = R;
     for (const l of ls) {
       const n = R + 1;
@@ -79,7 +85,7 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
       R++;
     }
     const n1 = start + 1, n2 = R;
-    put(wsD, R, [null, null, null, `Subtotal Division ${dv}`]); wsD.getRow(R + 1).font = { bold: true };
+    put(wsD, R, [null, null, null, `Subtotal Division ${dv}`]); totalRow(wsD, R, 22);
     [7, 9, 12, 14, 16, 18, 19].forEach((ci) => fx(wsD, R, ci, `SUM(${col(ci)}${n1}:${col(ci)}${n2})`, ci === 9 ? '#,##0.0' : MONEY));
     R += 2;
   }
@@ -102,8 +108,8 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
     fx(wsG, r, 5, `C${n}*E${n}`);
   });
   const gcTotRow = 8 + gcl.length;
-  put(wsG, gcTotRow, [null, 'TOTAL GENERAL CONDITIONS']); wsG.getRow(gcTotRow + 1).font = { bold: true };
-  fx(wsG, gcTotRow, 5, `SUM(F9:F${gcTotRow})`);
+  put(wsG, gcTotRow, [null, 'TOTAL GENERAL CONDITIONS']);
+  fx(wsG, gcTotRow, 5, `SUM(F9:F${gcTotRow})`); totalRow(wsG, gcTotRow, 7);
   widths(wsG, [7, 50, 9, 6, 11, 14, 40]);
 
   // ---------- Summary ----------
@@ -115,7 +121,7 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
   put(wsS, 4, ['Building', null, meta.building || '']);
   put(wsS, 5, ['Governing documents', null, meta.docs || '']);
   put(wsS, 6, ['Pricing date / Class', null, meta.pricing || e.date || '']);
-  put(wsS, 8, ['MARKUP & PROJECT INPUTS', null, null, null, null, null, 'Scenario:', scenName]); wsS.getRow(9).font = { bold: true };
+  put(wsS, 8, ['MARKUP & PROJECT INPUTS', null, null, null, null, null, 'Scenario:', scenName]); wsS.getRow(9).font = { bold: true, color: BLUE };
   put(wsS, 9, [null, 'Gross building area (SF)', N(inputs.gsf)]);
   put(wsS, 10, [null, `Units (${inputs.unitLabel || 'unit'})`, N(inputs.units)]);
   put(wsS, 11, [null, 'Subcontractor OH&P on subcontracted Mat/Lab/Equip', N(inputs.subOHP), "Applied in Estimate Detail on 'Sub' lines"]);
@@ -136,18 +142,19 @@ export async function estimateWorkbook(e: Estimate, project: { number?: string |
     r++;
   }
   const divEnd = r, totRow = r + 1;
-  put(wsS, r, [null, 'TOTAL DIRECT TRADE COST']); wsS.getRow(r + 1).font = { bold: true };
-  ['C', 'D', 'E', 'F', 'G', 'H'].forEach((cc) => fx(wsS, r, colIdx(cc), `SUM(${cc}${divStart + 1}:${cc}${divEnd})`)); r++;
+  put(wsS, r, [null, 'TOTAL DIRECT TRADE COST']);
+  ['C', 'D', 'E', 'F', 'G', 'H'].forEach((cc) => fx(wsS, r, colIdx(cc), `SUM(${cc}${divStart + 1}:${cc}${divEnd})`)); totalRow(wsS, r, 10); r++;
   put(wsS, r, ['01', 'General Conditions / General Requirements']); fx(wsS, r, 7, `'General Conditions'!$F$${gcTotRow + 1}`); r++;
   const fieldRow = r + 1;
-  put(wsS, r, [null, 'SUBTOTAL - FIELD COST']); wsS.getRow(r + 1).font = { bold: true }; fx(wsS, r, 7, `H${totRow}+H${totRow + 1}`); r++;
+  put(wsS, r, [null, 'SUBTOTAL - FIELD COST']); fx(wsS, r, 7, `H${totRow}+H${totRow + 1}`); totalRow(wsS, r, 10); r++;
   e.markups.forEach((m: Any, i: number) => {
     const n = r + 1;
     put(wsS, r, [null, m.name]); fx(wsS, r, 6, `C${13 + i}`, PCT);
     fx(wsS, r, 7, m.on === 'materials' ? `C${totRow}*G${n}` : `SUM(H${fieldRow}:H${n - 1})*G${n}`); r++;
   });
   const bidRow = r + 1;
-  put(wsS, r, [null, 'TOTAL BID']); wsS.getRow(r + 1).font = { bold: true, size: 12 }; fx(wsS, r, 7, `ROUND(SUM(H${fieldRow}:H${r}),0)`); r++;
+  put(wsS, r, [null, 'TOTAL BID']); fx(wsS, r, 7, `ROUND(SUM(H${fieldRow}:H${r}),0)`);
+  for (let i = 1; i <= 10; i++) { const cc = wsS.getCell(r + 1, i); cc.fill = HEAD; cc.font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } }; } wsS.getRow(r + 1).height = 22; r++;
   put(wsS, r, [null, 'Cost per unit']); fx(wsS, r, 7, `IF(C11>0,H${bidRow}/C11,0)`, MONEY2); r++;
   put(wsS, r, [null, 'Markup multiplier on field cost (used for alternate credits)']);
   const mults = e.markups.map((m: Any, i: number) => (m.on === 'materials' ? null : `(1+C${13 + i})`)).filter(Boolean);
