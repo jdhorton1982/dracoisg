@@ -10,6 +10,7 @@ import { Kpi, Modal, Phase, ProjectHeader, Status, canManage, canWrite } from '.
 import { CertPayrollList, CertPayrollPage, CrewPage, TimesheetPage, TimesheetsPage } from './Payroll';
 import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
 import { download, iifInvoice } from '../lib/exports';
+import { DocumentsPage } from './Documents';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -221,6 +222,7 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
       <Route path="payapps/:aid" element={<PayAppPage {...a} />} />
       <Route path="edit" element={<ProjectEdit {...a} />} />
       <Route path="team" element={<TeamPage {...a} />} />
+      <Route path="documents" element={<DocumentsPage p={p} myRole={myRole} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -263,6 +265,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
               <span className="pm-log__meta">{open} open{late ? <b> · {late} late</b> : ''}</span>
             </Link>);
         })}
+        <Link to="documents" className="pm-log"><span className="pm-log__name">Documents</span><span className="pm-log__meta">Drawings, specs, revisions, markups</span></Link>
         {canManage(myRole) && <>
           <Link to="sov" className="pm-log pm-log--money"><span className="pm-log__name">Schedule of Values</span><span className="pm-log__meta">Billing lines</span></Link>
           <Link to="payapps" className="pm-log pm-log--money"><span className="pm-log__name">Pay Applications</span><span className="pm-log__meta">G702 / G703</span></Link>
