@@ -4,6 +4,10 @@ import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { fdate, money, type PmRecord, type Project } from '../lib/pm';
 import { SCEN, calcEstimate, type EstLine, type Estimate } from '../lib/estimate';
 import { Kpi, Modal, ProjectHeader, Status, canManage, canWrite } from '../components/PmParts';
+import { estimateWorkbook, workbookName } from '../lib/estimateXlsx';
+import { draftFromEstimate } from '../lib/proposal';
+import { loadProject } from '../lib/pm';
+import { useAuth } from '../lib/auth';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = Record<string, any>;
@@ -88,6 +92,8 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
   const [q, setQ] = useState('');
+  const [busy, setBusy] = useState('');
+  const nav = useNavigate(); const { session } = useAuth();
   const load = useCallback(async () => {
     const { data } = await supabase.from('estimates').select('*').eq('id', eid).maybeSingle();
     setRow(data as EstRow | null); setEst((data as EstRow | null)?.model ?? null); setDirty(false);
@@ -106,6 +112,34 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
       status: status ?? row!.status, base_bid: c!.scenarios.base.bid }).eq('id', row!.id);
     if (error) { setErr(errorText(error)); return; }
     setMsg('Saved.'); load();
+  }
+  async function excel() {
+    setBusy('Building the workbook…'); setErr('');
+    try {
+      const proj = row!.project_id ? await loadProject(row!.project_id) : null;
+      const { data: org } = await supabase.from('organizations').select('name').eq('id', row!.org_id).single();
+      const blob = await estimateWorkbook(est!, proj ?? { name: est!.name }, (org?.name as string) ?? '');
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = workbookName(proj?.number, est!); a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setMsg(`Workbook ready: ${a.download}`);
+    } catch (x) { setErr(errorText(x)); }
+    setBusy('');
+  }
+  async function proposal() {
+    if (!row!.project_id) { setErr('Put this estimate on a project first: a proposal belongs to a project.'); return; }
+    if (dirty && !window.confirm('Draft the proposal from the last saved estimate? Unsaved changes are not included.')) return;
+    setBusy('Drafting the proposal…'); setErr('');
+    try {
+      const proj = await loadProject(row!.project_id);
+      if (!proj) throw new Error('Project not found.');
+      const { count } = await supabase.from('proposals').select('id', { count: 'exact', head: true }).eq('project_id', proj.id);
+      const { data: me } = await supabase.from('profiles').select('full_name').eq('id', session?.user.id ?? '').maybeSingle();
+      const d = draftFromEstimate(row!.model, proj, count ?? 0, (me?.full_name as string) || session?.user.email || '');
+      const { data, error } = await supabase.from('proposals').insert({ org_id: row!.org_id, project_id: proj.id, estimate_id: row!.id, ...d }).select('id').single();
+      if (error) throw error;
+      nav(`/org/${orgId}/projects/${proj.id}/proposals/${(data as { id: string }).id}`);
+    } catch (x) { setErr(errorText(x)); }
+    setBusy('');
   }
   function addLine(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -126,10 +160,12 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
           <span className="small muted">Rev {est.rev} · {est.lines.length} lines{est.inputs?.gsf ? ` · ${Number(est.inputs.gsf).toLocaleString()} GSF` : ''}</span></div>
         <div className="row">
           <select value={row.status} onChange={(e) => save(e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+          <button className="btn" onClick={excel} disabled={!!busy}>Excel workbook</button>
+          <button className="btn" onClick={proposal} disabled={!!busy}>Draft proposal</button>
           <button className="btn primary" onClick={() => save()} disabled={!dirty}>Save</button>
         </div>
       </header>
-      {msg && <p className="info">{msg}</p>}{err && <p className="error">{err}</p>}
+      {busy && <p className="muted">{busy}</p>}{msg && <p className="info">{msg}</p>}{err && <p className="error">{err}</p>}
       <div className="kpis">
         <Kpi label={`Bid (${SCEN.find((s) => s[0] === (est.scenario || 'base'))?.[1]})`} value={money(c.sel.bid)} sub={c.perGSF ? `${money(c.perGSF, 2)} / GSF` : `Markup ${money(c.sel.markup)}`} />
         <Kpi label="Direct cost" value={money(c.direct)} sub={`${Math.round(c.mh).toLocaleString()} man-hours`} />

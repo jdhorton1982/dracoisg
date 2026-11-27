@@ -12,6 +12,10 @@ import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
 import { download, iifInvoice } from '../lib/exports';
 import { DocumentsPage } from './Documents';
 import { FormsPage } from './Forms';
+import { ProposalPage, ProposalsList } from './Proposals';
+import { RecordFiles } from '../components/RecordFiles';
+import { useAuth } from '../lib/auth';
+import { Portfolio } from './Portfolio';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -24,6 +28,7 @@ export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: s
       <Route path="estimates" element={<EstimatesList orgId={orgId} myRole={myRole} />} />
       <Route path="estimates/:eid" element={<EstimatePage orgId={orgId} myRole={myRole} />} />
       <Route path="crew" element={<CrewPage orgId={orgId} myRole={myRole} />} />
+      <Route path="dashboard" element={<Portfolio orgId={orgId} orgName={orgName} myRole={myRole} />} />
       <Route path="import" element={<ImportPage orgId={orgId} myRole={myRole} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
       <Route path="*" element={<Navigate to="." replace />} />
@@ -47,7 +52,7 @@ function ProjectList({ orgId, orgName, myRole }: { orgId: string; orgName: strin
     <div className="pm">
       <header className="pm-head">
         <div><span className="pm-crumb">{orgName}</span><h1>Projects</h1></div>
-        {canManage(myRole) && <div className="row"><Link className="btn" to="estimates">Estimates</Link><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
+        {canManage(myRole) && <div className="row"><Link className="btn" to="dashboard">Dashboard</Link><Link className="btn" to="estimates">Estimates</Link><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
       </header>
       <div className="kpis">
         <Kpi label="Active jobs" value={String(active.length)} sub={money(active.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0)) + ' under contract'} />
@@ -230,6 +235,8 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
       <Route path="bidpackage" element={<BidPackagePage {...a} />} />
+      <Route path="proposals" element={<ProposalsList p={p} myRole={myRole} />} />
+      <Route path="proposals/:prid" element={<ProposalPage p={p} myRole={myRole} />} />
       <Route path="certpayroll" element={<CertPayrollList {...a} />} />
       <Route path="certpayroll/:cid" element={<CertPayrollPage {...a} />} />
       <Route path="*" element={<Navigate to="." replace />} />
@@ -278,6 +285,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
         {canManage(myRole) && <Link to="certpayroll" className="pm-log pm-log--money"><span className="pm-log__name">Certified Payroll</span><span className="pm-log__meta">WH-347</span></Link>}
         <Link to="bidpackage" className="pm-log"><span className="pm-log__name">Bid Package</span><span className="pm-log__meta">Bid checklist</span></Link>
         {canManage(myRole) && <Link to="estimates" className="pm-log pm-log--money"><span className="pm-log__name">Estimates</span><span className="pm-log__meta">Cost build-up and bid</span></Link>}
+        {canManage(myRole) && <Link to="proposals" className="pm-log pm-log--money"><span className="pm-log__name">Proposals</span><span className="pm-log__meta">Priced proposals from estimates</span></Link>}
       </div>
     </div>
   );
@@ -474,6 +482,7 @@ function RecordEditor({ def, p, rows, rec, myRole, onClose, onSaved }: {
   def: LogDef; p: Project; rows: PmRecord[]; rec: PmRecord | null; myRole: OrgRole | null;
   onClose: () => void; onSaved: (msg: string) => void;
 }) {
+  const { session } = useAuth();
   const [v, setV] = useState<Record<string, string>>(() => {
     const f = toForm(def, rec);
     if (!rec && def.fields.some((x) => x.k === 'number')) f.number = nextNumber(rows);
@@ -546,6 +555,9 @@ function RecordEditor({ def, p, rows, rec, myRole, onClose, onSaved }: {
         <fieldset disabled={readOnly || busy} className="pm-form pm-fieldset">
           {def.fields.map((f) => <FieldInput key={f.k} f={f} value={v[f.k] ?? ''} onChange={(x) => setV({ ...v, [f.k]: x })} />)}
         </fieldset>
+        {rec && <RecordFiles rec={rec} label={`${def.one} ${rec.number}${def.kind === 'submittal' ? ` rev ${rec.rev}` : ''}`}
+          canAdd={canWrite(myRole)} canManage={canManage(myRole)} userId={session?.user.id ?? ''} />}
+        {!rec && <p className="small muted w12">Save first, then attach files.</p>}
         {err && <p className="error w12">{err}</p>}
         <div className="w12 row between">
           <div className="row">

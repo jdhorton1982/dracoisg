@@ -21,7 +21,7 @@ export function ProjectHeader({ p, title, children }: { p: Project; title?: stri
   );
 }
 
-export function Kpi({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
+export function Kpi({ label, value, sub, warn }: { label: string; value: string; sub?: ReactNode; warn?: boolean }) {
   return <div className="card dr-kpi pm-kpi"><small>{label}</small><strong className={warn ? 'warn-text' : ''}>{value}</strong>{sub && <em>{sub}</em>}</div>;
 }
 export function Phase({ p }: { p: string }) {

@@ -446,3 +446,8 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .lab-dl dd { margin: 0; }
 .lab-files { list-style: none; padding: 0; margin: 0; }
 .lab-files li { margin: 4px 0; }
+
+/* Files on a log record */
+.pm-files { border-top: 1px solid var(--line-subtle, rgba(127,127,127,.2)); padding-top: 8px; margin-top: 4px; }
+.pm-files ul { list-style: none; padding: 0; margin: 6px 0 0; }
+.pm-files li { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
