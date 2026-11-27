@@ -4,6 +4,8 @@ import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
 import ModuleFrame from './ModuleFrame';
+import { IndustryPicker } from '../components/IndustryPicker';
+import { COMPANY_WIDE, industryLabel, loadIndustryCatalog, recommendedFor, type IndustryCatalog } from '../lib/industries';
 import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
 
@@ -14,7 +16,6 @@ interface Org {
 interface Member { user_id: string; role: OrgRole; status: string; created_at: string;
   profile: { email: string; full_name: string | null } | null }
 interface Invitation { id: string; email: string; role: OrgRole; status: string; expires_at: string }
-interface Module { key: string; name: string; category: string; status: string; standalone_url: string | null; description: string | null; sold_separately: boolean }
 interface OrgModule { module_key: string; source: string; active: boolean; ends_at: string | null }
 interface AuditRow { id: number; created_at: string; action: string; actor_id: string | null;
   target_type: string | null; target_id: string | null; details: Record<string, unknown>; aal: string | null }
@@ -68,7 +69,7 @@ export function OrgPage() {
       </nav>
       <Routes>
         <Route index element={<Navigate to="modules" replace />} />
-        <Route path="modules" element={<Modules org={org} />} />
+        <Route path="modules" element={<Modules org={org} myRole={myRole} />} />
         <Route path="m/:moduleKey" element={<ModuleFrame />} />
         <Route path="members" element={<Members org={org} myRole={myRole} />} />
         <Route path="creator" element={<Creator orgId={org.id} myRole={myRole} />} />
@@ -80,49 +81,143 @@ export function OrgPage() {
   );
 }
 
-function Modules({ org }: { org: Org }) {
-  const [catalog, setCatalog] = useState<Module[]>([]);
+function Modules({ org, myRole }: { org: Org; myRole: OrgRole | null }) {
+  const isAdmin = myRole === 'owner' || myRole === 'admin';
+  const [cat, setCat] = useState<IndustryCatalog | null>(null);
   const [mine, setMine] = useState<OrgModule[]>([]);
+  const [industries, setIndustries] = useState<string[]>([]);
+  const [picks, setPicks] = useState<string[]>([]);
+  const [saved, setSaved] = useState<{ industries: string[]; picks: string[] }>({ industries: [], picks: [] });
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    supabase.from('modules').select('key,name,category,status,standalone_url,description,sold_separately').neq('status', 'retired').order('sort_order')
-      .then(({ data }) => setCatalog(data ?? []));
+    loadIndustryCatalog().then(setCat);
     supabase.from('org_modules').select('module_key,source,active,ends_at').eq('org_id', org.id)
       .then(({ data }) => setMine(data ?? []));
+    Promise.all([
+      supabase.from('org_industries').select('industry_key').eq('org_id', org.id),
+      supabase.from('org_module_picks').select('module_key').eq('org_id', org.id),
+    ]).then(([i, p]) => {
+      const ind = (i.data ?? []).map((r) => r.industry_key as string);
+      const pk = (p.data ?? []).map((r) => r.module_key as string);
+      setIndustries(ind); setPicks(pk); setSaved({ industries: ind, picks: pk });
+      if (ind.length === 0) setEditing(true);
+    });
   }, [org.id]);
 
+  if (!cat) return <div className="card muted">Loading modules…</div>;
+
   const on = new Map(mine.filter((m) => m.active).map((m) => [m.module_key, m]));
-  const categories = [...new Set(catalog.map((m) => m.category))];
+  const byKey = new Map(cat.modules.map((m) => [m.key, m]));
+  const dirty = JSON.stringify([...industries].sort()) !== JSON.stringify([...saved.industries].sort())
+    || JSON.stringify([...picks].sort()) !== JSON.stringify([...saved.picks].sort());
+
+  function chooseIndustries(next: string[]) {
+    // Newly chosen industries pre-tick their recommended modules; nothing is un-ticked for you.
+    const added = next.filter((k) => !industries.includes(k));
+    setIndustries(next);
+    if (added.length && cat) setPicks((p) => [...new Set([...p, ...recommendedFor(cat, added)])]);
+  }
+  const togglePick = (k: string) => setPicks((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+
+  async function save() {
+    setBusy(true); setError('');
+    const a = await supabase.rpc('set_org_industries', { p_org: org.id, p_industries: industries });
+    const b = a.error ? null : await supabase.rpc('set_org_module_picks', { p_org: org.id, p_modules: picks });
+    setBusy(false);
+    const err = a.error ?? b?.error;
+    if (err) return setError(errorText(err));
+    setSaved({ industries, picks }); setEditing(false);
+  }
+
+  const card = (key: string) => {
+    const m = byKey.get(key);
+    if (!m) return null;
+    const active = on.get(m.key);
+    const picked = picks.includes(m.key);
+    return (
+      <div key={m.key} className={`module ${active || picked ? '' : 'off'}`}>
+        <span className="dr-appicon dr-appicon--lg" style={{ background: appIcon(m.key).color }}>{appIcon(m.key).initials}</span>
+        <div>
+          <div className="module-name">{m.name}</div>
+          {m.description && <div className="module-desc">{m.description}</div>}
+          <div className="module-status">
+            {active ? <span className="dr-badge">On · {active.source}</span>
+              : picked ? <span className="dr-badge dr-badge--pick">Picked</span>
+              : <span className="small muted">Not picked</span>}
+            {!active && m.status === 'development' && <span className="dr-badge dr-badge--pilot">Coming soon</span>}
+            {isAdmin && !active && (
+              <label className="module-pick">
+                <input type="checkbox" checked={picked} onChange={() => togglePick(m.key)} /> Pick
+              </label>
+            )}
+          </div>
+          {active && m.standalone_url && <NavLink className="dr-btn dr-btn--sm module-open" to={`../m/${m.key}`}>Open</NavLink>}
+        </div>
+      </div>
+    );
+  };
+
+  // Industry-specific modules for each chosen industry/sector, in catalog order.
+  const sections = industries
+    .map((k) => ({
+      key: k, label: industryLabel(cat.industries, k),
+      sort: cat.industries.find((i) => i.key === k)?.sort_order ?? 999,
+      modules: cat.links.filter((l) => l.industry_key === k && !COMPANY_WIDE.includes(l.module_key))
+        .sort((a, b) => a.sort_order - b.sort_order).map((l) => l.module_key),
+    }))
+    .sort((a, b) => a.sort - b.sort);
 
   return (
     <div className="stack">
-      <p className="muted">
-        {org.plan_type === 'suite' ? 'Draco Suite — modules in your contract are switched on.'
-          : 'Modules switch on when you subscribe to an app or sign a Draco Suite contract.'}
-      </p>
-      {categories.map((cat) => (
-        <section key={cat} className="card">
-          <h2>{cat}</h2>
-          <div className="module-grid">
-            {catalog.filter((m) => m.category === cat).map((m) => {
-              const active = on.get(m.key);
-              return (
-                <div key={m.key} className={`module ${active ? '' : 'off'}`}>
-                  <span className="dr-appicon dr-appicon--lg" style={{ background: appIcon(m.key).color }}>{appIcon(m.key).initials}</span>
-                  <div>
-                    <div className="module-name">{m.name}</div>
-                    {m.description && <div className="module-desc">{m.description}</div>}
-                    {active ? <span className="dr-badge">On · {active.source}</span>
-                      : m.status === 'development' ? <span className="dr-badge dr-badge--pilot">Coming soon</span>
-                      : !m.sold_separately ? <span className="small muted">Draco Suite only</span>
-                      : <span className="small muted">Not included</span>}
-                    {active && m.standalone_url && <NavLink className="dr-btn dr-btn--sm module-open" to={`../m/${m.key}`}>Open</NavLink>}
-                  </div>
-                </div>
-              );
-            })}
+      <section className="card">
+        <div className="row between">
+          <div>
+            <h2>Your industries</h2>
+            <p className="muted small">
+              {saved.industries.length
+                ? saved.industries.map((k) => industryLabel(cat.industries, k)).join(' · ')
+                : 'Pick the industries your company works in. The modules for each one show up below for you to pick and choose.'}
+            </p>
           </div>
+          {isAdmin && !editing && <button className="btn" onClick={() => setEditing(true)}>Change industries</button>}
+        </div>
+        {editing && (
+          <IndustryPicker industries={cat.industries} value={industries} onChange={chooseIndustries} disabled={!isAdmin} />
+        )}
+        {!isAdmin && editing && <p className="muted small">Only owners and admins can change industries.</p>}
+      </section>
+
+      <p className="muted">
+        {org.plan_type === 'suite'
+          ? 'Draco Suite: modules in your contract are switched on. Picked modules are the ones you want in your plan; we use them for your quote.'
+          : 'Pick the modules you want. Your picks are what your Draco quote is built from; a module switches on when your contract starts.'}
+      </p>
+
+      {industries.length > 0 && (
+        <section className="card">
+          <h2>Every company</h2>
+          <p className="muted small">Used across all of your industries.</p>
+          <div className="module-grid">{COMPANY_WIDE.map(card)}</div>
+        </section>
+      )}
+      {sections.map((sec) => (
+        <section key={sec.key} className="card">
+          <h2>{sec.label}</h2>
+          <div className="module-grid">{sec.modules.map(card)}</div>
         </section>
       ))}
+
+      {isAdmin && (dirty || error) && (
+        <div className="save-bar card">
+          {error && <span className="error small">{error}</span>}
+          <span className="muted small">{picks.length} module{picks.length === 1 ? '' : 's'} picked across {industries.length} industr{industries.length === 1 ? 'y' : 'ies'}</span>
+          <button className="btn" disabled={busy} onClick={() => { setIndustries(saved.industries); setPicks(saved.picks); setError(''); }}>Undo</button>
+          <button className="btn primary" disabled={busy || industries.length === 0} onClick={save}>Save</button>
+        </div>
+      )}
     </div>
   );
 }

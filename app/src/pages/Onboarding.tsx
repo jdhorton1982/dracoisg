@@ -4,16 +4,18 @@ import { useAuth } from '../lib/auth';
 import { useOrg } from '../lib/org';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { MfaEnroll } from './Security';
+import { IndustryPicker } from '../components/IndustryPicker';
+import { loadIndustryCatalog, recommendedFor, type IndustryCatalog } from '../lib/industries';
 
 interface Invite { id: string; org_id: string; org_name: string; role: OrgRole }
-type Step = 'name' | 'company' | 'mfa' | 'team';
+type Step = 'name' | 'company' | 'industries' | 'mfa' | 'team';
 const STEPS: { key: Step; label: string }[] = [
-  { key: 'name', label: 'You' }, { key: 'company', label: 'Company' },
+  { key: 'name', label: 'You' }, { key: 'company', label: 'Company' }, { key: 'industries', label: 'Industries' },
   { key: 'mfa', label: 'Secure sign-in' }, { key: 'team', label: 'Your team' },
 ];
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
 
-/** First-run setup: name → create or join a company → MFA → invite the team. */
+/** First-run setup: name → create or join a company → industries (new companies) → MFA → invite the team. */
 export function Onboarding() {
   const { session, hasVerifiedFactor } = useAuth();
   const { reload, setCurrent } = useOrg();
@@ -29,6 +31,9 @@ export function Onboarding() {
   const [role, setRole] = useState<OrgRole>('inspector');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [catalog, setCatalog] = useState<IndustryCatalog | null>(null);
+  const [chosen, setChosen] = useState<string[]>([]);
+  useEffect(() => { loadIndustryCatalog().then(setCatalog); }, []);
 
   useEffect(() => {
     supabase.rpc('my_pending_invitations').then(({ data }) => setInvites((data as Invite[]) ?? []));
@@ -54,6 +59,19 @@ export function Onboarding() {
     setBusy(false);
     if (error) return setError(error.code === '23505' ? 'That short name is taken — try another.' : errorText(error));
     setOrgId(data.id); setCurrent(data.id);
+    setStep('industries');
+  }
+
+  async function saveIndustries(e: FormEvent) {
+    e.preventDefault();
+    if (!orgId || !catalog) return;
+    setBusy(true); setError('');
+    const a = await supabase.rpc('set_org_industries', { p_org: orgId, p_industries: chosen });
+    // Start the company with the recommended modules picked; they can change picks on the Apps page.
+    const b = a.error ? null : await supabase.rpc('set_org_module_picks', { p_org: orgId, p_modules: recommendedFor(catalog, chosen) });
+    setBusy(false);
+    const err = a.error ?? b?.error;
+    if (err) return setError(errorText(err));
     setStep(hasVerifiedFactor ? 'team' : 'mfa');
   }
 
@@ -135,6 +153,19 @@ export function Onboarding() {
               <button className="btn primary" disabled={busy}>Create company</button>
             </form>
           </div>
+        )}
+
+        {step === 'industries' && (
+          <form className="stack" onSubmit={saveIndustries}>
+            <h2>What industries do you work in?</h2>
+            <p className="muted small">Pick every industry your company works in. For Oil &amp; Gas, pick your sectors. We'll suggest the quality control modules for each one, and you can pick and choose on the Apps page.</p>
+            {catalog ? <IndustryPicker industries={catalog.industries} value={chosen} onChange={setChosen} disabled={busy} />
+              : <p className="muted">Loading industries…</p>}
+            <div className="row between">
+              <button type="button" className="link" onClick={() => setStep(hasVerifiedFactor ? 'team' : 'mfa')}>Skip for now</button>
+              <button className="btn primary" disabled={busy || chosen.length === 0}>Continue</button>
+            </div>
+          </form>
         )}
 
         {step === 'mfa' && (

@@ -169,3 +169,25 @@ html:not(.theme-glass):not(.theme-frost) .auth-dragon { background: #101828; }
 .module-frame { height: calc(100vh - 120px); min-height: 520px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-card); }
 .module-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .module-open { margin-top: 8px; display: inline-flex; }
+
+/* Industries: pick the industries a company works in (Apps page, onboarding) */
+.onboard:has(.industry-grid) { max-width: 900px; }
+.industry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+.industry-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-card); transition: border-color .15s, box-shadow .15s; }
+.industry-card.on { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary) inset; }
+.industry-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.industry-check > span { display: flex; flex-direction: column; gap: 2px; }
+.industry-check input, .industry-sector input { margin-top: 3px; accent-color: var(--primary); }
+.industry-name { font-weight: 600; color: var(--ink); }
+.industry-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+.industry-sectors { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+.industry-sector { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.module-status { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.module-pick { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text); cursor: pointer; }
+.module-pick input { accent-color: var(--primary); }
+.dr-badge--pick { background: var(--primary-soft); color: var(--primary); }
+.save-bar { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 10px; justify-content: flex-end; z-index: 5; }
+.save-bar .muted { margin-right: auto; }
+.industry-check, .industry-sector, .module-pick { flex-direction: row !important; align-items: flex-start; }
+.industry-check input, .industry-sector input, .module-pick input { width: 16px !important; height: 16px; flex: 0 0 16px; padding: 0; margin: 3px 0 0; }
+.industry-sector span { line-height: 1.4; }
