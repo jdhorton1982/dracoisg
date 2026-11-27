@@ -12,6 +12,7 @@ import { Home } from './pages/Home';
 import { OrgPage } from './pages/OrgPage';
 import { Dashboard } from './pages/Dashboard';
 import { Onboarding } from './pages/Onboarding';
+import { OAuthConsent } from './pages/OAuthConsent';
 import './styles.css';
 
 applyTheme();
@@ -44,6 +45,8 @@ function Gate() {
   if (!session) return <SignIn />;
   // A user with a verified authenticator must complete it on every sign-in.
   if (nextLevel === 'aal2' && currentLevel !== 'aal2') return <MfaVerify />;
+  // An AI app (MCP client) asking to use this account: consent screen, no shell.
+  if (window.location.pathname.startsWith('/oauth/consent')) return <OAuthConsent />;
   return <OrgProvider><SignedIn /></OrgProvider>;
 }
 

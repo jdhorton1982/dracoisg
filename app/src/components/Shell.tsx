@@ -82,6 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="rail-group">
               <div className="dr-side__label">Company</div>
               <NavLink to={`${base}/modules`} className="dr-side__item">{isAdmin ? 'Plan & modules' : 'Modules'}</NavLink>
+              <NavLink to={`${base}/connections`} className="dr-side__item">Connections</NavLink>
               <NavLink to={`${base}/creator`} className="dr-side__item">Creator</NavLink>
               <NavLink to={`${base}/members`} className="dr-side__item">Members</NavLink>
               {isAdmin && <NavLink to={`${base}/settings`} className="dr-side__item">Security settings</NavLink>}

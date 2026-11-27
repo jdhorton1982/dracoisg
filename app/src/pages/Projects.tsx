@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { errorText, supabase, type OrgRole } from '../lib/supabase';
+import { errorText, functionsUrl, supabase, type OrgRole } from '../lib/supabase';
 import {
   CLOSEOUT_TEMPLATE, LOGS, PHASES, PTYPES, addDays, contractDays, contractValue, fdate, fromForm, isLate,
   loadProject, logDef, money, nextNumber, payAppCalc, toForm,
@@ -9,6 +9,7 @@ import {
 import { Kpi, Modal, Phase, ProjectHeader, Status, canManage, canWrite } from '../components/PmParts';
 import { CertPayrollList, CertPayrollPage, CrewPage, TimesheetPage, TimesheetsPage } from './Payroll';
 import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
+import { download, iifInvoice } from '../lib/exports';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -648,6 +649,12 @@ function PayAppPage({ p, recs, myRole }: Area) {
   const { apps, load } = usePayApps(p.id);
   const [err, setErr] = useState('');
   const [draft, setDraft] = useState<PayApp | null>(null);
+  const [qbo, setQbo] = useState('');
+  const [qboOn, setQboOn] = useState(false);
+  useEffect(() => {
+    supabase.from('integration_connections').select('status').eq('org_id', p.org_id).eq('provider_key', 'quickbooks_online').maybeSingle()
+      .then(({ data }) => setQboOn(data?.status === 'connected'));
+  }, [p.org_id]);
   const a = apps?.find((x) => x.id === aid) ?? null;
   useEffect(() => { if (a) setDraft(a); }, [a]);
   const c = useMemo(() => draft && sov ? payAppCalc(draft, sov) : null, [draft, sov]);
@@ -656,6 +663,20 @@ function PayAppPage({ p, recs, myRole }: Area) {
   if (!a || !draft || !c) return <div className="pm"><p className="error">Pay application not found.</p></div>;
   const locked = a.status !== 'Draft';
   const cv = contractValue(p, recs.filter((r) => r.kind === 'change'));
+  async function toQuickBooks() {
+    setErr(''); setQbo('Sending to QuickBooks…');
+    const { data: s } = await supabase.auth.getSession();
+    const r = await fetch(`${functionsUrl('integrations')}/qbo/invoice`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session?.access_token ?? ''}` }, body: JSON.stringify({ pay_app_id: a!.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { setQbo(''); setErr(j.error ?? 'QuickBooks did not accept the invoice.'); return; }
+    setQbo(j.already ? 'This pay application is already in QuickBooks.' : `QuickBooks invoice ${j.doc_number} created for ${money(j.total, 2)}.`);
+  }
+  function toIif() {
+    const f = iifInvoice(p, a!, sov!, { ar: 'Accounts Receivable', income: 'Construction Income', retainage: 'Retainage Receivable', item: 'Progress Billing' });
+    download(f.name, f.text, 'text/plain');
+    supabase.rpc('log_integration_export', { p_org: p.org_id, p_provider: 'quickbooks_desktop', p_action: 'invoice.exported', p_detail: { file: f.name, net: f.net } });
+  }
 
   function setLine(sovId: string, k: 'this_period' | 'stored', val: string) {
     const n = Number(val.replace(/[$,]/g, '')) || 0;
@@ -687,9 +708,11 @@ function PayAppPage({ p, recs, myRole }: Area) {
         {a.status === 'Draft' && <><button className="btn" onClick={saveDraft}>Save draft</button><button className="btn primary" onClick={() => setStatus('Submitted')}>Submit</button></>}
         {a.status === 'Submitted' && <button className="btn" onClick={() => setStatus('Approved')}>Mark approved</button>}
         {a.status === 'Approved' && <button className="btn" onClick={() => setStatus('Paid')}>Mark paid</button>}
+        {a.status !== 'Draft' && qboOn && <button className="btn" onClick={toQuickBooks}>Send to QuickBooks</button>}
+        {a.status !== 'Draft' && <button className="btn" onClick={toIif} title="Import file for QuickBooks Desktop / Enterprise">IIF file</button>}
         <button className="btn" onClick={() => window.print()}>Print</button>
       </ProjectHeader>
-      {err && <p className="error">{err}</p>}
+      {err && <p className="error">{err}</p>}{qbo && <p className="info">{qbo}</p>}
       <div className="print-area">
         <div className="kpis">
           <Kpi label="Contract sum to date" value={money(cv)} sub={`Period ${fdate(a.period_from)} – ${fdate(a.period_to)}`} />

@@ -327,3 +327,14 @@ a.pm-log:hover { border-color: var(--primary); box-shadow: var(--shadow-lift); }
 .pm-est-lines tbody tr { cursor: default; }
 .pm-cell--l { width: 150px; text-align: left; }
 .pm-cell--item { width: 100%; min-width: 260px; text-align: left; padding: 6px 8px !important; min-height: 0 !important; }
+
+/* ---------- Connections ---------- */
+.conn-url { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--line-subtle); overflow-x: auto; }
+.conn-url code { font: 500 13px var(--font-mono); white-space: nowrap; flex: 1; }
+.conn-steps { margin: 0; padding-left: 20px; line-height: 1.7; }
+.conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-12); }
+.conn-card { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.conn-card p { margin: 4px 0; }
+.conn-card--planned { opacity: .7; }
+.conn-syncs { display: flex; flex-wrap: wrap; gap: 4px; }
+.conn-syncs span { font: 600 11px var(--font-body); padding: 2px 8px; border-radius: 999px; background: var(--surface-subtle); border: 1px solid var(--line-subtle); color: var(--text-muted); }

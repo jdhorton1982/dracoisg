@@ -18,3 +18,6 @@ export function errorText(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message);
   return 'Something went wrong';
 }
+
+export const SUPABASE_URL = url;
+export const functionsUrl = (name: string) => `${url.replace(/\/$/, '')}/functions/v1/${name}`;

@@ -9,6 +9,7 @@ import { COMPANY_AREAS, industryLabel, loadIndustryCatalog, recommendedFor, type
 import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
 import { Projects } from './Projects';
+import { Connections } from './Connections';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -75,6 +76,7 @@ export function OrgPage() {
         <NavLink to="members">Members</NavLink>
         {isAdmin && <NavLink to="settings">Security settings</NavLink>}
         {isAdmin && <NavLink to="audit">Audit log</NavLink>}
+        <NavLink to="connections">Connections</NavLink>
         <NavLink to="creator" className="dr-tabs__creator">Creator</NavLink>
       </nav>
       <Routes>
@@ -82,6 +84,7 @@ export function OrgPage() {
         <Route path="modules" element={<Modules org={org} myRole={myRole} />} />
         <Route path="m/:moduleKey" element={<ModuleFrame />} />
         <Route path="members" element={<Members org={org} myRole={myRole} />} />
+        <Route path="connections" element={<Connections orgId={org.id} myRole={myRole} />} />
         <Route path="creator" element={<Creator orgId={org.id} myRole={myRole} />} />
         {isAdmin && <Route path="settings" element={<Settings org={org} onSaved={load} />} />}
         {isAdmin && <Route path="audit" element={<Audit org={org} />} />}
