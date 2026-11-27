@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import {
@@ -6,17 +6,18 @@ import {
   loadProject, logDef, money, nextNumber, payAppCalc, toForm,
   type Field, type LogDef, type PayApp, type PmRecord, type Project, type SovLine,
 } from '../lib/pm';
+import { Kpi, Modal, Phase, ProjectHeader, Status, canManage, canWrite } from '../components/PmParts';
+import { CertPayrollList, CertPayrollPage, CrewPage, TimesheetPage, TimesheetsPage } from './Payroll';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
-const canManage = (r: OrgRole | null) => r === 'owner' || r === 'admin' || r === 'manager';
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
-const canWrite = (r: OrgRole | null) => canManage(r) || r === 'inspector';
 
 export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: string; myRole: OrgRole | null }) {
   return (
     <Routes>
       <Route index element={<ProjectList orgId={orgId} orgName={orgName} myRole={myRole} />} />
       <Route path="new" element={<ProjectNew orgId={orgId} />} />
+      <Route path="crew" element={<CrewPage orgId={orgId} myRole={myRole} />} />
       <Route path="import" element={<ImportPage orgId={orgId} myRole={myRole} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
       <Route path="*" element={<Navigate to="." replace />} />
@@ -40,7 +41,7 @@ function ProjectList({ orgId, orgName, myRole }: { orgId: string; orgName: strin
     <div className="pm">
       <header className="pm-head">
         <div><span className="pm-crumb">{orgName}</span><h1>Projects</h1></div>
-        {canManage(myRole) && <div className="row"><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
+        {canManage(myRole) && <div className="row"><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
       </header>
       <div className="kpis">
         <Kpi label="Active jobs" value={String(active.length)} sub={money(active.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0)) + ' under contract'} />
@@ -211,23 +212,12 @@ function ProjectArea({ myRole }: { myRole: OrgRole | null }) {
       <Route path="payapps" element={<PayApps {...a} />} />
       <Route path="payapps/:aid" element={<PayAppPage {...a} />} />
       <Route path="edit" element={<ProjectEdit {...a} />} />
+      <Route path="timesheets" element={<TimesheetsPage {...a} />} />
+      <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
+      <Route path="certpayroll" element={<CertPayrollList {...a} />} />
+      <Route path="certpayroll/:cid" element={<CertPayrollPage {...a} />} />
       <Route path="*" element={<Navigate to="." replace />} />
     </Routes>
-  );
-}
-
-function ProjectHeader({ p, title, children }: { p: Project; title?: string; children?: ReactNode }) {
-  const { orgId } = useParams();
-  const base = `/org/${orgId}/projects`;
-  return (
-    <header className="pm-head">
-      <div>
-        <span className="pm-crumb"><Link to={base}>Projects</Link>{title && <> · <Link to={`${base}/${p.id}`}>{p.number || p.name}</Link></>}</span>
-        <h1>{title ?? p.name}</h1>
-        {!title && <span className="small muted">{[p.number, p.client, p.location].filter(Boolean).join(' · ')}</span>}
-      </div>
-      <div className="row">{children}</div>
-    </header>
   );
 }
 
@@ -265,8 +255,8 @@ function ProjectHome({ p, recs, myRole }: Area) {
           <Link to="sov" className="pm-log pm-log--money"><span className="pm-log__name">Schedule of Values</span><span className="pm-log__meta">Billing lines</span></Link>
           <Link to="payapps" className="pm-log pm-log--money"><span className="pm-log__name">Pay Applications</span><span className="pm-log__meta">G702 / G703</span></Link>
         </>}
-        <div className="pm-log pm-log--soon"><span className="pm-log__name">Crew Timesheets</span><span className="pm-log__meta">Next</span></div>
-        <div className="pm-log pm-log--soon"><span className="pm-log__name">Certified Payroll</span><span className="pm-log__meta">Next</span></div>
+        <Link to="timesheets" className="pm-log"><span className="pm-log__name">Crew Timesheets</span><span className="pm-log__meta">Hours by day and cost code</span></Link>
+        {canManage(myRole) && <Link to="certpayroll" className="pm-log pm-log--money"><span className="pm-log__name">Certified Payroll</span><span className="pm-log__meta">WH-347</span></Link>}
         <div className="pm-log pm-log--soon"><span className="pm-log__name">Bid Package</span><span className="pm-log__meta">Next</span></div>
       </div>
     </div>
@@ -721,30 +711,3 @@ function PayAppPage({ p, recs, myRole }: Area) {
   );
 }
 
-// ------------------------------------------------------------- small parts
-function Kpi({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
-  return <div className="card dr-kpi pm-kpi"><small>{label}</small><strong className={warn ? 'warn-text' : ''}>{value}</strong>{sub && <em>{sub}</em>}</div>;
-}
-function Phase({ p }: { p: string }) {
-  return <span className={'pm-pill pm-pill--' + p.toLowerCase().replace(/\s/g, '')}>{p}</span>;
-}
-function Status({ s, late }: { s: string; late?: boolean }) {
-  const good = ['Approved', 'Approved as Noted', 'Closed', 'Executed', 'Verified', 'Complete', 'Answered', 'Paid', 'Submitted', 'Acknowledged', 'Issued'];
-  const bad = ['Rejected', 'Resubmit', 'Void'];
-  const tone = late ? 'bad' : bad.includes(s) ? 'bad' : good.includes(s) ? 'good' : 'open';
-  return <span className={'pm-status pm-status--' + tone}>{s}{late ? ' · late' : ''}</span>;
-}
-function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
-  return (
-    <div className="pm-modal" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className={'pm-modal__box' + (wide ? ' pm-modal__box--wide' : '')} onClick={(e) => e.stopPropagation()}>
-        <div className="row between pm-modal__head"><h2>{title}</h2><button className="btn sm" onClick={onClose} aria-label="Close">✕</button></div>
-        {children}
-      </div>
-    </div>
-  );
-}
