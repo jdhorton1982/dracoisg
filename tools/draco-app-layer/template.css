@@ -36,7 +36,7 @@
   --navy-2: #1f2a40;
   --navy-text: #c5cbd6;
   --navy-muted: #8790a0;
-  --orange: {{ACCENT}};        /* Hot Pass accent: icon only */
+  --orange: {{ACCENT}};        /* app accent: icon only */
   --orange-ink: {{ACCENT}};
   --pass: #085d3a;
   --pass-dim: #dcfae6;
@@ -77,7 +77,7 @@ h1, h2, h3, .app-topbar .tb-left h1, .auth-body h2 { font-family: var(--font-dis
 .app-sidebar .app-nav-item:hover { background: #18233a; color: #fff; }
 .app-sidebar .app-nav-divider { color: #8790a0; }
 .app-sidebar .app-nav-item.active { background: #1f2a40; color: #fff; box-shadow: inset 3px 0 0 #b9ccff; }
-/* Icon rail beside the sidebar (Turnaround QC daily screens) joins the dark shell */
+/* Icon rail beside the sidebar (apps with a daily-screens icon rail) joins the dark shell */
 .app-sidebar .app-sidebar-foot { border-top-color: #1f2a40; }
 .ws-rail { background: #0b1222; border-right: 1px solid #1f2a40; }
 .ws-rail .rail-item { color: #c5cbd6; }

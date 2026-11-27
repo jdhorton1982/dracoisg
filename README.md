@@ -1,6 +1,6 @@
 # Draco Core
 
-The base application for **Draco Industrial Software Group** — the platform every module (HotPassQC, SparkyQC, IsoSketch, VoltSketch, …) runs inside. Plans live in the claude.ai project *Draco Industrial Software Group*: `draco-platform-plan.md` and `draco-core-build-plan.md`.
+The base application for **Draco Industrial Software Group** — the platform every module (Project Management, Welding QC, Electrical QC, Mechanical QC, Piping Drawings, Materials Management, …) runs inside. Plans live in the claude.ai project *Draco Industrial Software Group*: `draco-platform-plan.md` and `draco-core-build-plan.md`.
 
 **Status: Phase 1 — Foundation.**
 

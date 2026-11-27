@@ -55,7 +55,7 @@ export function SignIn() {
         <h1>The QC suite for every trade on the job.</h1>
         <p>Enter a record once, where the work happens, and never key it again.</p>
         <ul>
-          <li>One login for Hot Pass QC, Sparky QC, IsoSketch and every Draco app</li>
+          <li>One login for project management, quality control, drawings and materials</li>
           <li>Your company's forms, built once in Creator, used everywhere</li>
           <li>Auditor seats are free · export everything, any time</li>
         </ul>

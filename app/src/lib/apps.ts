@@ -1,22 +1,23 @@
-/** App icon monograms and accents from the Draco Industrial design system (AppTile). */
+/** Module icon monograms and accents (Draco Industrial design system, AppTile).
+ *  Draco names modules by what they do; keys match public.modules.key. */
 export const APP_ICON: Record<string, { initials: string; color: string }> = {
-  hotpass: { initials: 'HP', color: 'var(--app-hotpass)' },
-  sparky: { initials: 'SQ', color: 'var(--app-sparky)' },
-  millwright: { initials: 'MQ', color: 'var(--app-millwright)' },
-  turnaround: { initials: 'TQ', color: 'var(--app-turnaround)' },
-  codeshop: { initials: 'CS', color: 'var(--app-codeshop)' },
-  rowqc: { initials: 'RW', color: 'var(--app-rowqc)' },
-  greentag: { initials: 'GT', color: 'var(--app-greentag)' },
-  isosketch: { initials: 'IS', color: 'var(--app-isosketch)' },
-  voltsketch: { initials: 'VS', color: 'var(--app-voltsketch)' },
-  dracobuild: { initials: 'PM', color: 'var(--app-dracobuild)' },
-  fieldops: { initials: 'FO', color: 'var(--app-fieldops)' },
-  laydownmc: { initials: 'LM', color: 'var(--app-fieldops)' },
-  groundworks: { initials: 'GW', color: 'var(--app-fieldops)' },
-  submittalhq: { initials: 'SH', color: 'var(--app-fieldops)' },
-  weldaudit: { initials: 'WA', color: 'var(--app-fieldops)' },
+  project_management: { initials: 'PM', color: 'var(--mod-project)' },
+  submittals: { initials: 'SB', color: 'var(--mod-project)' },
+  welding_qc: { initials: 'WQ', color: 'var(--mod-welding)' },
+  electrical_qc: { initials: 'EQ', color: 'var(--mod-electrical)' },
+  mechanical_qc: { initials: 'MQ', color: 'var(--mod-mechanical)' },
+  turnaround_qc: { initials: 'TQ', color: 'var(--mod-turnaround)' },
+  civil_qc: { initials: 'CQ', color: 'var(--mod-civil)' },
+  shop_qc: { initials: 'FS', color: 'var(--mod-shop)' },
+  quality_program: { initials: 'QP', color: 'var(--mod-quality)' },
+  row_progress: { initials: 'RW', color: 'var(--mod-row)' },
+  piping_drawings: { initials: 'PD', color: 'var(--mod-piping-dwg)' },
+  electrical_drawings: { initials: 'ED', color: 'var(--mod-electrical-dwg)' },
+  materials: { initials: 'MM', color: 'var(--mod-materials)' },
+  field_ops: { initials: 'FO', color: 'var(--mod-field)' },
+  weld_audit: { initials: 'WA', color: 'var(--mod-welding)' },
 };
 
 export function appIcon(key: string) {
-  return APP_ICON[key] ?? { initials: key.slice(0, 2).toUpperCase(), color: 'var(--app-fieldops)' };
+  return APP_ICON[key] ?? { initials: key.slice(0, 2).toUpperCase(), color: 'var(--mod-field)' };
 }
