@@ -410,3 +410,21 @@ button.pm-crumb.link { background: none; border: 0; padding: 0; cursor: pointer;
 .vw-num { width: 56px; padding: 2px 4px; }
 .vw-check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .vw-tools optgroup { font-weight: 700; }
+
+/* Piping Drawings: the IsoSketch program fills the work area */
+.iso-editor { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; padding: 8px 10px 10px;
+  background: linear-gradient(160deg, #0b1222 0%, #101828 45%, #13204a 100%); color: var(--text, #dbe1ea); }
+.theme-frost .iso-editor { background: linear-gradient(160deg, #f8f9ff 0%, #eef0fb 50%, #f3eefc 100%); }
+html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
+.iso-editor:fullscreen { padding: 6px; }
+.iso-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 4px 8px; }
+.iso-name { min-width: 220px; font-weight: 600; }
+.iso-gap { flex: 1; }
+.iso-dirty { color: #b45309; font-weight: 600; }
+.iso-frame { flex: 1; width: 100%; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 10px; background: transparent; }
+.linklike { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+.linklike:hover { text-decoration: underline; }
+.iso-bar { flex-wrap: nowrap; overflow-x: auto; }
+.iso-bar .iso-name { min-width: 160px; max-width: 260px; }
+.iso-bar select { max-width: 260px; }
+.iso-bar .btn { white-space: nowrap; }

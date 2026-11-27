@@ -1,0 +1,3 @@
+/*  Iso Sketch - ROW QC's brand layer. NOT SHARED; see js/host.js.
+    Loaded after css/app.css so these win on the cascade.  */
+.isk-root { --accent: #f5a623; }

@@ -1,0 +1,2 @@
+Copied by scripts/sync-isosketch.mjs from IsoSketch 1.0.11 (/home/claude/isosketch).
+Do not edit; change the IsoSketch engine or isosketch-host/ and run the script again.
