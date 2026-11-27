@@ -4,11 +4,11 @@ export interface Industry { key: string; name: string; parent_key: string | null
 export interface IndustryModule { industry_key: string; module_key: string; recommended: boolean; sort_order: number }
 export interface CatalogModule {
   key: string; name: string; category: string; status: string;
-  standalone_url: string | null; description: string | null; sold_separately: boolean;
+  standalone_url: string | null; description: string | null; sold_separately: boolean; company_wide: boolean;
 }
 
-/** Modules every company uses, whatever its industry. Shown once, not under each industry. */
-export const COMPANY_WIDE = ['project_management', 'submittals', 'quality_program', 'materials', 'field_ops'];
+/** Areas of the "Every company" section, in order (modules.category of company-wide modules). */
+export const COMPANY_AREAS = ['Business', 'Projects', 'People & equipment', 'Quality & materials'];
 
 export interface IndustryCatalog {
   industries: Industry[];
@@ -20,7 +20,7 @@ export async function loadIndustryCatalog(): Promise<IndustryCatalog> {
   const [i, l, m] = await Promise.all([
     supabase.from('industries').select('key,name,parent_key,description,sort_order').eq('active', true).order('sort_order'),
     supabase.from('industry_modules').select('industry_key,module_key,recommended,sort_order').order('sort_order'),
-    supabase.from('modules').select('key,name,category,status,standalone_url,description,sold_separately').neq('status', 'retired').order('sort_order'),
+    supabase.from('modules').select('key,name,category,status,standalone_url,description,sold_separately,company_wide,sort_order').neq('status', 'retired').order('sort_order'),
   ]);
   return { industries: i.data ?? [], links: l.data ?? [], modules: m.data ?? [] };
 }

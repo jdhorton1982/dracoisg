@@ -5,7 +5,7 @@ import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
 import ModuleFrame from './ModuleFrame';
 import { IndustryPicker } from '../components/IndustryPicker';
-import { COMPANY_WIDE, industryLabel, loadIndustryCatalog, recommendedFor, type IndustryCatalog } from '../lib/industries';
+import { COMPANY_AREAS, industryLabel, loadIndustryCatalog, recommendedFor, type IndustryCatalog } from '../lib/industries';
 import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
 
@@ -145,14 +145,13 @@ function Modules({ org, myRole }: { org: Org; myRole: OrgRole | null }) {
           {m.description && <div className="module-desc">{m.description}</div>}
           <div className="module-status">
             {active ? <span className="dr-badge">On · {active.source}</span>
-              : picked ? <span className="dr-badge dr-badge--pick">Picked</span>
+              : isAdmin ? (
+                <label className={`module-pick ${picked ? 'on' : ''}`}>
+                  <input type="checkbox" checked={picked} onChange={() => togglePick(m.key)} /> {picked ? 'Picked' : 'Pick'}
+                </label>
+              ) : picked ? <span className="dr-badge dr-badge--pick">Picked</span>
               : <span className="small muted">Not picked</span>}
             {!active && m.status === 'development' && <span className="dr-badge dr-badge--pilot">Coming soon</span>}
-            {isAdmin && !active && (
-              <label className="module-pick">
-                <input type="checkbox" checked={picked} onChange={() => togglePick(m.key)} /> Pick
-              </label>
-            )}
           </div>
           {active && m.standalone_url && <NavLink className="dr-btn dr-btn--sm module-open" to={`../m/${m.key}`}>Open</NavLink>}
         </div>
@@ -165,7 +164,7 @@ function Modules({ org, myRole }: { org: Org; myRole: OrgRole | null }) {
     .map((k) => ({
       key: k, label: industryLabel(cat.industries, k),
       sort: cat.industries.find((i) => i.key === k)?.sort_order ?? 999,
-      modules: cat.links.filter((l) => l.industry_key === k && !COMPANY_WIDE.includes(l.module_key))
+      modules: cat.links.filter((l) => l.industry_key === k && !byKey.get(l.module_key)?.company_wide)
         .sort((a, b) => a.sort_order - b.sort_order).map((l) => l.module_key),
     }))
     .sort((a, b) => a.sort - b.sort);
@@ -199,8 +198,17 @@ function Modules({ org, myRole }: { org: Org; myRole: OrgRole | null }) {
       {industries.length > 0 && (
         <section className="card">
           <h2>Every company</h2>
-          <p className="muted small">Used across all of your industries.</p>
-          <div className="module-grid">{COMPANY_WIDE.map(card)}</div>
+          <p className="muted small">Running the business, whatever your industry: winning the work, running the projects, your people and equipment, quality and materials.</p>
+          {COMPANY_AREAS.map((area) => {
+            const list = cat.modules.filter((m) => m.company_wide && m.category === area);
+            if (!list.length) return null;
+            return (
+              <div key={area} className="company-area">
+                <h3>{area}</h3>
+                <div className="module-grid">{list.map((m) => card(m.key))}</div>
+              </div>
+            );
+          })}
         </section>
       )}
       {sections.map((sec) => (

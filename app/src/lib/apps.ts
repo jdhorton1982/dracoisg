@@ -1,7 +1,16 @@
 /** Module icon monograms and accents (Draco Industrial design system, AppTile).
  *  Draco names modules by what they do; keys match public.modules.key. */
 export const APP_ICON: Record<string, { initials: string; color: string }> = {
+  crm: { initials: 'BD', color: 'var(--mod-business)' },
+  estimating: { initials: 'ES', color: 'var(--mod-business)' },
+  contracts: { initials: 'CT', color: 'var(--mod-business)' },
+  job_cost: { initials: 'JC', color: 'var(--mod-business)' },
   project_management: { initials: 'PM', color: 'var(--mod-project)' },
+  scheduling: { initials: 'SC', color: 'var(--mod-project)' },
+  document_control: { initials: 'DC', color: 'var(--mod-project)' },
+  workforce: { initials: 'WF', color: 'var(--mod-people)' },
+  safety: { initials: 'SF', color: 'var(--mod-safety)' },
+  equipment: { initials: 'EF', color: 'var(--mod-people)' },
   submittals: { initials: 'SB', color: 'var(--mod-project)' },
   welding_qc: { initials: 'WQ', color: 'var(--mod-welding)' },
   electrical_qc: { initials: 'EQ', color: 'var(--mod-electrical)' },
@@ -13,8 +22,8 @@ export const APP_ICON: Record<string, { initials: string; color: string }> = {
   row_progress: { initials: 'RW', color: 'var(--mod-row)' },
   piping_drawings: { initials: 'PD', color: 'var(--mod-piping-dwg)' },
   electrical_drawings: { initials: 'ED', color: 'var(--mod-electrical-dwg)' },
-  materials: { initials: 'MM', color: 'var(--mod-materials)' },
-  field_ops: { initials: 'FO', color: 'var(--mod-field)' },
+  materials: { initials: 'MP', color: 'var(--mod-materials)' },
+  field_ops: { initials: 'FO', color: 'var(--mod-people)' },
   weld_audit: { initials: 'WA', color: 'var(--mod-welding)' },
 };
 

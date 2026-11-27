@@ -191,3 +191,6 @@ html:not(.theme-glass):not(.theme-frost) .auth-dragon { background: #101828; }
 .industry-check, .industry-sector, .module-pick { flex-direction: row !important; align-items: flex-start; }
 .industry-check input, .industry-sector input, .module-pick input { width: 16px !important; height: 16px; flex: 0 0 16px; padding: 0; margin: 3px 0 0; }
 .industry-sector span { line-height: 1.4; }
+.company-area { margin-top: 18px; }
+.company-area h3 { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
+.module-pick.on { color: var(--primary); font-weight: 600; }
