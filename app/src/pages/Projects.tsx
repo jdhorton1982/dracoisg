@@ -11,6 +11,7 @@ import { CertPayrollList, CertPayrollPage, CrewPage, TimesheetPage, TimesheetsPa
 import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
 import { download, iifInvoice } from '../lib/exports';
 import { DocumentsPage } from './Documents';
+import { FormsPage } from './Forms';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -223,6 +224,8 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
       <Route path="edit" element={<ProjectEdit {...a} />} />
       <Route path="team" element={<TeamPage {...a} />} />
       <Route path="documents" element={<DocumentsPage p={p} myRole={myRole} />} />
+      <Route path="forms" element={<FormsPage orgId={p.org_id} orgName={''} projectId={p.id} projectLabel={`${p.number ?? ''} ${p.name}`.trim()} myRole={myRole}
+        header={<ProjectHeader p={p} title="Forms" />} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -265,6 +268,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
               <span className="pm-log__meta">{open} open{late ? <b> · {late} late</b> : ''}</span>
             </Link>);
         })}
+        <Link to="forms" className="pm-log"><span className="pm-log__name">Forms &amp; Safety</span><span className="pm-log__meta">JSA, permits, inspections, sign-off</span></Link>
         <Link to="documents" className="pm-log"><span className="pm-log__name">Documents</span><span className="pm-log__meta">Drawings, specs, revisions, markups</span></Link>
         {canManage(myRole) && <>
           <Link to="sov" className="pm-log pm-log--money"><span className="pm-log__name">Schedule of Values</span><span className="pm-log__meta">Billing lines</span></Link>

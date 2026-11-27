@@ -1,0 +1,279 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { errorText, supabase, type OrgRole } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
+import type { FormField } from '../lib/formLibrary';
+import { availableForms, evaluate, formPdf, type AvailableForm, type FormRecord } from '../lib/forms';
+import { uploadRevision } from '../lib/docs';
+import { Kpi, Modal, Status, canManage, canWrite } from '../components/PmParts';
+
+const MOD_LABEL: Record<string, string> = { safety: 'Safety', quality_program: 'Quality', welding_qc: 'Welding QC', electrical_qc: 'Electrical QC',
+  mechanical_qc: 'Mechanical QC', civil_qc: 'Civil QC', field_ops: 'Field Ops' };
+
+/** Forms for one project, or company-wide (projectId null) across all projects. */
+export function FormsPage({ orgId, orgName, projectId, projectLabel, myRole, header }: {
+  orgId: string; orgName: string; projectId: string | null; projectLabel: string | null; myRole: OrgRole | null; header: React.ReactNode;
+}) {
+  const [qs, setQs] = useSearchParams();
+  const module = qs.get('m') ?? undefined; const open = qs.get('f');
+  const [recs, setRecs] = useState<FormRecord[] | null>(null);
+  const [forms, setForms] = useState<AvailableForm[]>([]);
+  const [projects, setProjects] = useState<{ id: string; number: string | null; name: string }[]>([]);
+  const [picking, setPicking] = useState(false);
+  const [status, setStatus] = useState(''); const [q, setQ] = useState('');
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    let qy = supabase.from('form_records').select('*').eq('org_id', orgId).order('created_at', { ascending: false }).limit(500);
+    if (projectId) qy = qy.eq('project_id', projectId);
+    if (module) qy = qy.eq('module_key', module);
+    const { data } = await qy; setRecs((data as FormRecord[]) ?? []);
+  }, [orgId, projectId, module]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { availableForms(orgId, module).then(setForms); }, [orgId, module]);
+  useEffect(() => { if (!projectId) supabase.from('projects').select('id,number,name').eq('org_id', orgId).then(({ data }) => setProjects((data as typeof projects) ?? [])); }, [orgId, projectId]);
+
+  async function create(f: AvailableForm, picked: string | null) {
+    setErr('');
+    const pid = projectId ?? picked;
+    const same = (recs ?? []).filter((r) => r.template_key === f.key && r.project_id === pid);
+    const n = same.reduce((m, r) => Math.max(m, parseInt(r.number.replace(/\D+/g, ''), 10) || 0), 0) + 1;
+    const { data, error } = await supabase.from('form_records').insert({ org_id: orgId, project_id: pid, module_key: f.module, template_source: f.source,
+      template_key: f.key, template_name: f.name, template_version: f.version, schema: { fields: f.fields, prefix: f.prefix },
+      number: `${f.prefix}-${String(n).padStart(3, '0')}`, data: {} }).select('id').single();
+    if (error) { setErr(errorText(error)); return; }
+    setPicking(false); await load(); setQs({ ...(module ? { m: module } : {}), f: (data as { id: string }).id });
+  }
+
+  const shown = (recs ?? []).filter((r) => (!status || r.status === status) && (!q || `${r.number} ${r.template_name} ${r.title ?? ''}`.toLowerCase().includes(q.toLowerCase())));
+  const openRec = recs?.find((r) => r.id === open);
+  const pname = (id: string | null) => { const p = projects.find((x) => x.id === id); return p ? `${p.number ?? ''} ${p.name}`.trim() : projectLabel ?? 'Company'; };
+  const week = Date.now() - 7 * 864e5;
+  if (openRec) return <FormFill rec={openRec} orgName={orgName} projectLabel={openRec.project_id ? pname(openRec.project_id) : null} myRole={myRole}
+    onBack={() => { setQs(module ? { m: module } : {}); load(); }} />;
+  return (
+    <div className="pm">
+      {header}
+      {err && <p className="error">{err}</p>}
+      <div className="kpis">
+        <Kpi label="Drafts" value={String((recs ?? []).filter((r) => r.status === 'draft').length)} sub="Being filled in" />
+        <Kpi label="Waiting for sign-off" value={String((recs ?? []).filter((r) => r.status === 'submitted').length)} sub="Signed by some, not locked" />
+        <Kpi label="Locked this week" value={String((recs ?? []).filter((r) => r.status === 'locked' && Date.parse(r.locked_at ?? '') > week).length)} sub="Filed in documents" />
+        <Kpi label="Failed items" value={String((recs ?? []).filter((r) => r.result === 'fail' && r.status !== 'void').length)} sub="Outside acceptance" warn={(recs ?? []).some((r) => r.result === 'fail' && r.status !== 'void')} />
+      </div>
+      <div className="pm-toolbar">
+        {canWrite(myRole) && <button className="btn primary" onClick={() => setPicking(true)}>New form</button>}
+        <input type="search" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="submitted">Waiting for sign-off</option><option value="locked">Locked</option><option value="void">Void</option></select>
+      </div>
+      {recs === null ? <p className="muted">Loading…</p> : !shown.length ? <div className="card center"><p className="muted">No forms yet.{canWrite(myRole) ? ' Press New form to start one.' : ''}</p></div> : (
+        <div className="pm-table card"><table>
+          <thead><tr><th>No.</th><th>Form</th>{!projectId && <th>Project</th>}<th>Date</th><th>Status</th><th>Result</th></tr></thead>
+          <tbody>{shown.map((r) => (
+            <tr key={r.id} onClick={() => setQs({ ...(module ? { m: module } : {}), f: r.id })}>
+              <td className="mono">{r.number}</td><td><strong>{r.template_name}</strong>{r.title && <div className="small muted">{r.title}</div>}</td>
+              {!projectId && <td className="small">{pname(r.project_id)}</td>}
+              <td className="nowrap">{r.record_date}</td>
+              <td><Status s={r.status === 'submitted' ? 'Waiting for sign-off' : r.status === 'locked' ? 'Locked' : r.status === 'void' ? 'Void' : 'Draft'} /></td>
+              <td>{r.result ? <span className={`pm-status pm-status--${r.result === 'pass' ? 'good' : r.result === 'fail' ? 'bad' : 'open'}`}>{r.result.toUpperCase()}</span> : '—'}</td></tr>))}</tbody>
+        </table></div>)}
+      {picking && <PickForm forms={forms} projects={projectId ? null : projects} onClose={() => setPicking(false)} onPick={create} />}
+    </div>
+  );
+}
+
+function PickForm({ forms, projects, onClose, onPick }: { forms: AvailableForm[]; projects: { id: string; number: string | null; name: string }[] | null;
+  onClose: () => void; onPick: (f: AvailableForm, pid: string | null) => void }) {
+  const [pid, setPid] = useState<string>('');
+  const groups = useMemo(() => {
+    const g = new Map<string, AvailableForm[]>();
+    for (const f of forms) { const k = f.source === 'creator' ? 'Your company forms' : MOD_LABEL[f.module ?? ''] ?? 'Forms'; g.set(k, [...(g.get(k) ?? []), f]); }
+    return [...g.entries()];
+  }, [forms]);
+  return (
+    <Modal title="New form" onClose={onClose} wide>
+      {projects && <label className="small" style={{ marginBottom: 12 }}>Project<select value={pid} onChange={(e) => setPid(e.target.value)}>
+        <option value="">Company-wide (no project)</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.number} {p.name}</option>)}</select></label>}
+      {groups.map(([g, list]) => (
+        <div key={g} style={{ marginBottom: 14 }}><h3 style={{ margin: '0 0 8px' }}>{g}</h3>
+          <div className="frm-pick">{list.map((f) => (
+            <button key={`${f.source}:${f.key}`} className="card frm-pick__item" onClick={() => onPick(f, pid || null)}>
+              <strong>{f.name}</strong><span className="small muted">{f.description ?? `${f.fields.length} fields`}</span></button>))}</div></div>))}
+    </Modal>
+  );
+}
+
+// ----------------------------------------------------------------- fill
+function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBack }: { rec: FormRecord; orgName: string; projectLabel: string | null; myRole: OrgRole | null; onBack: () => void }) {
+  const { session } = useAuth();
+  const [orgName, setOrgName] = useState(orgNameIn);
+  useEffect(() => { if (!orgNameIn) supabase.from('organizations').select('name').eq('id', initial.org_id).single().then(({ data }) => setOrgName(data?.name ?? '')); }, [orgNameIn, initial.org_id]);
+  const [rec, setRec] = useState(initial);
+  const [data, setData] = useState<Record<string, unknown>>(initial.data ?? {});
+  const [saving, setSaving] = useState(''); const [err, setErr] = useState(''); const [msg, setMsg] = useState('');
+  const [signing, setSigning] = useState<FormField | null>(null);
+  const [names, setNames] = useState<Map<string, string>>(new Map());
+  const timer = useRef<number | undefined>(undefined);
+  const locked = rec.status === 'locked' || rec.status === 'void';
+  const editable = canWrite(myRole) && !locked;
+  const fields = rec.schema.fields;
+  const ev = evaluate(fields, data);
+  useEffect(() => { supabase.rpc('org_member_names', { p_org: rec.org_id }).then(({ data: d }) => setNames(new Map(((d ?? []) as { user_id: string; name: string }[]).map((x) => [x.user_id, x.name])))); }, [rec.org_id]);
+
+  const latest = useRef<Record<string, unknown>>(initial.data ?? {});
+  const set = (id: string, v: unknown) => {
+    // Always build on the newest values so quick taps never overwrite each other.
+    const next = { ...latest.current, [id]: v }; latest.current = next; setData(next);
+    if (rec.signatures.length) setMsg('Changing an entry clears the signatures — they will need to sign again.');
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(async () => {
+      setSaving('Saving…');
+      const cur = latest.current;
+      const { data: row, error } = await supabase.from('form_records').update({ data: cur, result: evaluate(fields, cur).result }).eq('id', rec.id).select('*').single();
+      if (error) { setErr(errorText(error)); setSaving(''); return; }
+      setRec(row as FormRecord); setSaving('Saved');
+    }, 700);
+  };
+  async function sign(f: FormField, name: string) {
+    setErr('');
+    window.clearTimeout(timer.current);
+    if (JSON.stringify(latest.current) !== JSON.stringify(rec.data)) {
+      const { error } = await supabase.from('form_records').update({ data: latest.current, result: evaluate(fields, latest.current).result }).eq('id', rec.id);
+      if (error) { setErr(errorText(error)); return; }
+    }
+    const { data: row, error } = await supabase.rpc('sign_form', { p_record: rec.id, p_field: f.id, p_name: name });
+    if (error) { setErr(errorText(error)); return; }
+    setRec(row as FormRecord); setMsg(`${f.label} signed.`);
+  }
+  async function lock() {
+    setErr('');
+    if (ev.missing.length) { setErr(`Fill in: ${ev.missing.join(', ')}`); return; }
+    setSaving('Building the signed PDF…');
+    try {
+      const { data: org } = await supabase.from('organizations').select('name,logo_path').eq('id', rec.org_id).single();
+      let logo: ArrayBuffer | null = null, logoMime: string | null = null;
+      if (org?.logo_path) { const d = await supabase.storage.from('branding').download(org.logo_path); if (d.data) { logo = await d.data.arrayBuffer(); logoMime = d.data.type; } }
+      const bytes = await formPdf({ rec: { ...rec, data, status: 'locked' }, orgName: orgName || org?.name || '', projectLabel, logo, logoMime, names });
+      const up = await uploadRevision({ orgId: rec.org_id, projectId: rec.project_id, file: new Blob([bytes], { type: 'application/pdf' }),
+        fileName: `${rec.number}.pdf`, title: `${rec.template_name} ${rec.number}`, docNumber: rec.number, docType: 'form', moduleKey: rec.module_key ?? undefined,
+        note: `Signed and locked form (${ev.result.toUpperCase()})` });
+      const { data: row, error } = await supabase.rpc('lock_form', { p_record: rec.id, p_document: up.document_id, p_result: ev.result });
+      if (error) throw error;
+      setRec(row as FormRecord); setMsg('Signed, locked and filed in Documents.');
+    } catch (e) { setErr(errorText(e)); }
+    setSaving('');
+  }
+  async function preview() {
+    const bytes = await formPdf({ rec: { ...rec, data }, orgName, projectLabel, names });
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+  async function voidIt() {
+    const reason = window.prompt('Reason for voiding this form?'); if (!reason) return;
+    const { data: row, error } = await supabase.rpc('void_form', { p_record: rec.id, p_reason: reason });
+    if (error) setErr(errorText(error)); else setRec(row as FormRecord);
+  }
+  async function remove() {
+    const { error, count } = await supabase.from('form_records').delete({ count: 'exact' }).eq('id', rec.id);
+    if (error || !count) setErr(error ? errorText(error) : 'Only the author or a manager can delete a draft.'); else onBack();
+  }
+  const sigOf = (id: string) => rec.signatures.find((s) => s.field === id);
+  const needSigs = fields.filter((f) => (f.type === 'signature' || f.type === 'hold_point') && f.required !== false && !sigOf(f.id));
+
+  return (
+    <div className="pm frm">
+      <header className="pm-head">
+        <div><button className="pm-crumb link" onClick={onBack}>← Forms</button>
+          <h1>{rec.template_name} <span className="mono">{rec.number}</span></h1>
+          <span className="small muted">{projectLabel ?? 'Company-wide'} · {rec.record_date} · form v{rec.template_version}</span></div>
+        <div className="row">
+          <Status s={rec.status === 'submitted' ? 'Waiting for sign-off' : rec.status === 'locked' ? 'Locked' : rec.status === 'void' ? 'Void' : 'Draft'} />
+          {ev.result !== 'n/a' && <span className={`pm-status pm-status--${ev.result === 'pass' ? 'good' : 'bad'}`}>{ev.result.toUpperCase()}</span>}
+          {!locked && <button className="btn" onClick={preview}>Preview PDF</button>}
+          {!locked && canWrite(myRole) && <button className="btn primary" onClick={lock} disabled={needSigs.length > 0 || !!ev.missing.length}
+            title={needSigs.length ? `Needs: ${needSigs.map((f) => f.label).join(', ')}` : ''}>Lock and file</button>}
+          {rec.status === 'locked' && rec.document_id && rec.project_id && <Link className="btn" to={`/org/${rec.org_id}/projects/${rec.project_id}/documents?open=${rec.document_id}`}>Open signed PDF</Link>}
+          {rec.status === 'draft' && canWrite(myRole) && <button className="btn danger" onClick={remove}>Delete draft</button>}
+          {rec.status === 'locked' && canManage(myRole) && <button className="btn danger" onClick={voidIt}>Void</button>}
+        </div>
+      </header>
+      {err && <p className="error">{err}</p>}{msg && <p className="info">{msg}</p>}{saving && <p className="small muted">{saving}</p>}
+      {rec.status === 'void' && <p className="warn-text">Void: {rec.void_reason}</p>}
+      {(ev.fails.length > 0 || ev.missing.length > 0) && !locked && (
+        <div className="card frm-check">
+          {ev.fails.length > 0 && <><b className="error">Outside acceptance</b><ul>{ev.fails.map((f) => <li key={f}>{f}</li>)}</ul></>}
+          {ev.missing.length > 0 && <><b>Still to fill in</b><ul>{ev.missing.map((f) => <li key={f}>{f}</li>)}</ul></>}
+        </div>)}
+      <div className="card frm-grid">
+        {fields.map((f) => <FieldBox key={f.id} f={f} v={data[f.id]} set={(v) => set(f.id, v)} disabled={!editable}
+          sig={sigOf(f.id)} names={names} canSign={!locked && (canWrite(myRole) || !!f.witness || f.type === 'hold_point')} onSign={() => setSigning(f)} />)}
+      </div>
+      {signing && session && <SignBox f={signing} defaultName={names.get(session.user.id) ?? ''} onClose={() => setSigning(null)} onSign={(n) => { sign(signing, n); setSigning(null); }} />}
+    </div>
+  );
+}
+
+function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign }: { f: FormField; v: unknown; set: (v: unknown) => void; disabled: boolean;
+  sig?: { name: string; at: string; user_id: string; aal?: string }; names: Map<string, string>; canSign: boolean; onSign: () => void }) {
+  const cls = `frm-f ${f.width === 'half' ? 'frm-f--half' : ''}`;
+  const lab = <span className="frm-label">{f.label}{f.required && f.type !== 'section' ? <i className="req"> *</i> : null}{f.unit ? <span className="muted"> ({f.unit})</span> : null}</span>;
+  const help = (f.help || f.min != null || f.max != null) && <span className="small muted">{f.help ?? ''}{(f.min != null || f.max != null) ? ` Acceptance: ${f.min ?? '—'} to ${f.max ?? '—'}${f.unit ? ' ' + f.unit : ''}` : ''}</span>;
+  switch (f.type) {
+    case 'section': return <h3 className="frm-section">{f.label}</h3>;
+    case 'textarea': return <label className={cls}>{lab}<textarea rows={3} value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)} />{help}</label>;
+    case 'number': {
+      const n = v === '' || v == null ? NaN : Number(v), bad = !isNaN(n) && ((f.min != null && n < f.min) || (f.max != null && n > f.max));
+      return <label className={cls}>{lab}<input inputMode="decimal" className={bad ? 'frm-bad' : ''} value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)} />{help}</label>;
+    }
+    case 'date': case 'time': return <label className={cls}>{lab}<input type={f.type} value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)} />{help}</label>;
+    case 'passfail': return (
+      <div className={cls}>{lab}<div className="row">{(['pass', 'fail', 'na'] as const).map((o) => (
+        <button key={o} type="button" disabled={disabled} className={`pf ${v === o ? 'on' : ''} ${o === 'fail' ? 'fail' : ''}`} onClick={() => set(v === o ? '' : o)}>{o === 'na' ? 'N/A' : o === 'pass' ? 'Pass' : 'Fail'}</button>))}</div>{help}</div>);
+    case 'yesno': return (
+      <div className={cls}>{lab}<div className="row">{(['yes', 'no'] as const).map((o) => (
+        <button key={o} type="button" disabled={disabled} className={`pf ${v === o ? 'on' : ''} ${o === 'no' ? 'fail' : ''}`} onClick={() => set(v === o ? '' : o)}>{o === 'yes' ? 'Yes' : 'No'}</button>))}</div>{help}</div>);
+    case 'picklist': return <label className={cls}>{lab}<select value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)}><option value="">—</option>{(f.options ?? []).map((o) => <option key={o}>{o}</option>)}</select>{help}</label>;
+    case 'checkbox': return <label className={`${cls} check`}><input type="checkbox" checked={!!v} disabled={disabled} onChange={(e) => set(e.target.checked)} /> {f.label}</label>;
+    case 'table': case 'people': {
+      const cols = f.type === 'people' ? ['Name', 'Company / craft'] : (f.columns ?? ['Item']);
+      const rows = ((v as string[][] | undefined) ?? []);
+      const view = rows.length ? rows : [cols.map(() => '')];
+      const upd = (i: number, j: number, val: string) => { const r = view.map((x) => [...x]); r[i][j] = val; set(r); };
+      return (
+        <div className="frm-f">{lab}
+          <table className="frm-table"><thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}<th /></tr></thead>
+            <tbody>{view.map((r, i) => <tr key={i}>{cols.map((_, j) => <td key={j}><input value={r[j] ?? ''} disabled={disabled} onChange={(e) => upd(i, j, e.target.value)} /></td>)}
+              <td>{!disabled && view.length > 1 && <button type="button" className="btn sm" onClick={() => set(view.filter((_, k) => k !== i))}>✕</button>}</td></tr>)}</tbody></table>
+          {!disabled && <button type="button" className="btn sm" onClick={() => set([...view, cols.map(() => '')])}>Add row</button>}{help}</div>);
+    }
+    case 'photo': return (
+      <div className={cls}>{lab}
+        {typeof v === 'string' && v.startsWith('data:image') && <img src={v} alt={f.label} className="frm-photo" />}
+        {!disabled && <input type="file" accept="image/*" capture="environment" onChange={async (e) => { const file = e.target.files?.[0]; if (file) set(await shrink(file)); }} />}{help}</div>);
+    case 'signature': case 'hold_point': return (
+      <div className={`${cls} frm-sig`}>{lab}
+        {sig ? <div><span className="frm-signed">{sig.name}</span><span className="small muted"> · {new Date(sig.at).toLocaleString()}{sig.aal === 'aal2' ? ' · MFA' : ''}{names.get(sig.user_id) && names.get(sig.user_id) !== sig.name ? ` · ${names.get(sig.user_id)}` : ''}</span></div>
+          : <span className="small muted">{f.type === 'hold_point' ? 'Hold point — released by someone other than the person who filled the form.' : f.witness ? 'Witness signature (client or third party may sign).' : 'Not signed'}</span>}
+        {canSign && <button type="button" className="btn sm" onClick={onSign}>{sig ? 'Sign again' : f.type === 'hold_point' ? 'Release' : 'Sign'}</button>}</div>);
+    default: return <label className={cls}>{lab}<input value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)} />{help}</label>;
+  }
+}
+
+function SignBox({ f, defaultName, onClose, onSign }: { f: FormField; defaultName: string; onClose: () => void; onSign: (n: string) => void }) {
+  const [n, setN] = useState(defaultName); const [ok, setOk] = useState(false);
+  return (
+    <Modal title={f.type === 'hold_point' ? `Release hold point — ${f.label}` : `Sign — ${f.label}`} onClose={onClose}>
+      <form className="pm-form" onSubmit={(e) => { e.preventDefault(); if (ok && n.trim().length > 1) onSign(n.trim()); }}>
+        <label className="w12">Type your full name<input autoFocus value={n} onChange={(e) => setN(e.target.value)} /></label>
+        <label className="w12 check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> I reviewed this form and agree my typed name is my signature.</label>
+        <p className="small muted w12">Your signature is recorded with your Draco account, the time, your role on the project and whether you signed in with MFA.</p>
+        <div className="w12 row"><button className="btn primary" disabled={!ok || n.trim().length < 2}>Sign</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+async function shrink(file: File): Promise<string> {
+  const bmp = await createImageBitmap(file); const s = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.6);
+}

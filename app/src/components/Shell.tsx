@@ -57,6 +57,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav id="rail-nav" className={`rail-nav ${menuOpen ? 'open' : ''}`} aria-label="Your modules">
             <NavLink to="/" end className="dr-side__item">Dashboard</NavLink>
             <NavLink to={`${base}/projects`} className="dr-side__item">Projects</NavLink>
+            <NavLink to={`${base}/forms?m=safety`} className="dr-side__item">Safety</NavLink>
+            <NavLink to={`${base}/forms`} end className="dr-side__item">Forms</NavLink>
 
             {/* The left rail is the company's own modules: only what it signed up for. */}
             {groups.map((g) => (

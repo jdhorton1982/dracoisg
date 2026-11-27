@@ -10,6 +10,7 @@ import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
 import { Projects } from './Projects';
 import { Connections } from './Connections';
+import { FormsPage } from './Forms';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -52,6 +53,10 @@ export function OrgPage() {
   const isAdmin = myRole === 'owner' || myRole === 'admin';
 
   // A module fills the work area: no company header or tabs around it.
+  if (/^\/org\/[^/]+\/forms(\/|$)/.test(location.pathname)) {
+    return <div className="page page--module"><Routes><Route path="forms" element={<FormsPage orgId={org.id} orgName={org.name} projectId={null} projectLabel={null} myRole={myRole}
+      header={<header className="pm-head"><div><span className="pm-crumb">{org.name}</span><h1>Forms &amp; Safety</h1></div></header>} />} /></Routes></div>;
+  }
   if (/\/projects(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="projects/*" element={<Projects orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
   }

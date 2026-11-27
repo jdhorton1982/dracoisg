@@ -380,3 +380,27 @@ a.pm-log:hover { border-color: var(--primary); box-shadow: var(--shadow-lift); }
 .vw-replies p { margin: 2px 0; } .vw-replies input { width: 100%; padding: 6px 8px !important; min-height: 0 !important; }
 @media (max-width: 900px) { .vw-body { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; } .vw-side { border-left: 0; border-top: 1px solid var(--line); } }
 @media print { .vw { display: none; } }
+
+/* ---------- Forms ---------- */
+.frm-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.frm-pick__item { text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; margin: 0; padding: 14px; font: inherit; color: var(--ink); }
+.frm-pick__item:hover { border-color: var(--primary); }
+.frm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.frm-f { grid-column: span 2; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.frm-f--half { grid-column: span 1; }
+.frm-f.check { flex-direction: row; align-items: center; font-weight: 500; }
+@media (max-width: 700px) { .frm-f--half { grid-column: span 2; } }
+.frm-section { grid-column: span 2; margin: 8px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.frm-label .req { color: var(--dot-critical); font-style: normal; }
+.frm-bad { border-color: var(--dot-critical) !important; background: rgba(217,45,32,.06) !important; }
+.frm-f textarea { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--line-control); background: var(--surface-card); color: var(--ink); }
+.frm-table { width: 100%; border-collapse: collapse; }
+.frm-table th { text-align: left; font: 600 12px var(--font-body); color: var(--text-muted); padding: 4px; }
+.frm-table td { padding: 3px; } .frm-table input { width: 100%; padding: 6px 8px !important; min-height: 0 !important; }
+.frm-photo { max-width: 320px; border-radius: 8px; border: 1px solid var(--line); }
+.frm-sig { padding: 10px 12px; border: 1px dashed var(--line-control); border-radius: var(--radius-md); }
+.frm-signed { font: italic 600 20px Georgia, serif; }
+.frm-check ul { margin: 4px 0 8px; padding-left: 18px; }
+.logo-box { width: 96px; height: 48px; display: grid; place-items: center; border: 1px dashed var(--line-control); border-radius: 8px; overflow: hidden; background: #fff; }
+.logo-box img { max-width: 100%; max-height: 100%; }
+button.pm-crumb.link { background: none; border: 0; padding: 0; cursor: pointer; }

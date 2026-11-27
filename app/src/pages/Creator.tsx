@@ -65,6 +65,7 @@ export function Creator({ orgId, myRole }: { orgId: string; myRole: OrgRole | nu
   const shown = tab === 'library' ? templates : templates.filter((t) => t.kind === tab);
   return (
     <div className="stack">
+      <LogoCard orgId={orgId} canEdit={myRole === 'owner' || myRole === 'admin'} />
       <nav className="dr-tabs" aria-label="Creator">
         {(['form', 'checklist', 'report'] as Kind[]).map((k) => (
           <button key={k} aria-selected={tab === k} onClick={() => setTab(k)}>{KIND_LABEL[k]}</button>
@@ -365,5 +366,39 @@ function Preview({ t }: { t: Template }) {
         {t.schema.fields.length === 0 && <p className="muted">Add fields in Build to see them here.</p>}
       </div>
     </section>
+  );
+}
+
+// Company logo: printed on every signed form and report Draco makes.
+function LogoCard({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('organizations').select('logo_path').eq('id', orgId).single();
+    if (!data?.logo_path) { setUrl(null); return; }
+    const d = await supabase.storage.from('branding').download(data.logo_path);
+    setUrl(d.data ? URL.createObjectURL(d.data) : null);
+  }, [orgId]);
+  useEffect(() => { load(); }, [load]);
+  async function upload(f: File) {
+    setErr('');
+    if (!/^image\/(png|jpeg)$/.test(f.type)) { setErr('Use a PNG or JPG.'); return; }
+    if (f.size > 2 * 1024 * 1024) { setErr('Keep the logo under 2 MB.'); return; }
+    setBusy(true);
+    const path = `${orgId}/logo-${Date.now()}.${f.type === 'image/png' ? 'png' : 'jpg'}`;
+    const up = await supabase.storage.from('branding').upload(path, f, { contentType: f.type });
+    if (up.error) { setErr(errorText(up.error)); setBusy(false); return; }
+    const { error } = await supabase.rpc('set_org_logo', { p_org: orgId, p_path: path });
+    if (error) setErr(errorText(error)); else load();
+    setBusy(false);
+  }
+  return (
+    <div className="card row between" style={{ marginBottom: 0 }}>
+      <div className="row">
+        <div className="logo-box">{url ? <img src={url} alt="Company logo" /> : <span className="small muted">No logo</span>}</div>
+        <div><strong>Company logo</strong><div className="small muted">Printed on every signed form and report. PNG or JPG, under 2 MB.</div>{err && <div className="error small">{err}</div>}</div>
+      </div>
+      {canEdit && <label className="btn">{busy ? 'Uploading…' : url ? 'Replace logo' : 'Upload logo'}<input type="file" accept="image/png,image/jpeg" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); }} /></label>}
+    </div>
   );
 }

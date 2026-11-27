@@ -16,6 +16,7 @@ export default function ModuleFrame() {
   if (!mod) {
     return <div className="card"><h2>Not available</h2><p className="muted">This module isn't switched on for this company.</p></div>;
   }
+  if (!mod.url && mod.module_key === 'safety') return <Navigate to="../../forms?m=safety" relative="path" replace />;
   if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
   if (!mod.url) {
     return (
