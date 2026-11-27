@@ -6,7 +6,7 @@ export interface OrgAccess {
   org_id: string; org_name: string; role: OrgRole; plan_type: string;
   require_mfa: boolean; accessible: boolean;
 }
-export interface ActiveModule { module_key: string; name: string; url: string | null }
+export interface ActiveModule { module_key: string; name: string; url: string | null; category: string; company_wide: boolean }
 
 interface OrgState {
   loaded: boolean;
@@ -43,12 +43,21 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!current) { setModules([]); return; }
-    supabase.from('org_modules').select('module_key, active, modules(name, sort_order, standalone_url)')
+    // Only modules the company has signed up for and that are in force today.
+    supabase.from('org_modules')
+      .select('module_key, active, starts_at, ends_at, modules(name, sort_order, standalone_url, category, company_wide, status)')
       .eq('org_id', current.org_id).eq('active', true)
       .then(({ data }) => {
-        const rows = (data ?? []) as unknown as { module_key: string; modules: { name: string; sort_order: number; standalone_url: string | null } | null }[];
-        setModules(rows.sort((a, b) => (a.modules?.sort_order ?? 0) - (b.modules?.sort_order ?? 0))
-          .map((r) => ({ module_key: r.module_key, name: r.modules?.name ?? r.module_key, url: r.modules?.standalone_url ?? null })));
+        const now = Date.now();
+        const rows = (data ?? []) as unknown as {
+          module_key: string; starts_at: string; ends_at: string | null;
+          modules: { name: string; sort_order: number; standalone_url: string | null; category: string; company_wide: boolean; status: string } | null }[];
+        setModules(rows
+          .filter((r) => r.modules && r.modules.status !== 'retired'
+            && Date.parse(r.starts_at) <= now && (!r.ends_at || Date.parse(r.ends_at) > now))
+          .sort((a, b) => (a.modules!.sort_order) - (b.modules!.sort_order))
+          .map((r) => ({ module_key: r.module_key, name: r.modules!.name, url: r.modules!.standalone_url,
+            category: r.modules!.category, company_wide: r.modules!.company_wide })));
       });
   }, [current?.org_id]); // eslint-disable-line react-hooks/exhaustive-deps
 

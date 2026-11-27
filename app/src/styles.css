@@ -194,3 +194,35 @@ html:not(.theme-glass):not(.theme-frost) .auth-dragon { background: #101828; }
 .company-area { margin-top: 18px; }
 .company-area h3 { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
 .module-pick.on { color: var(--primary); font-weight: 600; }
+
+/* Left rail: the company's own modules, grouped by area */
+.rail-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; flex: 1 1 auto; margin-right: -6px; padding-right: 6px; }
+.rail-group { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.rail-empty { font-size: 13px; color: var(--text-on-dark-label); padding: 8px; line-height: 1.5; }
+.rail-empty a { color: #fff; }
+@media (min-width: 761px) {
+  .dr-app__rail { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .theme-glass .dr-app__rail, .theme-frost .dr-app__rail { top: 12px; height: calc(100vh - 24px); }
+}
+@media (max-width: 760px) { .rail-nav { overflow: visible; flex-direction: row; flex-wrap: wrap; } .rail-group { flex-direction: row; flex-wrap: wrap; } }
+
+/* Account menu on the avatar (top bar) */
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.user-menu__pop { position: absolute; right: 0; top: calc(100% + 10px); min-width: 230px; padding: 8px; display: flex; flex-direction: column; z-index: 50; }
+.user-menu__pop a, .user-menu__pop button { text-align: left; padding: 8px 10px; border-radius: 8px; background: none; border: 0; color: var(--ink); font: inherit; text-decoration: none; cursor: pointer; }
+.user-menu__pop a:hover, .user-menu__pop button:hover { background: var(--surface-hover); }
+.user-menu__who { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px 10px; border-bottom: 1px solid var(--line-subtle); margin-bottom: 4px; }
+.theme-frost .user-menu__pop, .theme-glass .user-menu__pop { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.dr-app__top { position: relative; z-index: 30; }
+.theme-frost .user-menu__pop { background: rgba(255, 255, 255, 0.94); }
+.theme-glass .user-menu__pop { background: rgba(16, 24, 40, 0.94); }
+.rail-toggle { display: none; margin-left: auto; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--font-body); cursor: pointer; }
+@media (max-width: 760px) {
+  .dr-app__brand { width: 100%; padding-bottom: 4px; }
+  .rail-toggle { display: inline-flex; }
+  .rail-nav { display: none; width: 100%; flex-direction: column; flex-wrap: nowrap; }
+  .rail-nav.open { display: flex; }
+  .rail-group { flex-direction: column; flex-wrap: nowrap; }
+}

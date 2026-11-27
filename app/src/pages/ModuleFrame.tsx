@@ -14,7 +14,12 @@ export default function ModuleFrame() {
     return <div className="card"><h2>Not available</h2><p className="muted">This module isn't switched on for this company.</p></div>;
   }
   if (!mod.url) {
-    return <div className="card"><h2>{mod.name}</h2><p className="muted">This module doesn't open inside Draco yet.</p></div>;
+    return (
+      <div className="card">
+        <h2>{mod.name}</h2>
+        <p className="muted">{mod.name} is part of your company's plan and is being built into Draco. It will open right here when it's ready.</p>
+      </div>
+    );
   }
   return (
     <div className="module-frame">

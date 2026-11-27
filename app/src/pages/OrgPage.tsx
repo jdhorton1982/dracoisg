@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { errorText, ROLES, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
@@ -27,6 +27,7 @@ export function OrgPage() {
   const [myRole, setMyRole] = useState<OrgRole | null>(null);
   const [loaded, setLoaded] = useState(false);
   const { setCurrent } = useOrg();
+  const location = useLocation();
   useEffect(() => { if (orgId) setCurrent(orgId); }, [orgId, setCurrent]);
 
   const load = useCallback(async () => {
@@ -47,6 +48,11 @@ export function OrgPage() {
   if (!org) return <div className="page"><p className="error">This organization isn't available. You may need to verify MFA.</p></div>;
 
   const isAdmin = myRole === 'owner' || myRole === 'admin';
+
+  // A module fills the work area: no company header or tabs around it.
+  if (/\/m\/[^/]+/.test(location.pathname)) {
+    return <div className="page page--module"><Routes><Route path="m/:moduleKey" element={<ModuleFrame />} /></Routes></div>;
+  }
 
   return (
     <div className="page">

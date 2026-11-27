@@ -71,7 +71,7 @@ export function Dashboard() {
     { done: requireMfa, label: 'MFA required for the whole company', to: `/org/${orgId}/settings`, admin: true },
     { done: members > 1 || invites.length > 0, label: 'First teammate invited', to: `/org/${orgId}/members`, admin: true },
     { done: published > 0, label: 'First form published in Creator', to: `/org/${orgId}/creator` },
-    { done: modules.length > 0, label: 'Apps switched on', to: `/org/${orgId}/modules` },
+    { done: modules.length > 0, label: 'Modules switched on', to: `/org/${orgId}/modules` },
   ].filter((s) => isAdmin || !s.admin);
   const pct = Math.round((steps.filter((s) => s.done).length / steps.length) * 100);
   const angle = Math.PI * (1 - pct / 100);
@@ -95,7 +95,7 @@ export function Dashboard() {
           </div>
         </div>
         <div className="kpis">
-          <div className="dr-kpi"><span>Apps switched on</span><b>{modules.length}<small> / {liveApps}</small></b></div>
+          <div className="dr-kpi"><span>Modules switched on</span><b>{modules.length}<small> / {liveApps}</small></b></div>
           <div className="dr-kpi"><span>Team members</span><b>{members}</b>{invites.length > 0 && <em>{invites.length} invited</em>}</div>
           <div className="dr-kpi"><span>Published forms</span><b>{published}</b>{drafts.length > 0 && <em>{drafts.length} with unpublished edits</em>}</div>
           <div className="dr-kpi"><span>Your sign-in</span><b>{hasVerifiedFactor ? 'MFA on' : 'MFA off'}</b>

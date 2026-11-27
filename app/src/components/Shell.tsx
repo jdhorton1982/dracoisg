@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useOrg } from '../lib/org';
 import { appIcon } from '../lib/apps';
+import { COMPANY_AREAS } from '../lib/industries';
 import { getTheme, setTheme, nextTheme, THEMES, type Theme } from '../lib/theme';
 
 /** Draco AppShell (design system: AppShell) — Control Rail, top bar, work area. */
@@ -12,6 +13,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [theme, setThemeState] = useState<Theme>(getTheme());
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
 
   const email = session?.user.email ?? '';
   const fullName = (session?.user.user_metadata?.full_name as string | undefined) ?? '';
@@ -19,8 +22,18 @@ export function Shell({ children }: { children: ReactNode }) {
     .map((s) => s[0]!.toUpperCase()).join('');
   const isAdmin = current?.role === 'owner' || current?.role === 'admin';
   const base = current ? `/org/${current.org_id}` : '';
+  const section = pathname.split('/')[3];
   const crumb = pathname === '/' ? 'Dashboard' : pathname.startsWith('/security') ? 'Account security'
-    : pathname.startsWith('/orgs') ? 'Organizations' : pathname.split('/')[3]?.replace(/^\w/, (c) => c.toUpperCase()) ?? '';
+    : pathname.startsWith('/orgs') ? 'Organizations'
+    : section === 'm' ? (modules.find((m) => m.module_key === pathname.split('/')[4])?.name ?? 'Module')
+    : section === 'modules' ? (isAdmin ? 'Plan & modules' : 'Modules')
+    : section?.replace(/^\w/, (c) => c.toUpperCase()) ?? '';
+
+  // Business areas first (Every company), then the industry module categories.
+  const order = [...COMPANY_AREAS, 'Quality control', 'Drawing tools'];
+  const groups = [...new Set(modules.map((m) => m.category))]
+    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99))
+    .map((label) => ({ label, items: modules.filter((m) => m.category === label) }));
 
   function toggleTheme() {
     const next: Theme = nextTheme(theme);
@@ -34,31 +47,46 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="dr-app__brand">
           <img src="/draco-dragon-mark.png" alt="" />
           <span>Draco Suite<small>{current?.org_name ?? 'Industrial Software Group'}</small></span>
+          {current && (
+            <button type="button" className="rail-toggle" aria-expanded={menuOpen} aria-controls="rail-nav"
+              onClick={() => setMenuOpen((o) => !o)}>{menuOpen ? 'Close' : 'Menu'}</button>
+          )}
         </div>
 
         {current && (
-          <>
+          <nav id="rail-nav" className={`rail-nav ${menuOpen ? 'open' : ''}`} aria-label="Your modules">
             <NavLink to="/" end className="dr-side__item">Dashboard</NavLink>
-            <NavLink to={`${base}/modules`} className="dr-side__item">Apps</NavLink>
-            <NavLink to={`${base}/creator`} className="dr-side__item">Creator</NavLink>
-            <NavLink to={`${base}/members`} className="dr-side__item">Members</NavLink>
-            {isAdmin && <NavLink to={`${base}/settings`} className="dr-side__item">Security settings</NavLink>}
-            {isAdmin && <NavLink to={`${base}/audit`} className="dr-side__item">Audit log</NavLink>}
-          </>
-        )}
 
-        {modules.length > 0 && (
-          <>
-            <div className="dr-side__label">Your apps</div>
-            {modules.map((m) => {
-              const ic = appIcon(m.module_key);
-              return (
-                <NavLink key={m.module_key} to={m.url ? `${base}/m/${m.module_key}` : `${base}/modules`} className="dr-side__item">
-                  <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span>{m.name}
-                </NavLink>
-              );
-            })}
-          </>
+            {/* The left rail is the company's own modules: only what it signed up for. */}
+            {groups.map((g) => (
+              <div key={g.label} className="rail-group">
+                <div className="dr-side__label">{g.label}</div>
+                {g.items.map((m) => {
+                  const ic = appIcon(m.module_key);
+                  return (
+                    <NavLink key={m.module_key} to={`${base}/m/${m.module_key}`} className="dr-side__item">
+                      <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span>{m.name}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            ))}
+            {modules.length === 0 && (
+              <div className="rail-empty">
+                No modules switched on yet.
+                {isAdmin && <> <NavLink to={`${base}/modules`}>Pick your modules</NavLink></>}
+              </div>
+            )}
+
+            <div className="rail-group">
+              <div className="dr-side__label">Company</div>
+              <NavLink to={`${base}/modules`} className="dr-side__item">{isAdmin ? 'Plan & modules' : 'Modules'}</NavLink>
+              <NavLink to={`${base}/creator`} className="dr-side__item">Creator</NavLink>
+              <NavLink to={`${base}/members`} className="dr-side__item">Members</NavLink>
+              {isAdmin && <NavLink to={`${base}/settings`} className="dr-side__item">Security settings</NavLink>}
+              {isAdmin && <NavLink to={`${base}/audit`} className="dr-side__item">Audit log</NavLink>}
+            </div>
+          </nav>
         )}
 
         <div className="rail-foot">
@@ -68,22 +96,29 @@ export function Shell({ children }: { children: ReactNode }) {
               {orgs.filter((o) => o.accessible).map((o) => <option key={o.org_id} value={o.org_id}>{o.org_name}</option>)}
             </select>
           )}
-          <NavLink to="/orgs" className="dr-side__item">All organizations</NavLink>
-          <NavLink to="/security" className="dr-side__item">Account security</NavLink>
-          <button className="dr-side__item" onClick={toggleTheme}>
-            Theme: {THEMES.find((x) => x.id === theme)!.label}
-          </button>
-          <span className={`dr-badge ${currentLevel === 'aal2' ? '' : 'dr-badge--pilot'}`}>
-            {currentLevel === 'aal2' ? 'MFA verified' : 'MFA not verified'}
-          </span>
-          <button className="dr-side__item" onClick={signOut}>Sign out</button>
         </div>
       </aside>
       <header className="dr-app__top">
         <span className="dr-app__crumbs">{current?.org_name ?? 'Draco'} / <b>{crumb}</b></span>
         <span className="dr-app__spacer" />
-        <span className="muted small hide-sm">{email}</span>
-        <span className="dr-avatar" title={email}>{initials || 'D'}</span>
+        <details className="user-menu">
+          <summary aria-label="Account menu">
+            <span className="muted small hide-sm">{email}</span>
+            <span className="dr-avatar" title={email}>{initials || 'D'}</span>
+          </summary>
+          <div className="user-menu__pop card" onClick={(e) => { if ((e.target as HTMLElement).closest('a,button')) (e.currentTarget.parentElement as HTMLDetailsElement).open = false; }}>
+            <div className="user-menu__who">
+              <strong>{fullName || email}</strong>
+              <span className={`dr-badge ${currentLevel === 'aal2' ? '' : 'dr-badge--pilot'}`}>
+                {currentLevel === 'aal2' ? 'MFA verified' : 'MFA not verified'}
+              </span>
+            </div>
+            <NavLink to="/security">Account security</NavLink>
+            <NavLink to="/orgs">All organizations</NavLink>
+            <button type="button" onClick={toggleTheme}>Theme: {THEMES.find((x) => x.id === theme)!.label}</button>
+            <button type="button" onClick={signOut}>Sign out</button>
+          </div>
+        </details>
       </header>
       <main className="dr-app__main">{children}</main>
     </div>
