@@ -8,6 +8,7 @@ import { IndustryPicker } from '../components/IndustryPicker';
 import { COMPANY_AREAS, industryLabel, loadIndustryCatalog, recommendedFor, type IndustryCatalog } from '../lib/industries';
 import { Creator } from './Creator';
 import { useOrg } from '../lib/org';
+import { Projects } from './Projects';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -50,6 +51,9 @@ export function OrgPage() {
   const isAdmin = myRole === 'owner' || myRole === 'admin';
 
   // A module fills the work area: no company header or tabs around it.
+  if (/\/projects(\/|$)/.test(location.pathname)) {
+    return <div className="page page--module"><Routes><Route path="projects/*" element={<Projects orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
+  }
   if (/\/m\/[^/]+/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="m/:moduleKey" element={<ModuleFrame />} /></Routes></div>;
   }

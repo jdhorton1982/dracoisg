@@ -1,4 +1,7 @@
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
+
+// Company-wide modules that now run on Draco's own project screens.
+const ON_PROJECTS = ['project_management', 'submittals', 'document_control', 'job_cost', 'contracts'];
 import { useOrg } from '../lib/org';
 
 // Stage 1 module mount: the module's own web app runs in a frame inside the
@@ -13,6 +16,7 @@ export default function ModuleFrame() {
   if (!mod) {
     return <div className="card"><h2>Not available</h2><p className="muted">This module isn't switched on for this company.</p></div>;
   }
+  if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
   if (!mod.url) {
     return (
       <div className="card">

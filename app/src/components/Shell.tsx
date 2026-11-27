@@ -56,6 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {current && (
           <nav id="rail-nav" className={`rail-nav ${menuOpen ? 'open' : ''}`} aria-label="Your modules">
             <NavLink to="/" end className="dr-side__item">Dashboard</NavLink>
+            <NavLink to={`${base}/projects`} className="dr-side__item">Projects</NavLink>
 
             {/* The left rail is the company's own modules: only what it signed up for. */}
             {groups.map((g) => (
