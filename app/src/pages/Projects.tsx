@@ -8,6 +8,7 @@ import {
 } from '../lib/pm';
 import { Kpi, Modal, Phase, ProjectHeader, Status, canManage, canWrite } from '../components/PmParts';
 import { CertPayrollList, CertPayrollPage, CrewPage, TimesheetPage, TimesheetsPage } from './Payroll';
+import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
 import { importBackup, readBackup, summarize, type BbSummary } from '../lib/bbImport';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -17,6 +18,8 @@ export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: s
     <Routes>
       <Route index element={<ProjectList orgId={orgId} orgName={orgName} myRole={myRole} />} />
       <Route path="new" element={<ProjectNew orgId={orgId} />} />
+      <Route path="estimates" element={<EstimatesList orgId={orgId} myRole={myRole} />} />
+      <Route path="estimates/:eid" element={<EstimatePage orgId={orgId} myRole={myRole} />} />
       <Route path="crew" element={<CrewPage orgId={orgId} myRole={myRole} />} />
       <Route path="import" element={<ImportPage orgId={orgId} myRole={myRole} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
@@ -41,7 +44,7 @@ function ProjectList({ orgId, orgName, myRole }: { orgId: string; orgName: strin
     <div className="pm">
       <header className="pm-head">
         <div><span className="pm-crumb">{orgName}</span><h1>Projects</h1></div>
-        {canManage(myRole) && <div className="row"><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
+        {canManage(myRole) && <div className="row"><Link className="btn" to="estimates">Estimates</Link><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
       </header>
       <div className="kpis">
         <Kpi label="Active jobs" value={String(active.length)} sub={money(active.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0)) + ' under contract'} />
@@ -214,6 +217,8 @@ function ProjectArea({ myRole }: { myRole: OrgRole | null }) {
       <Route path="edit" element={<ProjectEdit {...a} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
+      <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
+      <Route path="bidpackage" element={<BidPackagePage {...a} />} />
       <Route path="certpayroll" element={<CertPayrollList {...a} />} />
       <Route path="certpayroll/:cid" element={<CertPayrollPage {...a} />} />
       <Route path="*" element={<Navigate to="." replace />} />
@@ -257,7 +262,8 @@ function ProjectHome({ p, recs, myRole }: Area) {
         </>}
         <Link to="timesheets" className="pm-log"><span className="pm-log__name">Crew Timesheets</span><span className="pm-log__meta">Hours by day and cost code</span></Link>
         {canManage(myRole) && <Link to="certpayroll" className="pm-log pm-log--money"><span className="pm-log__name">Certified Payroll</span><span className="pm-log__meta">WH-347</span></Link>}
-        <div className="pm-log pm-log--soon"><span className="pm-log__name">Bid Package</span><span className="pm-log__meta">Next</span></div>
+        <Link to="bidpackage" className="pm-log"><span className="pm-log__name">Bid Package</span><span className="pm-log__meta">Bid checklist</span></Link>
+        {canManage(myRole) && <Link to="estimates" className="pm-log pm-log--money"><span className="pm-log__name">Estimates</span><span className="pm-log__meta">Cost build-up and bid</span></Link>}
       </div>
     </div>
   );
