@@ -4,6 +4,7 @@
 
       node scripts/sync-qc-config.mjs welding    [path-to-hotpass-repo]
       node scripts/sync-qc-config.mjs electrical [path-to-sparkyqc-repo]
+      node scripts/sync-qc-config.mjs mechanical|turnaround|shop [repo path]
 
     Hot Pass and Sparky QC are driven by MODULE_CONFIG: each record tab is a key,
     a label and a list of columns (TAB_GROUPS orders the sidebar, TAB_META and
@@ -25,6 +26,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MODULES = {
   welding: { repo: 'hotpass', key: 'welding_qc', app: 'Hot Pass QC' },
   electrical: { repo: 'sparkyqc', key: 'electrical_qc', app: 'Sparky QC' },
+  mechanical: { repo: 'millwrightqc', key: 'mechanical_qc', app: 'Millwright QC' },
+  turnaround: { repo: 'turnaroundqc', key: 'turnaround_qc', app: 'Turnaround QC' },
+  shop: { repo: 'codeshopqc', key: 'shop_qc', app: 'CodeShop QC' },
 };
 const which = process.argv[2];
 const mod = MODULES[which];
@@ -73,13 +77,29 @@ sandbox.window = sandbox; sandbox.document = new Proxy({}, { get: () => () => nu
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox, { timeout: 2000 });
 
-const out = { module: mod.key, source: mod.app, synced_at: new Date().toISOString().slice(0, 10) };
+const out = { module: mod.key, source: null, synced_at: new Date().toISOString().slice(0, 10) };
 // App names never show inside Draco: modules are named by what they do.
 const BRANDS = [[/Hot ?Pass QC|Hot ?Pass/g, 'Welding QC'], [/Sparky ?QC|Sparky/g, 'Electrical QC'], [/Iso ?Sketch/g, 'Piping Drawings'],
-  [/Volt ?Sketch/g, 'Electrical Drawings'], [/Millwright ?QC/g, 'Mechanical QC'], [/Turnaround ?QC/g, 'Turnaround QC'], [/CodeShop ?QC/g, 'Code Shop QC'],
+  [/Volt ?Sketch/g, 'Electrical Drawings'], [/Millwright ?QC/g, 'Mechanical QC'], [/Turnaround ?QC/g, 'Turnaround QC'], [/CodeShop ?QC/g, 'Fabrication Shop QC'],
   [/ROW ?QC/g, 'Pipeline Progress'], [/GreenTag ?QC/gi, 'Quality Program'], [/LaydownMC/g, 'Materials'], [/SubmittalHQ/g, 'Submittals']];
 const scrub = (v) => BRANDS.reduce((x, [re, to]) => x.replace(re, to), v);
 for (const w of found) out[w] = JSON.parse(JSON.stringify(sandbox[w], (_k, v) => (typeof v === 'function' ? undefined : typeof v === 'string' ? scrub(v) : v)));
+out.source = scrub(mod.app);
+// Hand-built screens in the source app carry no columns: they are not record tabs here.
+out.SPECIAL = {};
+for (const [k, t] of Object.entries(out.MODULE_CONFIG)) if (!Array.isArray(t.cols) || !t.cols.length) { out.SPECIAL[k] = t.label ?? k; delete out.MODULE_CONFIG[k]; }
+// An app with no sidebar groups (the shop app) is grouped by each tab's scope.
+if (!out.TAB_GROUPS) {
+  const SCOPE = { shop: 'Shop Authorization', item: 'Item Package', job: 'Job Records' };
+  const groups = new Map();
+  for (const [k, t] of Object.entries(sandbox.MODULE_CONFIG)) {
+    const g = SCOPE[t.scope] ?? 'Records'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(k);
+  }
+  out.TAB_GROUPS = [{ label: 'Setup', tabs: ['info'] }, ...[...groups].map(([label, tabs]) => ({ label, tabs })), { label: 'Closeout', tabs: ['forms', 'turnover'] }];
+  out.TAB_META ??= Object.fromEntries(Object.entries(sandbox.MODULE_CONFIG).map(([k, t]) => [k, { label: scrub(t.label ?? k) }]));
+  out.TAB_DESCRIPTIONS ??= {}; out.NESTED_TABS ??= {};
+  out.JB_SECTION_ORDER ??= Object.entries(out.MODULE_CONFIG).map(([k, t]) => [k, t.label]);
+}
 const tabs = Object.keys(out.MODULE_CONFIG);
 fs.mkdirSync(path.join(ROOT, 'app', 'src', 'qc'), { recursive: true });
 const file = path.join(ROOT, 'app', 'src', 'qc', `${mod.key}.json`);

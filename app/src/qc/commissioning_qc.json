@@ -1,0 +1,1905 @@
+{
+ "module": "commissioning_qc",
+ "source": "Draco",
+ "name": "Commissioning QC",
+ "industries": [
+  "data_centers",
+  "healthcare",
+  "pharma_life_sciences",
+  "power_plants",
+  "government"
+ ],
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "documents": {
+   "label": "Client Specs & Procedures",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "doc_name",
+     "label": "Document"
+    },
+    {
+     "key": "doc_type",
+     "label": "Type"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    }
+   ]
+  },
+  "contacts": {
+   "label": "Contact List",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company",
+     "label": "Company"
+    },
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "select",
+     "options": [
+      "",
+      "Client Rep",
+      "Company Rep",
+      "Inspector",
+      "Surveyor",
+      "NDE Service",
+      "Coating Service",
+      "Hydro/Test Service",
+      "Environmental",
+      "Welding Service",
+      "Equipment/Rental",
+      "Trucking",
+      "Emergency",
+      "Other"
+     ]
+    },
+    {
+     "key": "contact_name",
+     "label": "Name"
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "phone",
+     "label": "Phone"
+    },
+    {
+     "key": "email",
+     "label": "Email"
+    },
+    {
+     "key": "scope",
+     "label": "Scope / Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "after_hours",
+     "label": "After-Hours Contact",
+     "hideInTable": true
+    }
+   ]
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contact_name",
+     "label": "Contact Name"
+    },
+    {
+     "key": "contact_phone",
+     "label": "Contact Phone"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Complete",
+      "On Hold"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "insurance_file",
+     "label": "Insurance Cert",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "DWG Files",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "dwg_no",
+     "label": "Dwg No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "pdf_file",
+     "label": "Drawing PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "cxSystems": {
+   "label": "Systems Register",
+   "cols": [
+    {
+     "key": "system_id",
+     "label": "System ID"
+    },
+    {
+     "key": "name",
+     "label": "System"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Electrical",
+      "Mechanical",
+      "Controls / BMS / EPMS",
+      "Fire / life safety",
+      "Plumbing",
+      "IT / security"
+     ]
+    },
+    {
+     "key": "cx_level",
+     "label": "Cx Scope",
+     "type": "select",
+     "options": [
+      "",
+      "L1-L5",
+      "L2-L4",
+      "L3-L4",
+      "L3 only"
+     ]
+    },
+    {
+     "key": "owner_rep",
+     "label": "Responsible"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Not started",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "Accepted"
+     ]
+    }
+   ]
+  },
+  "factoryWitness": {
+   "label": "L1 Factory Witness Tests",
+   "cols": [
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "equipment",
+     "label": "Equipment"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer / Factory"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "witnesses",
+     "label": "Witnesses"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "deviations",
+     "label": "Deviations",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report",
+     "label": "FWT Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "deliveryInspections": {
+   "label": "L2 Delivery & Set",
+   "cols": [
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "equipment",
+     "label": "Equipment"
+    },
+    {
+     "key": "serial",
+     "label": "Serial No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "damage",
+     "label": "Damage / Shipping Indicators",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Damage noted"
+     ]
+    },
+    {
+     "key": "set",
+     "label": "Set & Anchored",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Accepted as noted",
+      "Rejected",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "prefunctional": {
+   "label": "L3 Pre-functional Checklists",
+   "cols": [
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "equipment",
+     "label": "Equipment / Tag"
+    },
+    {
+     "key": "checklist",
+     "label": "Checklist"
+    },
+    {
+     "key": "percent_complete",
+     "label": "Complete (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "contractor",
+     "label": "Contractor"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Complete",
+      "Complete with issues",
+      "Incomplete"
+     ]
+    },
+    {
+     "key": "checklist_file",
+     "label": "Signed Checklist",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "functional": {
+   "label": "L4 Functional Tests",
+   "cols": [
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "test_script",
+     "label": "Test Script"
+    },
+    {
+     "key": "sequence",
+     "label": "Sequence / Mode Tested"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "cx_agent",
+     "label": "Cx Agent"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass with issues",
+      "Retest"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "retest_of",
+     "label": "Retest Of"
+    },
+    {
+     "key": "findings",
+     "label": "Findings",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "ist": {
+   "label": "L5 Integrated Systems Tests",
+   "cols": [
+    {
+     "key": "scenario",
+     "label": "Scenario"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "Utility failure / generator start",
+      "UPS transfer",
+      "ATS / STS transfer",
+      "Cooling failover",
+      "Fire alarm / EPO",
+      "Black building",
+      "Pull-the-plug"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "systems",
+     "label": "Systems Involved"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass with issues"
+     ]
+    },
+    {
+     "key": "observations",
+     "label": "Observations",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report",
+     "label": "IST Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "loadBank": {
+   "label": "Load Bank Tests",
+   "cols": [
+    {
+     "key": "equipment",
+     "label": "Generator / UPS / Hall"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "load_steps",
+     "label": "Load Steps (kW)"
+    },
+    {
+     "key": "duration",
+     "label": "Duration"
+    },
+    {
+     "key": "temps",
+     "label": "Max Temps / Delta T"
+    },
+    {
+     "key": "voltage_freq",
+     "label": "Voltage / Frequency Stability"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "data",
+     "label": "Data Log",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "thermography": {
+   "label": "Infrared Scans",
+   "cols": [
+    {
+     "key": "equipment",
+     "label": "Equipment / Panel"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "load_pct",
+     "label": "Load (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "delta_t_c",
+     "label": "Delta T (C)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "severity",
+     "label": "Severity (NETA)",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Possible deficiency",
+      "Probable deficiency",
+      "Deficiency - repair as time permits",
+      "Major - repair immediately"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "No action",
+      "Corrected",
+      "Open"
+     ]
+    },
+    {
+     "key": "image",
+     "label": "Thermal Image",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "cxIssues": {
+   "label": "Cx Issues Log",
+   "cols": [
+    {
+     "key": "issue_no",
+     "label": "Issue No."
+    },
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "opened",
+     "label": "Opened",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Critical",
+      "High",
+      "Medium",
+      "Low"
+     ]
+    },
+    {
+     "key": "responsible",
+     "label": "Responsible"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "Resolved - verify",
+      "Closed"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "closed",
+     "label": "Closed",
+     "type": "date"
+    },
+    {
+     "hideInTable": true,
+     "key": "resolution",
+     "label": "Resolution"
+    }
+   ]
+  },
+  "training": {
+   "label": "Training & O&M",
+   "cols": [
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "optionsFrom": {
+      "module": "cxSystems",
+      "valueKey": "system_id"
+     }
+    },
+    {
+     "key": "item",
+     "label": "Item",
+     "type": "select",
+     "options": [
+      "",
+      "Owner training",
+      "O&M manual",
+      "As-built drawings",
+      "Warranty",
+      "Spare parts",
+      "Systems manual"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attendees",
+     "label": "Attendees / Recipient"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Scheduled",
+      "Complete",
+      "Outstanding"
+     ]
+    },
+    {
+     "key": "record",
+     "label": "Sign-in / Transmittal",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Installed",
+      "Commissioned"
+     ]
+    },
+    {
+     "key": "date_received",
+     "label": "Date Received",
+     "type": "date"
+    },
+    {
+     "key": "bill_of_lading",
+     "label": "Bill of Lading",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial"
+    },
+    {
+     "key": "date_issued",
+     "label": "Date Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature"
+    },
+    {
+     "key": "cal_file",
+     "label": "Calibration Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR #"
+    },
+    {
+     "key": "ncr_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Material",
+      "Procedure",
+      "Documentation",
+      "Coating",
+      "Other"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "root_cause",
+     "label": "Root Cause",
+     "type": "textarea"
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea"
+    },
+    {
+     "key": "opened",
+     "label": "Opened",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Review",
+      "Closed"
+     ]
+    },
+    {
+     "key": "originated_by",
+     "label": "Originated By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Spec Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "item_no",
+     "label": "Weld / Item No.",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "hideInTable": true,
+     "options": [
+      "",
+      "Use As Is",
+      "Repair",
+      "Rework",
+      "Reject / Replace"
+     ]
+    },
+    {
+     "key": "date_closed",
+     "label": "Date Closed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_by",
+     "label": "Verified By",
+     "hideInTable": true
+    },
+    {
+     "key": "quantity_affected",
+     "label": "Quantity Affected",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_clause",
+     "label": "Spec / Clause Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "cost_impact",
+     "label": "Cost Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "preventive_action",
+     "label": "Preventive Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "client_notified",
+     "label": "Client Notified / Date",
+     "hideInTable": true
+    },
+    {
+     "key": "reinspection_ref",
+     "label": "Re-inspection / NDE Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "attachment",
+     "label": "Photo/Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-search",
+   "cols": [
+    {
+     "key": "observation_no",
+     "label": "Observation #",
+     "readonly": true
+    },
+    {
+     "key": "obs_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "observer",
+     "label": "Observed By"
+    },
+    {
+     "key": "area",
+     "label": "Area / Location"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Welding",
+      "Coating",
+      "Civil/Structural",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Materials",
+      "Safety",
+      "Housekeeping",
+      "Documentation",
+      "Other"
+     ]
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "",
+      "Positive Observation",
+      "Improvement Opportunity",
+      "Concern"
+     ]
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "textarea"
+    },
+    {
+     "key": "action",
+     "label": "Action Required",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Monitor",
+      "Corrective Action Requested"
+     ]
+    },
+    {
+     "key": "related_record",
+     "label": "Related Record",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo / Attachment",
+     "type": "file",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "Closed"
+     ]
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI #",
+     "readonly": true
+    },
+    {
+     "key": "contractor_sending",
+     "label": "Contractor Sending RFI"
+    },
+    {
+     "key": "rfi_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "rfi_time",
+     "label": "Time"
+    },
+    {
+     "key": "contractor_pm",
+     "label": "Contractor Project Manager"
+    },
+    {
+     "key": "rfi_to",
+     "label": "To"
+    },
+    {
+     "key": "rfi_from",
+     "label": "From"
+    },
+    {
+     "key": "subject",
+     "label": "Request for Information",
+     "type": "select",
+     "options": [
+      "Civil",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Survey",
+      "Safety"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description of RFI",
+     "type": "textarea"
+    },
+    {
+     "key": "doc_ref_number",
+     "label": "Document Reference Number"
+    },
+    {
+     "key": "page_number",
+     "label": "Page Number"
+    },
+    {
+     "key": "scheduling_conflict",
+     "label": "Scheduling Conflict?",
+     "type": "checkbox"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "response_required_by",
+     "label": "Response Required By",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule / Cost Impact",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "response",
+     "label": "Response",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "answer_file",
+     "label": "Answer/Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "item_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil/Structural",
+      "Documentation",
+      "Safety",
+      "Other"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "date_identified",
+     "label": "Date Identified",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In-Service",
+      "Completed",
+      "Information Needed",
+      "Signed Off"
+     ]
+    },
+    {
+     "key": "completed_by",
+     "label": "Completed By"
+    },
+    {
+     "key": "completed_date",
+     "label": "Completed Date",
+     "type": "date"
+    }
+   ]
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "raised_date",
+     "label": "Raised",
+     "type": "date"
+    },
+    {
+     "key": "target_tab",
+     "label": "Tab / Section",
+     "type": "select",
+     "optionsFrom": {
+      "tabs": true
+     }
+    },
+    {
+     "key": "reference",
+     "label": "Record / Reference"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Blocking",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "finding",
+     "label": "Finding",
+     "type": "textarea"
+    },
+    {
+     "key": "required_action",
+     "label": "Action Required",
+     "type": "textarea"
+    },
+    {
+     "key": "due_date",
+     "label": "Due",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "In Progress",
+      "Corrected",
+      "Verified",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "corrected_by",
+     "label": "Corrected By",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_date",
+     "label": "Verified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evidence_file",
+     "label": "Evidence",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "dailyReports": {
+   "label": "Daily Reports",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "report_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "General / Daily",
+      "Welding",
+      "Mechanical",
+      "Millwright",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil",
+      "Pipeline / Right-of-Way",
+      "NDE",
+      "Safety",
+      "Environmental",
+      "Survey",
+      "Other"
+     ]
+    },
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "shift",
+     "label": "Shift",
+     "type": "select",
+     "options": [
+      "",
+      "Day",
+      "Night"
+     ]
+    },
+    {
+     "key": "crew_size",
+     "label": "Crew Size",
+     "type": "number"
+    },
+    {
+     "key": "hours_worked",
+     "label": "Man-Hours"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "area",
+     "label": "Area / Station"
+    },
+    {
+     "key": "work_performed",
+     "label": "Work Performed",
+     "type": "textarea"
+    },
+    {
+     "key": "equipment_on_site",
+     "label": "Equipment On Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "delays",
+     "label": "Delays / Downtime",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_notes",
+     "label": "Safety Notes / Incidents",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "visitors",
+     "label": "Visitors",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Signed Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info",
+   "cols": [
+    {
+     "key": "log_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "obs_time",
+     "label": "Observation Time"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "type": "select",
+     "options": [
+      "Measured on site",
+      "NWS station",
+      "Manual entry"
+     ]
+    },
+    {
+     "key": "station",
+     "label": "Station / Instrument"
+    },
+    {
+     "key": "air_temp_f",
+     "label": "Air Temp (F)"
+    },
+    {
+     "key": "surface_temp_f",
+     "label": "Surface Temp (F)"
+    },
+    {
+     "key": "dew_point_f",
+     "label": "Dew Point (F)"
+    },
+    {
+     "key": "dp_spread_f",
+     "label": "Surface Above Dew Point (F)"
+    },
+    {
+     "key": "humidity_pct",
+     "label": "Relative Humidity (%)"
+    },
+    {
+     "key": "wind_mph",
+     "label": "Wind (mph)"
+    },
+    {
+     "key": "wind_dir",
+     "label": "Wind Direction"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions"
+    },
+    {
+     "key": "precip_in",
+     "label": "Precipitation (in)"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "affected_work",
+     "label": "Work Affected",
+     "type": "select",
+     "options": [
+      "None",
+      "Coating",
+      "Welding",
+      "NDE",
+      "Pressure testing",
+      "Multiple disciplines"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "record_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "JSA",
+      "Hot Work Permit",
+      "Confined Space Entry Permit",
+      "Critical Lift Plan",
+      "Bell Hole Report",
+      "Toolbox Talk",
+      "Stand Down",
+      "Near Miss",
+      "Incident",
+      "Daily Report",
+      "Other"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "safety_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  }
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info",
+    "documents",
+    "contacts",
+    "subcontractors",
+    "drawings",
+    "cxSystems"
+   ]
+  },
+  {
+   "label": "Cx Levels",
+   "tabs": [
+    "factoryWitness",
+    "deliveryInspections",
+    "prefunctional",
+    "functional",
+    "ist"
+   ]
+  },
+  {
+   "label": "Testing",
+   "tabs": [
+    "loadBank",
+    "thermography"
+   ]
+  },
+  {
+   "label": "Issues & Handover",
+   "tabs": [
+    "cxIssues",
+    "training"
+   ]
+  },
+  {
+   "label": "Equipment",
+   "tabs": [
+    "equipment",
+    "calibrations"
+   ]
+  },
+  {
+   "label": "Quality Assurance",
+   "tabs": [
+    "ncrs",
+    "observations",
+    "rfi",
+    "punchList",
+    "auditorPunch"
+   ]
+  },
+  {
+   "label": "Field Data",
+   "tabs": [
+    "dailyReports",
+    "weather",
+    "safety"
+   ]
+  },
+  {
+   "label": "Closeout",
+   "tabs": [
+    "forms",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "info": {
+   "label": "Project Information"
+  },
+  "forms": {
+   "label": "Blank Forms"
+  },
+  "turnover": {
+   "label": "Turnover"
+  },
+  "documents": {
+   "label": "Client Specs & Procedures"
+  },
+  "contacts": {
+   "label": "Contact List"
+  },
+  "subcontractors": {
+   "label": "Subcontractors"
+  },
+  "drawings": {
+   "label": "DWG Files"
+  },
+  "cxSystems": {
+   "label": "Systems Register"
+  },
+  "factoryWitness": {
+   "label": "L1 Factory Witness Tests"
+  },
+  "deliveryInspections": {
+   "label": "L2 Delivery & Set"
+  },
+  "prefunctional": {
+   "label": "L3 Pre-functional Checklists"
+  },
+  "functional": {
+   "label": "L4 Functional Tests"
+  },
+  "ist": {
+   "label": "L5 Integrated Systems Tests"
+  },
+  "loadBank": {
+   "label": "Load Bank Tests"
+  },
+  "thermography": {
+   "label": "Infrared Scans"
+  },
+  "cxIssues": {
+   "label": "Cx Issues Log"
+  },
+  "training": {
+   "label": "Training & O&M"
+  },
+  "equipment": {
+   "label": "Equipment"
+  },
+  "calibrations": {
+   "label": "Calibrations"
+  },
+  "ncrs": {
+   "label": "NCR"
+  },
+  "observations": {
+   "label": "Observations"
+  },
+  "rfi": {
+   "label": "RFI"
+  },
+  "punchList": {
+   "label": "Punch List"
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List"
+  },
+  "dailyReports": {
+   "label": "Daily Reports"
+  },
+  "weather": {
+   "label": "Weather"
+  },
+  "safety": {
+   "label": "Safety"
+  }
+ },
+ "TAB_DESCRIPTIONS": {
+  "documents": "Procedures, PQRs, and other paperwork on file",
+  "contacts": "Client reps, inspectors and service companies on this job, with after-hours numbers",
+  "subcontractors": "Subcontractor documentation for this project",
+  "drawings": "Drawing register — open any sheet to redline it",
+  "cxSystems": "Every commissioned system and how far it has progressed",
+  "factoryWitness": "Level 1 factory witness tests",
+  "deliveryInspections": "Level 2 receipt, set and anchorage",
+  "prefunctional": "Level 3 installation checklists",
+  "functional": "Level 4 sequences and modes",
+  "ist": "Level 5 integrated systems tests",
+  "loadBank": "Generator and UPS load bank results",
+  "thermography": "Infrared scans under load",
+  "cxIssues": "Commissioning issues to closure",
+  "training": "Owner training and handover documents",
+  "equipment": "Major equipment — vessels, compressors, tanks — with bill of lading and photos",
+  "calibrations": "Calibration records for test and measurement equipment used on this project",
+  "ncrs": "Defects, root cause, and corrective action",
+  "observations": "General QC walk-down notes — what was seen, where, and whether it needs chasing",
+  "rfi": "Requests for information logged, printed, and tracked to a response",
+  "punchList": "Outstanding punch list items by type, location, and status",
+  "auditorPunch": "What the reviewer found missing or wrong, worked by the crew and signed off by the reviewer",
+  "dailyReports": "One report per crew per day, filed by discipline - welding, coating, electrical and the rest",
+  "weather": "Daily site conditions for coating and welding windows - pulled from the nearest NWS station or typed in from your own instruments",
+  "safety": "JSAs, hot work, confined space and critical lift permits, bell hole reports, stand downs, near misses, and daily safety reports for this project",
+  "info": "Job details, scope, team and access",
+  "forms": "Fillable, signable forms for this module",
+  "turnover": "The turnover book these records compile into"
+ },
+ "NESTED_TABS": {},
+ "JB_SECTION_ORDER": [
+  [
+   "documents",
+   "Client Specs & Procedures"
+  ],
+  [
+   "contacts",
+   "Contact List"
+  ],
+  [
+   "subcontractors",
+   "Subcontractors"
+  ],
+  [
+   "drawings",
+   "DWG Files"
+  ],
+  [
+   "cxSystems",
+   "Systems Register"
+  ],
+  [
+   "factoryWitness",
+   "L1 Factory Witness Tests"
+  ],
+  [
+   "deliveryInspections",
+   "L2 Delivery & Set"
+  ],
+  [
+   "prefunctional",
+   "L3 Pre-functional Checklists"
+  ],
+  [
+   "functional",
+   "L4 Functional Tests"
+  ],
+  [
+   "ist",
+   "L5 Integrated Systems Tests"
+  ],
+  [
+   "loadBank",
+   "Load Bank Tests"
+  ],
+  [
+   "thermography",
+   "Infrared Scans"
+  ],
+  [
+   "cxIssues",
+   "Cx Issues Log"
+  ],
+  [
+   "training",
+   "Training & O&M"
+  ],
+  [
+   "equipment",
+   "Equipment"
+  ],
+  [
+   "calibrations",
+   "Calibrations"
+  ],
+  [
+   "ncrs",
+   "NCR"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "rfi",
+   "RFI"
+  ],
+  [
+   "punchList",
+   "Punch List"
+  ],
+  [
+   "auditorPunch",
+   "Auditor Punch List"
+  ],
+  [
+   "dailyReports",
+   "Daily Reports"
+  ],
+  [
+   "weather",
+   "Weather"
+  ],
+  [
+   "safety",
+   "Safety"
+  ]
+ ]
+}

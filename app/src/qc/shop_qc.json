@@ -1,0 +1,1801 @@
+{
+ "module": "shop_qc",
+ "source": "Fabrication Shop QC",
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "procedures": {
+   "label": "WPS / PQR",
+   "scope": "shop",
+   "icon": "ic-weld",
+   "table": [
+    "wps_no",
+    "revision",
+    "pqr_no",
+    "process",
+    "thickness_range",
+    "qualified_date"
+   ],
+   "cols": [
+    {
+     "key": "wps_no",
+     "label": "WPS number",
+     "required": true,
+     "link": "wps"
+    },
+    {
+     "key": "revision",
+     "label": "Revision"
+    },
+    {
+     "key": "pqr_no",
+     "label": "Supporting PQR"
+    },
+    {
+     "key": "process",
+     "label": "Process",
+     "type": "select",
+     "options": [
+      "SMAW",
+      "GTAW",
+      "GMAW",
+      "FCAW",
+      "SAW",
+      "Combination"
+     ]
+    },
+    {
+     "key": "p_no_range",
+     "label": "Base metal P-number range",
+     "placeholder": "P-1 to P-1"
+    },
+    {
+     "key": "f_no",
+     "label": "Filler F-number / spec",
+     "placeholder": "F-6 / ER70S-2"
+    },
+    {
+     "key": "thickness_range",
+     "label": "Thickness range qualified",
+     "placeholder": "0.187 to 1.500 in"
+    },
+    {
+     "key": "position_range",
+     "label": "Positions qualified",
+     "placeholder": "All"
+    },
+    {
+     "key": "pwht",
+     "label": "PWHT",
+     "type": "select",
+     "options": [
+      "Not required",
+      "Required",
+      "As required by code"
+     ]
+    },
+    {
+     "key": "qualified_date",
+     "label": "Date qualified",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_prepared",
+     "label": "Prepared by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_approved",
+     "label": "Approved by (Shop QC)",
+     "type": "signature"
+    }
+   ]
+  },
+  "welders": {
+   "label": "Welder Quals",
+   "scope": "shop",
+   "icon": "ic-weld",
+   "table": [
+    "welder_id",
+    "name",
+    "wpq_no",
+    "process",
+    "position_qualified",
+    "last_continuity_date"
+   ],
+   "cols": [
+    {
+     "key": "welder_id",
+     "label": "Welder stencil / ID",
+     "required": true,
+     "link": "welder",
+     "help": "Must match exactly what is entered on the weld map, or the two cannot be tied together."
+    },
+    {
+     "key": "name",
+     "label": "Name"
+    },
+    {
+     "key": "wpq_no",
+     "label": "WPQ number"
+    },
+    {
+     "key": "process",
+     "label": "Process qualified",
+     "type": "select",
+     "options": [
+      "SMAW",
+      "GTAW",
+      "GMAW",
+      "FCAW",
+      "SAW",
+      "Combination"
+     ]
+    },
+    {
+     "key": "p_no_range",
+     "label": "P-number range"
+    },
+    {
+     "key": "position_qualified",
+     "label": "Positions qualified",
+     "placeholder": "6G"
+    },
+    {
+     "key": "thickness_range",
+     "label": "Thickness / diameter range"
+    },
+    {
+     "key": "qualified_date",
+     "label": "Date qualified",
+     "type": "date"
+    },
+    {
+     "key": "last_continuity_date",
+     "label": "Last continuity date",
+     "type": "date",
+     "help": "The last date this welder used the process. ASME IX QW-322 lapses a qualification after SIX MONTHS without use, so this is what the weld map is checked against - not today."
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_welder",
+     "label": "Welder",
+     "type": "signature"
+    },
+    {
+     "key": "sig_qc",
+     "label": "Welding supervisor / Shop QC",
+     "type": "signature"
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibration",
+   "scope": "shop",
+   "icon": "ic-shield",
+   "table": [
+    "equipment_id",
+    "description",
+    "last_calibrated",
+    "due_date",
+    "status"
+   ],
+   "cols": [
+    {
+     "key": "equipment_id",
+     "label": "Equipment ID / asset number",
+     "required": true
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "placeholder": "Ultrasonic thickness gauge"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "serial_no",
+     "label": "Serial number"
+    },
+    {
+     "key": "equipment_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Pressure gauge",
+      "Thickness gauge",
+      "Hardness tester",
+      "Temperature recorder",
+      "Ferrite meter",
+      "Coating thickness gauge",
+      "Torque wrench",
+      "Dimensional",
+      "Other"
+     ]
+    },
+    {
+     "key": "last_calibrated",
+     "label": "Last calibrated",
+     "type": "date"
+    },
+    {
+     "key": "due_date",
+     "label": "Calibration due",
+     "type": "date",
+     "help": "The date that matters. Work done after it is questionable until the gauge is re-checked."
+    },
+    {
+     "key": "standard_used",
+     "label": "Standard used / traceability",
+     "help": "Traceable to NIST or an equivalent national standard, and to which certificate."
+    },
+    {
+     "key": "certificate_no",
+     "label": "Certificate number"
+    },
+    {
+     "key": "calibrated_by",
+     "label": "Calibrated by"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In service",
+      "Out of service",
+      "Sent for calibration",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_recorded",
+     "label": "Calibration recorded by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_qc",
+     "label": "Reviewed by (Shop QC)",
+     "type": "signature"
+    }
+   ]
+  },
+  "takeoff": {
+   "label": "Take-off",
+   "scope": "item",
+   "icon": "ic-doc",
+   "table": [
+    "item_no",
+    "component",
+    "nps",
+    "qty",
+    "uom",
+    "material",
+    "source"
+   ],
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item / mark",
+     "required": true,
+     "help": "The balloon or mark number on the drawing. This is what ties a line of the take-off back to the picture."
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "required": true,
+     "placeholder": "90 LR ELL, WN FLG, PIPE"
+    },
+    {
+     "key": "nps",
+     "label": "Size (NPS)",
+     "placeholder": "6"
+    },
+    {
+     "key": "nps2",
+     "label": "Second size",
+     "placeholder": "4",
+     "help": "Reducers, tees and reducing flanges only. Left blank otherwise - and a blank here is what distinguishes a 6x4 reducer from a 6in coupling in the count."
+    },
+    {
+     "key": "qty",
+     "label": "Quantity"
+    },
+    {
+     "key": "uom",
+     "label": "UOM",
+     "type": "select",
+     "options": [
+      "EA",
+      "FT",
+      "IN",
+      "LB",
+      "M",
+      "MM",
+      "KG"
+     ]
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)",
+     "help": "Pipe and tube only. The cut length, not the run."
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "material",
+     "label": "Material / spec",
+     "placeholder": "A106 Gr B, A105"
+    },
+    {
+     "key": "schedule",
+     "label": "Schedule / wall",
+     "placeholder": "STD, 40, 80, 0.375"
+    },
+    {
+     "key": "item_code",
+     "label": "Item code",
+     "help": "Your own catalogue or ERP code, if you carry one."
+    },
+    {
+     "key": "weight",
+     "label": "Weight"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "placeholder": "Piping Drawings SK-01",
+     "help": "Blank means somebody entered this line by hand."
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    }
+   ]
+  },
+  "materials": {
+   "label": "Materials / MTR",
+   "scope": "item",
+   "icon": "ic-doc",
+   "table": [
+    "heat_no",
+    "material_spec",
+    "p_no",
+    "form",
+    "size",
+    "mtr_verified",
+    "marking_transferred"
+   ],
+   "cols": [
+    {
+     "key": "heat_no",
+     "label": "Heat / lot number",
+     "required": true,
+     "link": "heat",
+     "help": "As stamped on the material. This is what the whole chain hangs off."
+    },
+    {
+     "key": "material_spec",
+     "label": "Specification",
+     "placeholder": "SA-516 Gr 70"
+    },
+    {
+     "key": "p_no",
+     "label": "P-number",
+     "placeholder": "P-1",
+     "help": "From the MTR or QW-422. Needed to check the weld against what the welder and the WPS are qualified for."
+    },
+    {
+     "key": "form",
+     "label": "Form",
+     "type": "select",
+     "options": [
+      "Plate",
+      "Pipe",
+      "Fitting",
+      "Flange",
+      "Bar",
+      "Bolting",
+      "Weld consumable",
+      "Other"
+     ]
+    },
+    {
+     "key": "size",
+     "label": "Size / thickness",
+     "placeholder": "0.500 in"
+    },
+    {
+     "key": "qty",
+     "label": "Quantity"
+    },
+    {
+     "key": "supplier",
+     "label": "Supplier"
+    },
+    {
+     "key": "mtr_no",
+     "label": "MTR number"
+    },
+    {
+     "key": "mtr_verified",
+     "label": "MTR verified against specification",
+     "type": "checkbox"
+    },
+    {
+     "key": "marking_transferred",
+     "label": "Traceability marking transferred across cuts",
+     "type": "checkbox",
+     "help": "A heat number on a plate is worthless once it is six pieces. This is what an auditor checks."
+    },
+    {
+     "key": "po_ref",
+     "label": "PO / line"
+    },
+    {
+     "key": "received_on",
+     "label": "Date received",
+     "type": "date"
+    },
+    {
+     "key": "received_by",
+     "label": "Received by"
+    },
+    {
+     "key": "notes",
+     "label": "Receiving inspection / notes"
+    },
+    {
+     "key": "sig_inspector",
+     "label": "Receiving inspection by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_qc",
+     "label": "Reviewed by (Shop QC)",
+     "type": "signature"
+    }
+   ]
+  },
+  "fitup": {
+   "label": "Fit-up",
+   "scope": "item",
+   "icon": "ic-flange",
+   "table": [
+    "weld_no",
+    "joint_type",
+    "root_gap",
+    "alignment",
+    "fit_accepted",
+    "inspected_on"
+   ],
+   "cols": [
+    {
+     "key": "weld_no",
+     "label": "Weld number",
+     "required": true,
+     "link": "weld",
+     "help": "Ties this fit-up to the weld it precedes on the weld map."
+    },
+    {
+     "key": "joint_type",
+     "label": "Joint type",
+     "type": "select",
+     "options": [
+      "Butt - single V",
+      "Butt - double V",
+      "Butt - single U",
+      "Corner",
+      "Tee",
+      "Lap",
+      "Socket",
+      "Nozzle set-on",
+      "Nozzle set-through"
+     ]
+    },
+    {
+     "key": "bevel_angle",
+     "label": "Bevel angle"
+    },
+    {
+     "key": "root_gap",
+     "label": "Root gap",
+     "placeholder": "3/32 in"
+    },
+    {
+     "key": "root_face",
+     "label": "Root face / land"
+    },
+    {
+     "key": "alignment",
+     "label": "Alignment / hi-lo",
+     "placeholder": "0.030 in",
+     "help": "Offset across the joint. Excess hi-lo is a rejectable condition, not a cosmetic one."
+    },
+    {
+     "key": "cleanliness",
+     "label": "Joint and adjacent surfaces cleaned",
+     "type": "checkbox"
+    },
+    {
+     "key": "tacks_inspected",
+     "label": "Tack welds inspected and acceptable",
+     "type": "checkbox"
+    },
+    {
+     "key": "preheat_applied",
+     "label": "Preheat applied where required"
+    },
+    {
+     "key": "fitter",
+     "label": "Fitter"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected by"
+    },
+    {
+     "key": "inspected_on",
+     "label": "Date inspected",
+     "type": "date"
+    },
+    {
+     "key": "fit_accepted",
+     "label": "Fit-up accepted",
+     "type": "checkbox"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_inspector",
+     "label": "Inspected by (Shop QC)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_witness",
+     "label": "Witnessed by (AI / customer)",
+     "type": "signature"
+    }
+   ]
+  },
+  "welds": {
+   "label": "Weld Map",
+   "scope": "item",
+   "icon": "ic-weld",
+   "table": [
+    "weld_no",
+    "process",
+    "wps_no",
+    "welder_id",
+    "weld_date",
+    "thickness_in",
+    "heat_no_1",
+    "heat_no_2"
+   ],
+   "cols": [
+    {
+     "key": "weld_no",
+     "label": "Weld / joint number",
+     "required": true,
+     "link": "weld"
+    },
+    {
+     "key": "joint_type",
+     "label": "Joint type",
+     "type": "select",
+     "options": [
+      "Butt",
+      "Socket",
+      "Fillet",
+      "Branch",
+      "Seal",
+      "Other"
+     ]
+    },
+    {
+     "key": "process",
+     "label": "Process",
+     "type": "select",
+     "options": [
+      "SMAW",
+      "GTAW",
+      "GMAW",
+      "FCAW",
+      "SAW",
+      "Combination"
+     ]
+    },
+    {
+     "key": "wps_no",
+     "label": "WPS number",
+     "required": true,
+     "linkTo": "wps"
+    },
+    {
+     "key": "welder_id",
+     "label": "Welder stencil / ID",
+     "required": true,
+     "linkTo": "welder"
+    },
+    {
+     "key": "weld_date",
+     "label": "Date welded",
+     "type": "date",
+     "required": true,
+     "help": "Qualification is judged AT THIS DATE, not today. A welder whose continuity lapsed last month did not invalidate this weld."
+    },
+    {
+     "key": "heat_no_1",
+     "label": "Heat number, part 1",
+     "linkTo": "heat"
+    },
+    {
+     "key": "heat_no_2",
+     "label": "Heat number, part 2",
+     "linkTo": "heat"
+    },
+    {
+     "key": "size",
+     "label": "Size / description",
+     "placeholder": "6 in SCH 40"
+    },
+    {
+     "key": "thickness_in",
+     "label": "Base metal thickness (in)",
+     "placeholder": "0.500",
+     "help": "A number in inches. Kept separate from the description because \"6 in SCH 40\" is a diameter and a schedule - reading a wall thickness out of it would be guesswork."
+    },
+    {
+     "key": "position",
+     "label": "Position",
+     "placeholder": "5G"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Fit-up",
+      "Welded",
+      "Accepted",
+      "Repaired",
+      "Cut out"
+     ]
+    }
+   ]
+  },
+  "nde": {
+   "label": "NDE",
+   "scope": "item",
+   "icon": "ic-eye",
+   "table": [
+    "report_no",
+    "weld_no",
+    "method",
+    "extent",
+    "result",
+    "nde_date",
+    "technician"
+   ],
+   "cols": [
+    {
+     "key": "report_no",
+     "label": "Report number",
+     "required": true
+    },
+    {
+     "key": "weld_no",
+     "label": "Weld number",
+     "required": true,
+     "linkTo": "weld"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "RT",
+      "UT",
+      "PT",
+      "MT",
+      "VT",
+      "ET"
+     ]
+    },
+    {
+     "key": "extent",
+     "label": "Extent",
+     "placeholder": "100%"
+    },
+    {
+     "key": "technique",
+     "label": "Technique"
+    },
+    {
+     "key": "acceptance",
+     "label": "Acceptance criteria",
+     "placeholder": "ASME VIII Div 1 UW-51"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Repair required"
+     ]
+    },
+    {
+     "key": "nde_date",
+     "label": "Date examined",
+     "type": "date"
+    },
+    {
+     "key": "technician",
+     "label": "Technician"
+    },
+    {
+     "key": "tech_cert",
+     "label": "Technician certification",
+     "placeholder": "ASNT Level II"
+    },
+    {
+     "key": "cert_expiry",
+     "label": "Certification expiry",
+     "type": "date",
+     "help": "An examination signed by an expired certification is a finding, so it is recorded rather than assumed."
+    },
+    {
+     "key": "indications",
+     "label": "Indications / remarks",
+     "placeholder": "Type, location and extent"
+    },
+    {
+     "key": "sig_technician",
+     "label": "Examined by (technician)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_reviewer",
+     "label": "Reviewed by (Level III / Shop QC)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_ai",
+     "label": "Authorized Inspector",
+     "type": "signature"
+    }
+   ]
+  },
+  "pwht": {
+   "label": "Heat Treatment",
+   "scope": "item",
+   "icon": "ic-shield",
+   "table": [
+    "pwht_type",
+    "soak_temp",
+    "soak_time",
+    "chart_no",
+    "pwht_date",
+    "accepted"
+   ],
+   "cols": [
+    {
+     "key": "pwht_type",
+     "label": "Type",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Postweld heat treatment",
+      "Preheat",
+      "Solution anneal",
+      "Normalise",
+      "Stress relief",
+      "Local PWHT"
+     ]
+    },
+    {
+     "key": "procedure_no",
+     "label": "Procedure number"
+    },
+    {
+     "key": "welds_covered",
+     "label": "Welds covered",
+     "link": "weld",
+     "help": "Which welds this cycle applies to. An auditor traces from the weld to the chart."
+    },
+    {
+     "key": "soak_temp",
+     "label": "Soak temperature (F)",
+     "placeholder": "1100"
+    },
+    {
+     "key": "soak_time",
+     "label": "Soak time (hours)",
+     "placeholder": "1.5",
+     "help": "Held time at temperature, usually per inch of thickness."
+    },
+    {
+     "key": "heating_rate",
+     "label": "Heating rate (F/hr)"
+    },
+    {
+     "key": "cooling_rate",
+     "label": "Cooling rate (F/hr)"
+    },
+    {
+     "key": "thermocouples",
+     "label": "Thermocouple locations / count"
+    },
+    {
+     "key": "equipment",
+     "label": "Furnace / equipment"
+    },
+    {
+     "key": "chart_no",
+     "label": "Chart number",
+     "required": true,
+     "help": "The recorder chart is the evidence. Upload the chart itself on the Documents tab."
+    },
+    {
+     "key": "operator",
+     "label": "Operator"
+    },
+    {
+     "key": "pwht_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "accepted",
+     "label": "Cycle accepted",
+     "type": "checkbox"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_operator",
+     "label": "Furnace operator",
+     "type": "signature"
+    },
+    {
+     "key": "sig_qc",
+     "label": "Reviewed by (Shop QC)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_ai",
+     "label": "Authorized Inspector",
+     "type": "signature"
+    }
+   ]
+  },
+  "pressureTest": {
+   "label": "Pressure Test",
+   "scope": "item",
+   "icon": "ic-shield",
+   "table": [
+    "test_no",
+    "test_type",
+    "test_date",
+    "test_pressure",
+    "test_medium",
+    "result",
+    "witnessed_by"
+   ],
+   "cols": [
+    {
+     "key": "test_no",
+     "label": "Test number",
+     "required": true
+    },
+    {
+     "key": "test_type",
+     "label": "Test",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Hydrostatic",
+      "Pneumatic",
+      "Combination",
+      "Leak / service"
+     ]
+    },
+    {
+     "key": "test_date",
+     "label": "Date",
+     "type": "date",
+     "required": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / revision"
+    },
+    {
+     "key": "procedure_no",
+     "label": "Test procedure"
+    },
+    {
+     "key": "design_pressure",
+     "label": "Design pressure",
+     "placeholder": "150 psig"
+    },
+    {
+     "key": "mawp",
+     "label": "MAWP",
+     "placeholder": "150 psig"
+    },
+    {
+     "key": "test_pressure",
+     "label": "Test pressure",
+     "required": true,
+     "placeholder": "195 psig",
+     "help": "UG-99: 1.3 times MAWP, corrected by the stress ratio, for a hydrostatic test. UG-100: 1.1 times for pneumatic."
+    },
+    {
+     "key": "test_medium",
+     "label": "Test medium",
+     "placeholder": "Water"
+    },
+    {
+     "key": "fluid_temp",
+     "label": "Fluid temperature (F)"
+    },
+    {
+     "key": "metal_temp",
+     "label": "Metal temperature (F)",
+     "help": "What MDMT is judged against. A test below MDMT plus the margin the code asks for is the finding, not the pressure."
+    },
+    {
+     "key": "hold_time",
+     "label": "Hold time",
+     "placeholder": "30 min"
+    },
+    {
+     "key": "relief_device",
+     "label": "Relief device / set pressure"
+    },
+    {
+     "key": "gauge_1_id",
+     "label": "Gauge 1 ID"
+    },
+    {
+     "key": "gauge_1_range",
+     "label": "Gauge 1 range",
+     "placeholder": "0-300 psig",
+     "help": "The test pressure should fall in the upper half of the range."
+    },
+    {
+     "key": "gauge_1_cal_due",
+     "label": "Gauge 1 calibration due",
+     "type": "date"
+    },
+    {
+     "key": "gauge_2_id",
+     "label": "Gauge 2 ID"
+    },
+    {
+     "key": "gauge_2_range",
+     "label": "Gauge 2 range"
+    },
+    {
+     "key": "gauge_2_cal_due",
+     "label": "Gauge 2 calibration due",
+     "type": "date"
+    },
+    {
+     "key": "observations",
+     "label": "Examination at test pressure",
+     "placeholder": "Leaks, weeps, distortion"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Retest"
+     ]
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested by"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed by",
+     "placeholder": "Authorized Inspector"
+    },
+    {
+     "key": "sig_tester",
+     "label": "Tested by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_qc",
+     "label": "Shop QC",
+     "type": "signature"
+    },
+    {
+     "key": "sig_ai",
+     "label": "Authorized Inspector (witness)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_customer",
+     "label": "Customer inspector",
+     "type": "signature"
+    }
+   ]
+  },
+  "mdr": {
+   "label": "Data Report",
+   "scope": "item",
+   "icon": "ic-doc",
+   "table": [
+    "form_type",
+    "report_no",
+    "certified_on",
+    "nb_registered_on"
+   ],
+   "cols": [
+    {
+     "key": "form_type",
+     "label": "Form",
+     "type": "select",
+     "required": true,
+     "options": [
+      "U-1  Section VIII Div 1",
+      "U-1A Section VIII Div 1 (multiple duplicate)",
+      "U-2  Section VIII Div 1 part",
+      "U-3  Section VIII Div 2",
+      "U-4 supplementary sheet",
+      "P-2  Section I",
+      "R-1  repair",
+      "R-2  alteration",
+      "Other"
+     ],
+     "help": "Obtain the form from ASME or the National Board. Upload the completed copy on Documents."
+    },
+    {
+     "key": "report_no",
+     "label": "Data report number"
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared by"
+    },
+    {
+     "key": "prepared_on",
+     "label": "Date prepared",
+     "type": "date"
+    },
+    {
+     "key": "certified_by",
+     "label": "Certified by (Authorized Inspector)"
+    },
+    {
+     "key": "ai_commission",
+     "label": "AI National Board commission number",
+     "help": "The commission number is what makes the certification traceable to a person."
+    },
+    {
+     "key": "certified_on",
+     "label": "Date certified",
+     "type": "date"
+    },
+    {
+     "key": "nb_registered_on",
+     "label": "Date registered with the National Board",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_prepared",
+     "label": "Prepared by (Shop QC)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_reviewed",
+     "label": "Reviewed by (QC Manager)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_ai",
+     "label": "Authorized Inspector",
+     "type": "signature"
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "Non-conformances",
+   "scope": "item",
+   "icon": "ic-shield",
+   "table": [
+    "ncr_no",
+    "description",
+    "disposition",
+    "status",
+    "raised_on"
+   ],
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR number",
+     "required": true
+    },
+    {
+     "key": "description",
+     "label": "Non-conformance",
+     "required": true,
+     "help": "What is wrong, measured against what requirement."
+    },
+    {
+     "key": "requirement",
+     "label": "Requirement not met",
+     "placeholder": "UW-35(b) alignment tolerance"
+    },
+    {
+     "key": "weld_no",
+     "label": "Weld number",
+     "link": "weld"
+    },
+    {
+     "key": "heat_no",
+     "label": "Heat number",
+     "link": "heat"
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised by"
+    },
+    {
+     "key": "raised_on",
+     "label": "Date raised",
+     "type": "date"
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "options": [
+      "Use as is",
+      "Repair",
+      "Rework",
+      "Reject / scrap",
+      "Return to supplier"
+     ],
+     "help": "Use-as-is and repair both need engineering approval recorded below."
+    },
+    {
+     "key": "justification",
+     "label": "Engineering justification"
+    },
+    {
+     "key": "approved_by",
+     "label": "Disposition approved by"
+    },
+    {
+     "key": "root_cause",
+     "label": "Root cause"
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective action"
+    },
+    {
+     "key": "reinspection",
+     "label": "Re-inspection result"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Dispositioned",
+      "Closed"
+     ]
+    },
+    {
+     "key": "closed_on",
+     "label": "Date closed",
+     "type": "date"
+    },
+    {
+     "key": "sig_raised",
+     "label": "Raised by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_approved",
+     "label": "Disposition approved by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_closed",
+     "label": "Closed by (Shop QC)",
+     "type": "signature"
+    },
+    {
+     "key": "sig_ai",
+     "label": "Authorized Inspector",
+     "type": "signature"
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFIs",
+   "scope": "item",
+   "icon": "ic-doc",
+   "table": [
+    "rfi_no",
+    "subject",
+    "status",
+    "raised_on",
+    "responded_on"
+   ],
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI number",
+     "required": true
+    },
+    {
+     "key": "subject",
+     "label": "Subject",
+     "required": true
+    },
+    {
+     "key": "question",
+     "label": "Question"
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised by"
+    },
+    {
+     "key": "raised_to",
+     "label": "Directed to",
+     "placeholder": "Customer / engineer of record"
+    },
+    {
+     "key": "raised_on",
+     "label": "Date raised",
+     "type": "date"
+    },
+    {
+     "key": "response",
+     "label": "Response"
+    },
+    {
+     "key": "responded_by",
+     "label": "Responded by"
+    },
+    {
+     "key": "responded_on",
+     "label": "Date responded",
+     "type": "date"
+    },
+    {
+     "key": "affects_design",
+     "label": "Answer changes the design or the code basis",
+     "type": "checkbox",
+     "help": "If it does, the drawing revision and the calculations have to follow."
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "sig_submitted",
+     "label": "Submitted by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_answered",
+     "label": "Answered by",
+     "type": "signature"
+    },
+    {
+     "key": "sig_accepted",
+     "label": "Accepted by (Shop QC)",
+     "type": "signature"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "scope": "item",
+   "icon": "ic-eye",
+   "table": [
+    "observed_on",
+    "observed_by",
+    "observation",
+    "status"
+   ],
+   "cols": [
+    {
+     "key": "observation",
+     "label": "Observation",
+     "required": true
+    },
+    {
+     "key": "observed_by",
+     "label": "Observed by",
+     "required": true
+    },
+    {
+     "key": "role",
+     "label": "Acting as",
+     "type": "select",
+     "options": [
+      "Authorized Inspector",
+      "Customer inspector",
+      "Third-party witness",
+      "Shop QC"
+     ]
+    },
+    {
+     "key": "observed_on",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "weld_no",
+     "label": "Weld number",
+     "link": "weld"
+    },
+    {
+     "key": "reference",
+     "label": "Code or specification reference"
+    },
+    {
+     "key": "response",
+     "label": "Shop response"
+    },
+    {
+     "key": "responded_by",
+     "label": "Responded by"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "sig_observer",
+     "label": "Observer",
+     "type": "signature"
+    },
+    {
+     "key": "sig_shop",
+     "label": "Shop response by",
+     "type": "signature"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "Drawings",
+   "scope": "item",
+   "icon": "ic-doc",
+   "table": [
+    "drawing_no",
+    "title",
+    "revision",
+    "revision_date",
+    "status"
+   ],
+   "cols": [
+    {
+     "key": "drawing_no",
+     "label": "Drawing number",
+     "required": true
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "revision",
+     "label": "Revision",
+     "required": true,
+     "help": "The revision the item was actually built to. This is the question an auditor asks."
+    },
+    {
+     "key": "revision_date",
+     "label": "Revision date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "General arrangement",
+      "Fabrication detail",
+      "Nozzle schedule",
+      "Weld map",
+      "Nameplate detail",
+      "Support / saddle",
+      "Piping",
+      "Other"
+     ]
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved by"
+    },
+    {
+     "key": "issued_on",
+     "label": "Date issued to the floor",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Current",
+      "Superseded",
+      "For review",
+      "Void"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    }
+   ]
+  },
+  "coating": {
+   "label": "Coating",
+   "scope": "item",
+   "icon": "ic-shield",
+   "table": [
+    "coat",
+    "coating_system",
+    "surface_prep",
+    "dft_mils",
+    "applied_on",
+    "accepted"
+   ],
+   "cols": [
+    {
+     "key": "coat",
+     "label": "Coat",
+     "type": "select",
+     "required": true,
+     "options": [
+      "Surface preparation",
+      "Primer",
+      "Stripe coat",
+      "Intermediate",
+      "Topcoat",
+      "Repair"
+     ]
+    },
+    {
+     "key": "coating_system",
+     "label": "Coating system / specification",
+     "placeholder": "3-coat epoxy / polyurethane",
+     "help": "The customer or design specification this item is coated to."
+    },
+    {
+     "key": "product",
+     "label": "Product and manufacturer",
+     "placeholder": "Carboline Carboguard 890"
+    },
+    {
+     "key": "batch_no",
+     "label": "Batch / lot number",
+     "help": "Traceability for the coating itself, the same way a heat number works for steel."
+    },
+    {
+     "key": "surface_prep",
+     "label": "Surface preparation",
+     "type": "select",
+     "options": [
+      "SSPC-SP1 Solvent clean",
+      "SSPC-SP2 Hand tool",
+      "SSPC-SP3 Power tool",
+      "SSPC-SP5 White metal blast",
+      "SSPC-SP6 Commercial blast",
+      "SSPC-SP7 Brush-off blast",
+      "SSPC-SP10 Near-white blast",
+      "SSPC-SP11 Power tool to bare metal",
+      "Not applicable"
+     ]
+    },
+    {
+     "key": "profile_mils",
+     "label": "Anchor profile (mils)",
+     "placeholder": "2.5",
+     "help": "Measured, not assumed. Once the first coat is on, nobody can tell what it was."
+    },
+    {
+     "key": "ambient_temp",
+     "label": "Ambient temperature (F)"
+    },
+    {
+     "key": "surface_temp",
+     "label": "Surface temperature (F)"
+    },
+    {
+     "key": "dew_point",
+     "label": "Dew point (F)",
+     "help": "Surface temperature must be at least 5 F above this, or the coat is applied over moisture."
+    },
+    {
+     "key": "humidity",
+     "label": "Relative humidity (%)"
+    },
+    {
+     "key": "wft_mils",
+     "label": "Wet film thickness (mils)"
+    },
+    {
+     "key": "dft_mils",
+     "label": "Dry film thickness (mils)",
+     "help": "Checked against the specification range. Too thin fails early; too thick cracks."
+    },
+    {
+     "key": "holiday_test",
+     "label": "Holiday / continuity test performed",
+     "type": "checkbox"
+    },
+    {
+     "key": "holiday_volts",
+     "label": "Holiday test voltage"
+    },
+    {
+     "key": "applied_by",
+     "label": "Applied by"
+    },
+    {
+     "key": "applied_on",
+     "label": "Date applied",
+     "type": "date"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected by"
+    },
+    {
+     "key": "accepted",
+     "label": "Coating accepted",
+     "type": "checkbox"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "sig_applicator",
+     "label": "Applicator",
+     "type": "signature"
+    },
+    {
+     "key": "sig_inspector",
+     "label": "Coating inspector",
+     "type": "signature"
+    }
+   ]
+  }
+ },
+ "SPECIAL": {
+  "qcManual": "QC Manual",
+  "shopCerts": "Certificates",
+  "jointReview": "Joint Review",
+  "nameplate": "Nameplate"
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info"
+   ]
+  },
+  {
+   "label": "Shop Authorization",
+   "tabs": [
+    "qcManual",
+    "shopCerts",
+    "procedures",
+    "welders",
+    "calibrations",
+    "jointReview"
+   ]
+  },
+  {
+   "label": "Item Package",
+   "tabs": [
+    "takeoff",
+    "materials",
+    "fitup",
+    "welds",
+    "nde",
+    "pwht",
+    "pressureTest",
+    "nameplate",
+    "mdr",
+    "ncrs",
+    "rfi",
+    "observations",
+    "drawings",
+    "coating"
+   ]
+  },
+  {
+   "label": "Closeout",
+   "tabs": [
+    "forms",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "qcManual": {
+   "label": "QC Manual"
+  },
+  "shopCerts": {
+   "label": "Certificates"
+  },
+  "procedures": {
+   "label": "WPS / PQR"
+  },
+  "welders": {
+   "label": "Welder Quals"
+  },
+  "calibrations": {
+   "label": "Calibration"
+  },
+  "jointReview": {
+   "label": "Joint Review"
+  },
+  "takeoff": {
+   "label": "Take-off"
+  },
+  "materials": {
+   "label": "Materials / MTR"
+  },
+  "fitup": {
+   "label": "Fit-up"
+  },
+  "welds": {
+   "label": "Weld Map"
+  },
+  "nde": {
+   "label": "NDE"
+  },
+  "pwht": {
+   "label": "Heat Treatment"
+  },
+  "pressureTest": {
+   "label": "Pressure Test"
+  },
+  "nameplate": {
+   "label": "Nameplate"
+  },
+  "mdr": {
+   "label": "Data Report"
+  },
+  "ncrs": {
+   "label": "Non-conformances"
+  },
+  "rfi": {
+   "label": "RFIs"
+  },
+  "observations": {
+   "label": "Observations"
+  },
+  "drawings": {
+   "label": "Drawings"
+  },
+  "coating": {
+   "label": "Coating"
+  }
+ },
+ "TAB_DESCRIPTIONS": {},
+ "NESTED_TABS": {},
+ "JB_SECTION_ORDER": [
+  [
+   "procedures",
+   "WPS / PQR"
+  ],
+  [
+   "welders",
+   "Welder Quals"
+  ],
+  [
+   "calibrations",
+   "Calibration"
+  ],
+  [
+   "takeoff",
+   "Take-off"
+  ],
+  [
+   "materials",
+   "Materials / MTR"
+  ],
+  [
+   "fitup",
+   "Fit-up"
+  ],
+  [
+   "welds",
+   "Weld Map"
+  ],
+  [
+   "nde",
+   "NDE"
+  ],
+  [
+   "pwht",
+   "Heat Treatment"
+  ],
+  [
+   "pressureTest",
+   "Pressure Test"
+  ],
+  [
+   "mdr",
+   "Data Report"
+  ],
+  [
+   "ncrs",
+   "Non-conformances"
+  ],
+  [
+   "rfi",
+   "RFIs"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "drawings",
+   "Drawings"
+  ],
+  [
+   "coating",
+   "Coating"
+  ]
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "module": "welding_qc",
- "source": "Hot Pass QC",
+ "source": "Welding QC",
  "synced_at": "2026-11-28",
  "MODULE_CONFIG": {
   "contracts": {
@@ -5542,5 +5542,6 @@
    "punchList",
    "Punch List"
   ]
- ]
+ ],
+ "SPECIAL": {}
 }

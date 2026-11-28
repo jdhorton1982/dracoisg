@@ -1,0 +1,4437 @@
+{
+ "module": "mechanical_qc",
+ "source": "Mechanical QC",
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "contract_no",
+     "label": "Contract No."
+    },
+    {
+     "key": "company_name",
+     "label": "Party 1 (Company Name)"
+    },
+    {
+     "key": "company_name_2",
+     "label": "Party 2 (Company Name)"
+    },
+    {
+     "key": "company_address",
+     "label": "Company Address"
+    },
+    {
+     "key": "company_phone",
+     "label": "Company Phone"
+    },
+    {
+     "key": "afe_number",
+     "label": "AFE Number"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "parent_contract_id",
+     "label": "Parent Contract",
+     "type": "hidden"
+    },
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "documents": {
+   "label": "Documents",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "doc_name",
+     "label": "Document"
+    },
+    {
+     "key": "doc_type",
+     "label": "Type"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    }
+   ]
+  },
+  "maintenanceProcedures": {
+   "label": "Maintenance Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "proc_no",
+     "label": "Procedure No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Installation",
+      "Alignment",
+      "Balancing",
+      "Lubrication",
+      "Disassembly",
+      "Rebuild",
+      "Commissioning",
+      "Rigging",
+      "Safety"
+     ]
+    },
+    {
+     "key": "governing_spec",
+     "label": "Governing Spec / Standard",
+     "type": "select",
+     "options": [
+      "OEM Manual",
+      "API 610",
+      "API 686",
+      "ANSI/ASA S2.75",
+      "ISO 10816",
+      "ISO 21940",
+      "ASME B73.1",
+      "Plant Precision Spec",
+      "Owner Spec",
+      "Other"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Revision"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date"
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By"
+    },
+    {
+     "key": "proc_file",
+     "label": "Procedure File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "Drawings",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "dwg_no",
+     "label": "Drawing No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "General Arrangement",
+      "Foundation",
+      "Piping",
+      "Structural",
+      "Mechanical",
+      "P&ID",
+      "Vendor"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "IFC",
+      "IFR",
+      "As-Built",
+      "Superseded"
+     ]
+    },
+    {
+     "key": "pdf_file",
+     "label": "Drawing PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "projectSchedule": {
+   "label": "Project Schedule",
+   "icon": "ic-chart",
+   "cols": [
+    {
+     "key": "activity_id",
+     "label": "Activity ID"
+    },
+    {
+     "key": "activity",
+     "label": "Activity"
+    },
+    {
+     "key": "wbs",
+     "label": "WBS / Phase",
+     "hideInTable": true
+    },
+    {
+     "key": "area_system",
+     "label": "Area / Unit"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Mechanical",
+      "Alignment",
+      "Rigging",
+      "Civil / Foundation",
+      "Piping",
+      "Electrical",
+      "Commissioning",
+      "Documentation",
+      "Other"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "baseline_start",
+     "label": "Baseline Start",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "baseline_finish",
+     "label": "Baseline Finish",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "planned_start",
+     "label": "Planned Start",
+     "type": "date"
+    },
+    {
+     "key": "planned_finish",
+     "label": "Planned Finish",
+     "type": "date"
+    },
+    {
+     "key": "actual_start",
+     "label": "Actual Start",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "actual_finish",
+     "label": "Actual Finish",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "duration_days",
+     "label": "Duration (days)",
+     "hideInTable": true
+    },
+    {
+     "key": "float_days",
+     "label": "Float (days)",
+     "hideInTable": true
+    },
+    {
+     "key": "critical_path",
+     "label": "Critical Path",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "predecessor",
+     "label": "Predecessor",
+     "hideInTable": true
+    },
+    {
+     "key": "percent_complete",
+     "label": "% Complete"
+    },
+    {
+     "key": "responsible",
+     "label": "Responsible"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Not Started",
+      "In Progress",
+      "Complete",
+      "On Hold",
+      "Cancelled"
+     ]
+    },
+    {
+     "key": "variance_reason",
+     "label": "Variance / Reason",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "equipment": {
+   "label": "Equipment Register",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "equip_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Centrifugal Pump",
+      "Positive Displacement Pump",
+      "Motor",
+      "Gearbox",
+      "Fan",
+      "Blower",
+      "Compressor",
+      "Turbine",
+      "Agitator",
+      "Conveyor",
+      "Mill",
+      "Crusher",
+      "Other"
+     ]
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial No."
+    },
+    {
+     "key": "rated_speed_rpm",
+     "label": "Rated Speed (RPM)"
+    },
+    {
+     "key": "rated_power",
+     "label": "Rated Power (HP/kW)"
+    },
+    {
+     "key": "service",
+     "label": "Service"
+    },
+    {
+     "key": "area",
+     "label": "Area / Unit"
+    },
+    {
+     "key": "criticality",
+     "label": "Criticality",
+     "type": "select",
+     "options": [
+      "A - Critical",
+      "B - Essential",
+      "C - General"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Set",
+      "Aligned",
+      "Commissioned",
+      "In Service",
+      "Removed"
+     ]
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "foundations": {
+   "label": "Foundations & Grout",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "foundation_id",
+     "label": "Foundation ID"
+    },
+    {
+     "key": "grout_type",
+     "label": "Grout Type",
+     "type": "select",
+     "options": [
+      "Epoxy",
+      "Cementitious",
+      "None"
+     ]
+    },
+    {
+     "key": "grout_product",
+     "label": "Grout Product"
+    },
+    {
+     "key": "batch_no",
+     "label": "Batch / Lot No."
+    },
+    {
+     "key": "ambient_temp_f",
+     "label": "Ambient Temp (F)"
+    },
+    {
+     "key": "foundation_temp_f",
+     "label": "Foundation Temp (F)"
+    },
+    {
+     "key": "pour_date",
+     "label": "Pour Date",
+     "type": "date"
+    },
+    {
+     "key": "cure_time_hrs",
+     "label": "Cure Time (hrs)"
+    },
+    {
+     "key": "void_check_method",
+     "label": "Void Check Method",
+     "type": "select",
+     "options": [
+      "Hammer sounding",
+      "Ultrasonic",
+      "Core sample",
+      "Not checked"
+     ]
+    },
+    {
+     "key": "voids_found",
+     "label": "Voids Found",
+     "type": "select",
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Repaired"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "anchorBolts": {
+   "label": "Anchor Bolts",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "bolt_id",
+     "label": "Bolt ID / Position"
+    },
+    {
+     "key": "bolt_size",
+     "label": "Size"
+    },
+    {
+     "key": "bolt_grade",
+     "label": "Grade",
+     "type": "select",
+     "options": [
+      "A307",
+      "A193 B7",
+      "A354 BD",
+      "316 SS",
+      "Other"
+     ]
+    },
+    {
+     "key": "lubricant",
+     "label": "Lubricant",
+     "type": "select",
+     "options": [
+      "Anti-seize",
+      "Oil",
+      "Dry",
+      "Other"
+     ]
+    },
+    {
+     "key": "target_torque",
+     "label": "Target Torque"
+    },
+    {
+     "key": "actual_torque",
+     "label": "Actual Torque"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "Torque wrench",
+      "Hydraulic tensioner",
+      "Turn-of-nut",
+      "Bolt heater"
+     ]
+    },
+    {
+     "key": "pass_no",
+     "label": "Pass No."
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Retorqued"
+     ]
+    },
+    {
+     "key": "torqued_by",
+     "label": "Torqued By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "softFoot": {
+   "label": "Soft Foot",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "Motor",
+      "Pump",
+      "Gearbox",
+      "Fan",
+      "Driver",
+      "Driven"
+     ]
+    },
+    {
+     "key": "soft_foot_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Parallel",
+      "Angular",
+      "Squishy (springing)",
+      "Induced (piping/conduit)",
+      "None"
+     ]
+    },
+    {
+     "key": "foot_1",
+     "label": "Foot 1 (mils)"
+    },
+    {
+     "key": "foot_2",
+     "label": "Foot 2 (mils)"
+    },
+    {
+     "key": "foot_3",
+     "label": "Foot 3 (mils)"
+    },
+    {
+     "key": "foot_4",
+     "label": "Foot 4 (mils)"
+    },
+    {
+     "key": "tolerance",
+     "label": "Tolerance (mils)"
+    },
+    {
+     "key": "bolt_torque",
+     "label": "Bolt Torque Used",
+     "hideInTable": true
+    },
+    {
+     "key": "correction",
+     "label": "Correction Applied",
+     "type": "textarea"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Within tolerance",
+      "Corrected",
+      "Outstanding"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "shimRecords": {
+   "label": "Shim Records",
+   "icon": "ic-layers",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "Motor",
+      "Pump",
+      "Gearbox",
+      "Fan",
+      "Driver",
+      "Driven"
+     ]
+    },
+    {
+     "key": "foot_position",
+     "label": "Foot Position",
+     "type": "select",
+     "options": [
+      "Front Left",
+      "Front Right",
+      "Back Left",
+      "Back Right",
+      "Inboard",
+      "Outboard"
+     ]
+    },
+    {
+     "key": "shim_material",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "304 SS",
+      "316 SS",
+      "Carbon steel",
+      "Brass",
+      "Laminated"
+     ]
+    },
+    {
+     "key": "shim_count",
+     "label": "Number of Shims"
+    },
+    {
+     "key": "total_thickness",
+     "label": "Total Thickness (in)"
+    },
+    {
+     "key": "shim_sizes",
+     "label": "Individual Thicknesses"
+    },
+    {
+     "key": "installed_by",
+     "label": "Installed By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "precisionLevel": {
+   "label": "Precision Level",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "surface",
+     "label": "Surface / Location"
+    },
+    {
+     "key": "instrument",
+     "label": "Instrument / Serial"
+    },
+    {
+     "key": "level_axis",
+     "label": "Axis",
+     "type": "select",
+     "options": [
+      "Longitudinal",
+      "Transverse",
+      "Both"
+     ]
+    },
+    {
+     "key": "reading",
+     "label": "Reading (in/ft)"
+    },
+    {
+     "key": "tolerance",
+     "label": "Tolerance (in/ft)"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Corrected"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "alignment": {
+   "label": "Shaft Alignment",
+   "icon": "ic-target",
+   "cols": [
+    {
+     "key": "align_no",
+     "label": "Alignment No."
+    },
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "Reverse dial",
+      "Rim and face",
+      "Laser",
+      "Straight edge",
+      "Face-face-distance"
+     ]
+    },
+    {
+     "key": "instrument",
+     "label": "Instrument / Serial"
+    },
+    {
+     "key": "coupling_type",
+     "label": "Coupling Type"
+    },
+    {
+     "key": "coupling_gap",
+     "label": "Coupling Gap (in)"
+    },
+    {
+     "key": "offset_vertical",
+     "label": "Offset Vertical (mils)"
+    },
+    {
+     "key": "offset_horizontal",
+     "label": "Offset Horizontal (mils)"
+    },
+    {
+     "key": "angularity_vertical",
+     "label": "Angularity Vertical (mils/in)"
+    },
+    {
+     "key": "angularity_horizontal",
+     "label": "Angularity Horizontal (mils/in)"
+    },
+    {
+     "key": "tolerance_standard",
+     "label": "Tolerance Standard",
+     "type": "select",
+     "options": [
+      "OEM",
+      "Plant precision spec",
+      "ANSI/ASA S2.75 Excellent",
+      "ANSI/ASA S2.75 Acceptable",
+      "Owner Spec"
+     ]
+    },
+    {
+     "key": "target_v",
+     "label": "Target Offset Vertical (mils)",
+     "hideInTable": true
+    },
+    {
+     "key": "target_h",
+     "label": "Target Offset Horizontal (mils)",
+     "hideInTable": true
+    },
+    {
+     "key": "found_offset_v",
+     "label": "As Found Offset Vert (mils)",
+     "hideInTable": true
+    },
+    {
+     "key": "found_offset_h",
+     "label": "As Found Offset Horiz (mils)",
+     "hideInTable": true
+    },
+    {
+     "key": "found_ang_v",
+     "label": "As Found Angularity Vert (mils/in)",
+     "hideInTable": true
+    },
+    {
+     "key": "found_ang_h",
+     "label": "As Found Angularity Horiz (mils/in)",
+     "hideInTable": true
+    },
+    {
+     "key": "soft_foot_ok",
+     "label": "Soft Foot Within Tolerance",
+     "type": "select",
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Rework"
+     ]
+    },
+    {
+     "key": "aligned_by",
+     "label": "Aligned By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report_file",
+     "label": "Alignment Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "thermalGrowth": {
+   "label": "Thermal Growth",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "Motor",
+      "Pump",
+      "Gearbox",
+      "Turbine",
+      "Driven"
+     ]
+    },
+    {
+     "key": "ambient_temp_f",
+     "label": "Ambient Temp (F)"
+    },
+    {
+     "key": "operating_temp_f",
+     "label": "Operating Temp (F)"
+    },
+    {
+     "key": "shaft_centerline_height",
+     "label": "Shaft Centerline Height (in)"
+    },
+    {
+     "key": "material",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "Cast iron",
+      "Carbon steel",
+      "Stainless steel",
+      "Aluminium"
+     ]
+    },
+    {
+     "key": "calculated_growth",
+     "label": "Calculated Growth (mils)"
+    },
+    {
+     "key": "source",
+     "label": "Target Source",
+     "type": "select",
+     "options": [
+      "OEM published",
+      "Calculated",
+      "Measured hot check",
+      "Assumed zero"
+     ]
+    },
+    {
+     "key": "target_offset_v",
+     "label": "Cold Target Vertical (mils)"
+    },
+    {
+     "key": "target_offset_h",
+     "label": "Cold Target Horizontal (mils)"
+    },
+    {
+     "key": "verified_hot",
+     "label": "Verified Hot",
+     "type": "checkbox"
+    },
+    {
+     "key": "calculated_by",
+     "label": "Calculated By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "couplings": {
+   "label": "Couplings",
+   "icon": "ic-link",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "coupling_tag",
+     "label": "Coupling Tag"
+    },
+    {
+     "key": "coupling_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Gear",
+      "Grid",
+      "Disc",
+      "Elastomeric",
+      "Jaw",
+      "Chain",
+      "Rigid",
+      "Fluid"
+     ]
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model / Size"
+    },
+    {
+     "key": "hub_fit",
+     "label": "Hub Fit",
+     "type": "select",
+     "options": [
+      "Interference",
+      "Slip",
+      "Taper",
+      "Keyless hydraulic"
+     ]
+    },
+    {
+     "key": "mounting_method",
+     "label": "Mounting Method",
+     "type": "select",
+     "options": [
+      "Induction heater",
+      "Oil bath",
+      "Hydraulic",
+      "Press",
+      "Cold slip"
+     ]
+    },
+    {
+     "key": "installed_gap",
+     "label": "Installed Gap (in)"
+    },
+    {
+     "key": "bolt_torque",
+     "label": "Bolt Torque"
+    },
+    {
+     "key": "condition",
+     "label": "Condition",
+     "type": "select",
+     "options": [
+      "New",
+      "Reused - good",
+      "Reused - worn",
+      "Replaced"
+     ]
+    },
+    {
+     "key": "installed_by",
+     "label": "Installed By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "runout": {
+   "label": "Runout & Concentricity",
+   "icon": "ic-target",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "Shaft",
+      "Coupling hub",
+      "Sheave",
+      "Sprocket",
+      "Impeller",
+      "Rotor",
+      "Gear"
+     ]
+    },
+    {
+     "key": "measurement",
+     "label": "Measurement",
+     "type": "select",
+     "options": [
+      "Radial runout",
+      "Axial runout (face)",
+      "Concentricity",
+      "Bore runout"
+     ]
+    },
+    {
+     "key": "reading",
+     "label": "Reading (mils TIR)"
+    },
+    {
+     "key": "tolerance",
+     "label": "Tolerance (mils TIR)"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Reworked"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "beltDrives": {
+   "label": "Belt & Chain Drives",
+   "icon": "ic-link",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "drive_type",
+     "label": "Drive Type",
+     "type": "select",
+     "options": [
+      "V-belt",
+      "Synchronous belt",
+      "Flat belt",
+      "Roller chain"
+     ]
+    },
+    {
+     "key": "belt_size",
+     "label": "Belt / Chain Size"
+    },
+    {
+     "key": "belt_count",
+     "label": "Number of Belts"
+    },
+    {
+     "key": "drive_sheave",
+     "label": "Drive Sheave / Sprocket"
+    },
+    {
+     "key": "driven_sheave",
+     "label": "Driven Sheave / Sprocket"
+    },
+    {
+     "key": "alignment_method",
+     "label": "Alignment Method",
+     "type": "select",
+     "options": [
+      "Straight edge",
+      "String",
+      "Laser sheave tool"
+     ]
+    },
+    {
+     "key": "alignment_reading",
+     "label": "Alignment (mils)"
+    },
+    {
+     "key": "tension_method",
+     "label": "Tension Method",
+     "type": "select",
+     "options": [
+      "Deflection gauge",
+      "Sonic tension meter",
+      "Frequency",
+      "By feel"
+     ]
+    },
+    {
+     "key": "tension_value",
+     "label": "Tension Value"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Retensioned"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "bearings": {
+   "label": "Bearings & Fits",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "position",
+     "label": "Position",
+     "type": "select",
+     "options": [
+      "Inboard",
+      "Outboard",
+      "Drive end",
+      "Non-drive end",
+      "Thrust",
+      "Upper",
+      "Lower"
+     ]
+    },
+    {
+     "key": "bearing_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Deep groove ball",
+      "Angular contact",
+      "Spherical roller",
+      "Cylindrical roller",
+      "Tapered roller",
+      "Sleeve / journal",
+      "Thrust",
+      "Tilting pad"
+     ]
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "part_number",
+     "label": "Part No."
+    },
+    {
+     "key": "shaft_diameter",
+     "label": "Shaft Dia. (in)"
+    },
+    {
+     "key": "housing_bore",
+     "label": "Housing Bore (in)"
+    },
+    {
+     "key": "shaft_fit",
+     "label": "Shaft Fit"
+    },
+    {
+     "key": "housing_fit",
+     "label": "Housing Fit"
+    },
+    {
+     "key": "internal_clearance",
+     "label": "Internal Clearance",
+     "type": "select",
+     "options": [
+      "C2",
+      "CN",
+      "C3",
+      "C4",
+      "C5",
+      "N/A"
+     ]
+    },
+    {
+     "key": "mounting_method",
+     "label": "Mounting Method",
+     "type": "select",
+     "options": [
+      "Induction heater",
+      "Oil bath",
+      "Hydraulic",
+      "Press",
+      "Cold"
+     ]
+    },
+    {
+     "key": "end_play",
+     "label": "End Play (in)"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Reworked"
+     ]
+    },
+    {
+     "key": "installed_by",
+     "label": "Installed By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "clearances": {
+   "label": "Clearances & Backlash",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "location",
+     "label": "Location / Element"
+    },
+    {
+     "key": "clearance_type",
+     "label": "Measurement",
+     "type": "select",
+     "options": [
+      "Gear backlash",
+      "Wear ring clearance",
+      "Impeller clearance",
+      "Rotor-stator air gap",
+      "Seal clearance",
+      "Thrust float",
+      "Tooth contact pattern"
+     ]
+    },
+    {
+     "key": "as_found",
+     "label": "As Found (in)"
+    },
+    {
+     "key": "as_left",
+     "label": "As Left (in)"
+    },
+    {
+     "key": "oem_min",
+     "label": "OEM Min (in)"
+    },
+    {
+     "key": "oem_max",
+     "label": "OEM Max (in)"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Reworked"
+     ]
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "disassembly": {
+   "label": "Teardown & Inspection",
+   "icon": "ic-search",
+   "cols": [
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "reason",
+     "label": "Reason",
+     "type": "select",
+     "options": [
+      "Scheduled overhaul",
+      "Failure",
+      "Vibration",
+      "Leak",
+      "Noise",
+      "Performance loss",
+      "Inspection only"
+     ]
+    },
+    {
+     "key": "component",
+     "label": "Component"
+    },
+    {
+     "key": "condition_found",
+     "label": "Condition Found",
+     "type": "textarea"
+    },
+    {
+     "key": "wear_pattern",
+     "label": "Wear Pattern",
+     "type": "select",
+     "options": [
+      "Normal",
+      "Misalignment",
+      "Unbalance",
+      "Lubrication failure",
+      "Contamination",
+      "Fatigue",
+      "Corrosion",
+      "Electrical fluting",
+      "Overload"
+     ]
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "options": [
+      "Reuse",
+      "Repair",
+      "Replace",
+      "Scrap"
+     ]
+    },
+    {
+     "key": "photos",
+     "label": "Photos",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "balancing": {
+   "label": "Balancing",
+   "icon": "ic-target",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "component",
+     "label": "Component"
+    },
+    {
+     "key": "balance_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Single plane",
+      "Two plane",
+      "Multi plane"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "type": "select",
+     "options": [
+      "In situ",
+      "Balance shop"
+     ]
+    },
+    {
+     "key": "speed_rpm",
+     "label": "Balance Speed (RPM)"
+    },
+    {
+     "key": "grade",
+     "label": "Balance Grade",
+     "type": "select",
+     "options": [
+      "ISO G0.4",
+      "ISO G1.0",
+      "ISO G2.5",
+      "ISO G6.3",
+      "ISO G16",
+      "Other"
+     ]
+    },
+    {
+     "key": "initial_vibration",
+     "label": "Initial Vibration"
+    },
+    {
+     "key": "final_vibration",
+     "label": "Final Vibration"
+    },
+    {
+     "key": "weight_added",
+     "label": "Correction Weight"
+    },
+    {
+     "key": "weight_location",
+     "label": "Weight Location"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Rebalanced"
+     ]
+    },
+    {
+     "key": "balanced_by",
+     "label": "Balanced By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "lubrication": {
+   "label": "Lubrication",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "point",
+     "label": "Lube Point"
+    },
+    {
+     "key": "lubricant_type",
+     "label": "Lubricant Type",
+     "type": "select",
+     "options": [
+      "Oil",
+      "Grease",
+      "Oil mist",
+      "Dry film"
+     ]
+    },
+    {
+     "key": "product",
+     "label": "Product"
+    },
+    {
+     "key": "viscosity_grade",
+     "label": "Viscosity / NLGI Grade"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "Manual",
+      "Automatic lubricator",
+      "Circulating system",
+      "Splash",
+      "Oil mist"
+     ]
+    },
+    {
+     "key": "previous_product",
+     "label": "Previous Product"
+    },
+    {
+     "key": "flushed",
+     "label": "System Flushed",
+     "type": "checkbox"
+    },
+    {
+     "key": "interval",
+     "label": "Interval"
+    },
+    {
+     "key": "performed_by",
+     "label": "Performed By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "vibration": {
+   "label": "Vibration Readings",
+   "icon": "ic-chart",
+   "cols": [
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "reading_type",
+     "label": "Reading Type",
+     "type": "select",
+     "options": [
+      "Baseline",
+      "Acceptance",
+      "Routine",
+      "Troubleshooting",
+      "Post-repair"
+     ]
+    },
+    {
+     "key": "point",
+     "label": "Measurement Point",
+     "type": "select",
+     "options": [
+      "Motor DE horizontal",
+      "Motor DE vertical",
+      "Motor DE axial",
+      "Motor NDE horizontal",
+      "Motor NDE vertical",
+      "Motor NDE axial",
+      "Driven IB horizontal",
+      "Driven IB vertical",
+      "Driven IB axial",
+      "Driven OB horizontal",
+      "Driven OB vertical",
+      "Driven OB axial"
+     ]
+    },
+    {
+     "key": "units",
+     "label": "Units",
+     "type": "select",
+     "options": [
+      "in/s RMS",
+      "in/s peak",
+      "mm/s RMS",
+      "mils pk-pk",
+      "g RMS"
+     ]
+    },
+    {
+     "key": "overall",
+     "label": "Overall"
+    },
+    {
+     "key": "one_x",
+     "label": "1x"
+    },
+    {
+     "key": "two_x",
+     "label": "2x"
+    },
+    {
+     "key": "speed_rpm",
+     "label": "Speed (RPM)"
+    },
+    {
+     "key": "load_condition",
+     "label": "Load Condition"
+    },
+    {
+     "key": "standard",
+     "label": "Acceptance Standard",
+     "type": "select",
+     "options": [
+      "ISO 10816-1",
+      "ISO 10816-3",
+      "ISO 20816",
+      "API 610",
+      "OEM",
+      "Plant spec"
+     ]
+    },
+    {
+     "key": "zone",
+     "label": "Zone",
+     "type": "select",
+     "options": [
+      "A - New",
+      "B - Unrestricted",
+      "C - Restricted",
+      "D - Damage"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Monitor",
+      "Reject"
+     ]
+    },
+    {
+     "key": "taken_by",
+     "label": "Taken By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "runIn": {
+   "label": "Run-In & Performance",
+   "icon": "ic-chart",
+   "cols": [
+    {
+     "key": "test_no",
+     "label": "Test No."
+    },
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "test_type",
+     "label": "Test Type",
+     "type": "select",
+     "options": [
+      "Uncoupled motor solo",
+      "Coupled no load",
+      "Coupled loaded",
+      "Performance test",
+      "Bump test"
+     ]
+    },
+    {
+     "key": "duration",
+     "label": "Duration"
+    },
+    {
+     "key": "rotation_correct",
+     "label": "Rotation Correct",
+     "type": "checkbox"
+    },
+    {
+     "key": "bearing_temp_de",
+     "label": "Bearing Temp DE (F)"
+    },
+    {
+     "key": "bearing_temp_nde",
+     "label": "Bearing Temp NDE (F)"
+    },
+    {
+     "key": "vibration_overall",
+     "label": "Vibration Overall"
+    },
+    {
+     "key": "suction_pressure",
+     "label": "Suction Pressure"
+    },
+    {
+     "key": "discharge_pressure",
+     "label": "Discharge Pressure"
+    },
+    {
+     "key": "flow",
+     "label": "Flow"
+    },
+    {
+     "key": "motor_amps",
+     "label": "Motor Amps"
+    },
+    {
+     "key": "seal_leakage",
+     "label": "Seal Leakage",
+     "type": "select",
+     "options": [
+      "None",
+      "Weeping",
+      "Dripping",
+      "Steady"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Pass",
+      "Fail",
+      "Conditional"
+     ]
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "torqueRecords": {
+   "label": "Bolt Torque",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "record_id",
+     "label": "Record ID"
+    },
+    {
+     "key": "equip_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "joint_id",
+     "label": "Joint / Location"
+    },
+    {
+     "key": "joint_type",
+     "label": "Joint Type",
+     "type": "select",
+     "options": [
+      "Flange",
+      "Casing split",
+      "Baseplate",
+      "Bearing housing",
+      "Coupling",
+      "Structural",
+      "Cover"
+     ]
+    },
+    {
+     "key": "bolt_size",
+     "label": "Bolt Size"
+    },
+    {
+     "key": "bolt_count",
+     "label": "Bolt Count"
+    },
+    {
+     "key": "bolt_grade",
+     "label": "Grade"
+    },
+    {
+     "key": "lubricant",
+     "label": "Lubricant",
+     "type": "select",
+     "options": [
+      "Anti-seize",
+      "Oil",
+      "Dry",
+      "Moly",
+      "Other"
+     ]
+    },
+    {
+     "key": "pattern",
+     "label": "Tightening Pattern",
+     "type": "select",
+     "options": [
+      "Star / criss-cross",
+      "Sequential",
+      "Circular",
+      "Legacy"
+     ]
+    },
+    {
+     "key": "torque_unit",
+     "label": "Units",
+     "type": "select",
+     "options": [
+      "in-lb",
+      "ft-lb",
+      "N-m"
+     ]
+    },
+    {
+     "key": "target_torque",
+     "label": "Target Torque"
+    },
+    {
+     "key": "final_pass_torque",
+     "label": "Final Pass Torque"
+    },
+    {
+     "key": "tool_id",
+     "label": "Tool ID"
+    },
+    {
+     "key": "tool_cal_due",
+     "label": "Tool Calibration Due",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "Accept",
+      "Reject",
+      "Retorqued"
+     ]
+    },
+    {
+     "key": "torqued_by",
+     "label": "Torqued By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Alignment",
+      "Installation",
+      "Grouting / Foundation",
+      "Bolting",
+      "Bearings",
+      "Lubrication",
+      "Rigging",
+      "Balancing",
+      "Machining",
+      "Documentation",
+      "Other"
+     ]
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "Minor",
+      "Major",
+      "Critical"
+     ]
+    },
+    {
+     "key": "root_cause",
+     "label": "Root Cause",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea"
+    },
+    {
+     "key": "preventive_action",
+     "label": "Preventive Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Spec Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "item_no",
+     "label": "Equipment Tag",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "quantity_affected",
+     "label": "Machines / Joints Affected",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_clause",
+     "label": "Spec / Clause Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "cost_impact",
+     "label": "Cost Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "options": [
+      "",
+      "Use As Is",
+      "Repair",
+      "Rework",
+      "Reject / Replace"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "verified_by",
+     "label": "Verified By",
+     "hideInTable": true
+    },
+    {
+     "key": "client_notified",
+     "label": "Client Notified / Date",
+     "hideInTable": true
+    },
+    {
+     "key": "reinspection_ref",
+     "label": "Retest Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "assigned_to",
+     "label": "Assigned To",
+     "hideInTable": true
+    },
+    {
+     "key": "due_date",
+     "label": "Due Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "closed_date",
+     "label": "Closed Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Progress",
+      "Closed",
+      "Void"
+     ]
+    },
+    {
+     "key": "ncr_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-help",
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI No."
+    },
+    {
+     "key": "subject",
+     "label": "Subject"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Mechanical",
+      "Alignment",
+      "Piping",
+      "Structural",
+      "Civil / Foundation",
+      "Electrical",
+      "Safety"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "question",
+     "label": "Question",
+     "type": "textarea"
+    },
+    {
+     "key": "response",
+     "label": "Response",
+     "type": "textarea"
+    },
+    {
+     "key": "submitted_by",
+     "label": "Submitted By"
+    },
+    {
+     "key": "date_submitted",
+     "label": "Date Submitted",
+     "type": "date"
+    },
+    {
+     "key": "responded_by",
+     "label": "Responded By",
+     "hideInTable": true
+    },
+    {
+     "key": "date_responded",
+     "label": "Date Responded",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "rfi_time",
+     "label": "Time",
+     "hideInTable": true
+    },
+    {
+     "key": "response_required_by",
+     "label": "Response Required By",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "contractor_sending",
+     "label": "Contractor Sending RFI",
+     "hideInTable": true
+    },
+    {
+     "key": "contractor_pm",
+     "label": "Contractor Project Manager",
+     "hideInTable": true
+    },
+    {
+     "key": "rfi_to",
+     "label": "To",
+     "hideInTable": true
+    },
+    {
+     "key": "page_number",
+     "label": "Page / Detail No.",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule / Cost Impact",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "rfi_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-pen",
+   "cols": [
+    {
+     "key": "obs_no",
+     "label": "Observation No.",
+     "readonly": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "textarea"
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "Quality",
+      "Safety",
+      "Housekeeping",
+      "Documentation",
+      "Positive Observation"
+     ]
+    },
+    {
+     "key": "action_required",
+     "label": "Action Required",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Closed"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "raised_date",
+     "label": "Raised",
+     "type": "date"
+    },
+    {
+     "key": "target_tab",
+     "label": "Tab / Section",
+     "type": "select",
+     "optionsFrom": {
+      "tabs": true
+     }
+    },
+    {
+     "key": "reference",
+     "label": "Record / Reference"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Blocking",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "finding",
+     "label": "Finding",
+     "type": "textarea"
+    },
+    {
+     "key": "required_action",
+     "label": "Action Required",
+     "type": "textarea"
+    },
+    {
+     "key": "due_date",
+     "label": "Due",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "In Progress",
+      "Corrected",
+      "Verified",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "corrected_by",
+     "label": "Corrected By",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_date",
+     "label": "Verified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evidence_file",
+     "label": "Evidence",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-check",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "system",
+     "label": "System / Area"
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "A - Blocks Startup",
+      "B - Blocks Turnover",
+      "C - Punch After Turnover"
+     ]
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Mechanical",
+      "Alignment",
+      "Lubrication",
+      "Piping",
+      "Structural",
+      "Electrical",
+      "Documentation"
+     ]
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "date_raised",
+     "label": "Date Raised",
+     "type": "date"
+    },
+    {
+     "key": "assigned_to",
+     "label": "Assigned To",
+     "hideInTable": true
+    },
+    {
+     "key": "date_closed",
+     "label": "Date Closed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Progress",
+      "Complete",
+      "Verified"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "part_number",
+     "label": "Part Number"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity"
+    },
+    {
+     "key": "heat_lot_no",
+     "label": "Heat / Lot No."
+    },
+    {
+     "key": "mtr_received",
+     "label": "MTR Received",
+     "type": "checkbox"
+    },
+    {
+     "key": "received_date",
+     "label": "Received",
+     "type": "date"
+    },
+    {
+     "key": "storage_condition",
+     "label": "Storage Condition",
+     "type": "select",
+     "options": [
+      "Indoor climate controlled",
+      "Indoor",
+      "Covered outdoor",
+      "Outdoor",
+      "Preserved / bagged"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Ordered",
+      "Received",
+      "Inspected",
+      "Issued",
+      "Rejected"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "instrument_id",
+     "label": "Instrument ID"
+    },
+    {
+     "key": "instrument_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Dial indicator",
+      "Laser alignment system",
+      "Torque wrench",
+      "Vibration analyser",
+      "Micrometer",
+      "Bore gauge",
+      "Feeler gauge set",
+      "Machinist level",
+      "Tension meter",
+      "Infrared thermometer",
+      "Other"
+     ]
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial No."
+    },
+    {
+     "key": "date_issued",
+     "label": "Calibrated",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expires",
+     "type": "date"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "accuracy",
+     "label": "Accuracy"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In Calibration",
+      "Expiring Soon",
+      "Out of Calibration",
+      "Out of Service"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "permit_no",
+     "label": "Permit No."
+    },
+    {
+     "key": "permit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Hot work",
+      "Confined space",
+      "Line break",
+      "Energy isolation (LOTO)",
+      "Excavation",
+      "Critical lift",
+      "Working at height"
+     ]
+    },
+    {
+     "key": "area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "issued_to",
+     "label": "Issued To"
+    },
+    {
+     "key": "issued_by",
+     "label": "Issued By"
+    },
+    {
+     "key": "date_issued",
+     "label": "Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiry",
+     "label": "Expires",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Closed",
+      "Expired"
+     ]
+    }
+   ]
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-users",
+   "cols": [
+    {
+     "key": "company",
+     "label": "Company"
+    },
+    {
+     "key": "scope",
+     "label": "Scope"
+    },
+    {
+     "key": "contact",
+     "label": "Contact"
+    },
+    {
+     "key": "phone",
+     "label": "Phone"
+    },
+    {
+     "key": "insurance_expiry",
+     "label": "Insurance Expires",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Approved",
+      "Pending",
+      "Suspended"
+     ]
+    }
+   ]
+  },
+  "millwrightQuals": {
+   "label": "Millwright Qualifications",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "personnel_name",
+     "label": "Employee Name"
+    },
+    {
+     "key": "employee_id",
+     "label": "Employee ID",
+     "hideInTable": true
+    },
+    {
+     "key": "license_type",
+     "label": "Classification",
+     "type": "select",
+     "options": [
+      "Apprentice",
+      "Journeyman",
+      "Foreman",
+      "General Foreman",
+      "Superintendent",
+      "Helper"
+     ]
+    },
+    {
+     "key": "license_no",
+     "label": "Ticket / Card No."
+    },
+    {
+     "key": "issuing_state",
+     "label": "Issuing Body",
+     "hideInTable": true
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "expiration_date",
+     "label": "Ticket Expiry",
+     "type": "date"
+    },
+    {
+     "key": "vib_category",
+     "label": "Vibration Category",
+     "type": "select",
+     "options": [
+      "",
+      "Cat I",
+      "Cat II",
+      "Cat III",
+      "Cat IV"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "vib_expiry",
+     "label": "Vibration Cert Expiry",
+     "type": "date"
+    },
+    {
+     "key": "laser_trained",
+     "label": "Laser Alignment Trained",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "rigging_qualified",
+     "label": "Rigging / Signalperson",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "precision_training",
+     "label": "Precision Maintenance Training",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "other_certs",
+     "label": "Other Certifications",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Supporting Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "jsa": {
+   "label": "JSA",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "jsa_no",
+     "label": "JSA No."
+    },
+    {
+     "key": "task",
+     "label": "Task",
+     "type": "textarea"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "time",
+     "label": "Time",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "crew",
+     "label": "Crew"
+    },
+    {
+     "key": "supervisor",
+     "label": "Supervisor"
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By",
+     "hideInTable": true
+    },
+    {
+     "key": "permits",
+     "label": "Permits Required",
+     "type": "multiselect",
+     "options": [
+      "None",
+      "Lockout / Tagout",
+      "Line Break",
+      "Hot Work",
+      "Confined Space",
+      "Excavation",
+      "Elevated Work",
+      "Critical Lift"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "ppe",
+     "label": "PPE Required",
+     "type": "multiselect",
+     "options": [
+      "Hard Hat",
+      "Safety Glasses",
+      "Face Shield",
+      "Hearing",
+      "Cut-Resistant Gloves",
+      "Chemical Gloves",
+      "Steel Toe Boots",
+      "Metatarsal Guards",
+      "Fall Protection",
+      "Gas Monitor"
+     ]
+    },
+    {
+     "key": "isolation_point",
+     "label": "Energy Isolation Point(s)",
+     "hideInTable": true
+    },
+    {
+     "key": "stored_energy",
+     "label": "Stored Energy",
+     "hideInTable": true
+    },
+    {
+     "key": "lift_plan_ref",
+     "label": "Lift Plan Required / Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "step_1",
+     "label": "Step 1"
+    },
+    {
+     "key": "hazard_1",
+     "label": "Hazard 1"
+    },
+    {
+     "key": "control_1",
+     "label": "Control 1"
+    },
+    {
+     "key": "step_2",
+     "label": "Step 2"
+    },
+    {
+     "key": "hazard_2",
+     "label": "Hazard 2"
+    },
+    {
+     "key": "control_2",
+     "label": "Control 2"
+    },
+    {
+     "key": "step_3",
+     "label": "Step 3"
+    },
+    {
+     "key": "hazard_3",
+     "label": "Hazard 3"
+    },
+    {
+     "key": "control_3",
+     "label": "Control 3"
+    },
+    {
+     "key": "step_4",
+     "label": "Step 4"
+    },
+    {
+     "key": "hazard_4",
+     "label": "Hazard 4"
+    },
+    {
+     "key": "control_4",
+     "label": "Control 4"
+    },
+    {
+     "key": "step_5",
+     "label": "Step 5",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_5",
+     "label": "Hazard 5",
+     "hideInTable": true
+    },
+    {
+     "key": "control_5",
+     "label": "Control 5",
+     "hideInTable": true
+    },
+    {
+     "key": "step_6",
+     "label": "Step 6",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_6",
+     "label": "Hazard 6",
+     "hideInTable": true
+    },
+    {
+     "key": "control_6",
+     "label": "Control 6",
+     "hideInTable": true
+    },
+    {
+     "key": "step_7",
+     "label": "Step 7",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_7",
+     "label": "Hazard 7",
+     "hideInTable": true
+    },
+    {
+     "key": "control_7",
+     "label": "Control 7",
+     "hideInTable": true
+    },
+    {
+     "key": "step_8",
+     "label": "Step 8",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_8",
+     "label": "Hazard 8",
+     "hideInTable": true
+    },
+    {
+     "key": "control_8",
+     "label": "Control 8",
+     "hideInTable": true
+    },
+    {
+     "key": "muster_point",
+     "label": "Muster Point"
+    },
+    {
+     "key": "hospital",
+     "label": "Nearest Hospital"
+    },
+    {
+     "key": "emergency_contact",
+     "label": "Emergency Contact"
+    },
+    {
+     "key": "first_aid",
+     "label": "First Aid Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Briefed",
+      "Closed"
+     ]
+    }
+   ]
+  },
+  "rigging": {
+   "label": "Rigging & Lifts",
+   "icon": "ic-link",
+   "cols": [
+    {
+     "key": "lift_no",
+     "label": "Lift No."
+    },
+    {
+     "key": "description",
+     "label": "Load / Description"
+    },
+    {
+     "key": "load_weight",
+     "label": "Load Weight"
+    },
+    {
+     "key": "lift_class",
+     "label": "Lift Class",
+     "type": "select",
+     "options": [
+      "Routine",
+      "Engineered",
+      "Critical"
+     ]
+    },
+    {
+     "key": "equipment_used",
+     "label": "Lifting Equipment"
+    },
+    {
+     "key": "rigging_gear",
+     "label": "Rigging Gear",
+     "type": "multiselect",
+     "options": [
+      "Nylon slings",
+      "Wire rope slings",
+      "Chain slings",
+      "Shackles",
+      "Spreader bar",
+      "Lifting beam",
+      "Come-along",
+      "Chain fall",
+      "Hydraulic gantry",
+      "Machine skates"
+     ]
+    },
+    {
+     "key": "capacity_check",
+     "label": "Capacity Verified",
+     "type": "checkbox"
+    },
+    {
+     "key": "inspection_current",
+     "label": "Gear Inspection Current",
+     "type": "checkbox"
+    },
+    {
+     "key": "rigger",
+     "label": "Rigger"
+    },
+    {
+     "key": "signalperson",
+     "label": "Signalperson"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Planned",
+      "Briefed",
+      "Complete"
+     ]
+    },
+    {
+     "key": "plan_file",
+     "label": "Lift Plan",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "topic",
+     "label": "Topic"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Toolbox talk",
+      "Incident",
+      "Near miss",
+      "Inspection",
+      "Stand down",
+      "Orientation"
+     ]
+    },
+    {
+     "key": "presented_by",
+     "label": "Presented By"
+    },
+    {
+     "key": "attendees",
+     "label": "Attendees"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certs",
+   "icon": "ic-badge",
+   "cols": [
+    {
+     "key": "equipment",
+     "label": "Equipment"
+    },
+    {
+     "key": "asset_no",
+     "label": "Asset No."
+    },
+    {
+     "key": "cert_type",
+     "label": "Certificate Type",
+     "type": "select",
+     "options": [
+      "Annual inspection",
+      "Load test",
+      "Crane certification",
+      "Sling inspection",
+      "Chain fall inspection",
+      "Pressure test"
+     ]
+    },
+    {
+     "key": "issued_date",
+     "label": "Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiry_date",
+     "label": "Expires",
+     "type": "date"
+    },
+    {
+     "key": "issued_by",
+     "label": "Issued By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Current",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "dailyReports": {
+   "label": "Daily Report",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "report_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "shift",
+     "label": "Shift",
+     "type": "select",
+     "options": [
+      "Day",
+      "Night",
+      "Weekend",
+      "Outage / Turnaround"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "work_area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "hideInTable": true
+    },
+    {
+     "key": "crew_count",
+     "label": "Crew on Site"
+    },
+    {
+     "key": "man_hours",
+     "label": "Man-Hours"
+    },
+    {
+     "key": "work_performed",
+     "label": "Work Performed",
+     "type": "textarea"
+    },
+    {
+     "key": "equipment_on_site",
+     "label": "Equipment on Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "materials_received",
+     "label": "Materials Received",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "subs_on_site",
+     "label": "Subcontractors on Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "visitors",
+     "label": "Visitors / Inspections",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "delay_cause",
+     "label": "Delay Cause",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Weather",
+      "Material",
+      "Access / Permit",
+      "Engineering / RFI",
+      "Manpower",
+      "Equipment",
+      "Crane / Rigging",
+      "Client Directed",
+      "Other Trade",
+      "Other"
+     ]
+    },
+    {
+     "key": "delay_hours",
+     "label": "Delay (hrs)",
+     "hideInTable": true
+    },
+    {
+     "key": "delay_notes",
+     "label": "Delay Detail",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_topic",
+     "label": "Toolbox Talk Topic",
+     "hideInTable": true
+    },
+    {
+     "key": "incidents",
+     "label": "Incidents",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Near Miss",
+      "First Aid",
+      "Recordable",
+      "Property Damage",
+      "Spill / Release"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "crewTimesheets": {
+   "label": "Crew Timesheet",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "work_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "personnel_name",
+     "label": "Employee",
+     "type": "select",
+     "optionsFrom": {
+      "module": "millwrightQuals",
+      "valueKey": "personnel_name"
+     }
+    },
+    {
+     "key": "employee_id",
+     "label": "Employee ID",
+     "hideInTable": true
+    },
+    {
+     "key": "classification",
+     "label": "Classification",
+     "type": "select",
+     "options": [
+      "Superintendent",
+      "General Foreman",
+      "Foreman",
+      "Lead",
+      "Journeyman Millwright",
+      "Apprentice",
+      "Rigger",
+      "Welder",
+      "Machinist",
+      "Helper",
+      "Labor",
+      "Operator",
+      "Crane Operator",
+      "Driver",
+      "QA/QC",
+      "Timekeeper",
+      "Office Manager",
+      "Document Control",
+      "Other"
+     ]
+    },
+    {
+     "key": "cost_code",
+     "label": "Cost Code / Phase"
+    },
+    {
+     "key": "work_area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "st_hours",
+     "label": "ST"
+    },
+    {
+     "key": "ot_hours",
+     "label": "OT"
+    },
+    {
+     "key": "dt_hours",
+     "label": "DT"
+    },
+    {
+     "key": "per_diem",
+     "label": "Per Diem",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "equipment_used",
+     "label": "Equipment / Truck",
+     "hideInTable": true
+    },
+    {
+     "key": "work_description",
+     "label": "Work Performed",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "timesheet_file",
+     "label": "Signed Sheet",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-cloud",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "temp_high",
+     "label": "High (F)"
+    },
+    {
+     "key": "temp_low",
+     "label": "Low (F)"
+    },
+    {
+     "key": "wind_speed",
+     "label": "Wind (mph)"
+    },
+    {
+     "key": "wind_dir",
+     "label": "Wind Direction"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions"
+    },
+    {
+     "key": "precip_in",
+     "label": "Precipitation (in)"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "affected_work",
+     "label": "Work Affected",
+     "type": "select",
+     "options": [
+      "None",
+      "Critical lift",
+      "Outdoor alignment",
+      "Grouting",
+      "Open equipment",
+      "Confined space",
+      "Multiple disciplines"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  }
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info",
+    "documents",
+    "maintenanceProcedures",
+    "drawings",
+    "projectSchedule",
+    "contracts"
+   ]
+  },
+  {
+   "label": "Installation",
+   "tabs": [
+    "equipment",
+    "foundations",
+    "anchorBolts",
+    "softFoot",
+    "shimRecords",
+    "precisionLevel"
+   ]
+  },
+  {
+   "label": "Alignment",
+   "tabs": [
+    "alignment",
+    "couplings",
+    "runout",
+    "beltDrives"
+   ]
+  },
+  {
+   "label": "Mechanical",
+   "tabs": [
+    "bearings",
+    "clearances",
+    "disassembly",
+    "balancing",
+    "lubrication"
+   ]
+  },
+  {
+   "label": "Commissioning",
+   "tabs": [
+    "vibration",
+    "runIn",
+    "torqueRecords"
+   ]
+  },
+  {
+   "label": "QA",
+   "tabs": [
+    "ncrs",
+    "rfi",
+    "observations",
+    "auditorPunch"
+   ]
+  },
+  {
+   "label": "Compliance",
+   "tabs": [
+    "materials",
+    "calibrations",
+    "permits",
+    "subcontractors"
+   ]
+  },
+  {
+   "label": "Personnel",
+   "tabs": [
+    "millwrightQuals",
+    "jsa",
+    "rigging",
+    "safety",
+    "equipmentCerts"
+   ]
+  },
+  {
+   "label": "Field Data",
+   "tabs": [
+    "dailyReports",
+    "crewTimesheets",
+    "weather"
+   ]
+  },
+  {
+   "label": "Reporting",
+   "tabs": [
+    "reports",
+    "audit",
+    "forms"
+   ]
+  },
+  {
+   "label": "Turnover",
+   "tabs": [
+    "punchList",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "info": {
+   "label": "Project Information",
+   "icon": "ic-info"
+  },
+  "reports": {
+   "label": "Reports",
+   "icon": "ic-chart"
+  },
+  "turnover": {
+   "label": "Project Turnover",
+   "icon": "ic-book"
+  },
+  "audit": {
+   "label": "Audit",
+   "icon": "ic-shield"
+  },
+  "forms": {
+   "label": "Blank Forms",
+   "icon": "ic-doc"
+  },
+  "creator": {
+   "label": "Creator",
+   "icon": "ic-r-creator"
+  },
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract"
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract"
+  },
+  "documents": {
+   "label": "Documents",
+   "icon": "ic-doc"
+  },
+  "maintenanceProcedures": {
+   "label": "Maintenance Procedures",
+   "icon": "ic-proc"
+  },
+  "drawings": {
+   "label": "Drawings",
+   "icon": "ic-drawing"
+  },
+  "projectSchedule": {
+   "label": "Project Schedule",
+   "icon": "ic-chart"
+  },
+  "equipment": {
+   "label": "Equipment Register",
+   "icon": "ic-tank"
+  },
+  "foundations": {
+   "label": "Foundations & Grout",
+   "icon": "ic-tank"
+  },
+  "anchorBolts": {
+   "label": "Anchor Bolts",
+   "icon": "ic-bolt"
+  },
+  "softFoot": {
+   "label": "Soft Foot",
+   "icon": "ic-gauge"
+  },
+  "shimRecords": {
+   "label": "Shim Records",
+   "icon": "ic-layers"
+  },
+  "precisionLevel": {
+   "label": "Precision Level",
+   "icon": "ic-gauge"
+  },
+  "alignment": {
+   "label": "Shaft Alignment",
+   "icon": "ic-target"
+  },
+  "thermalGrowth": {
+   "label": "Thermal Growth",
+   "icon": "ic-gauge"
+  },
+  "couplings": {
+   "label": "Couplings",
+   "icon": "ic-link"
+  },
+  "runout": {
+   "label": "Runout & Concentricity",
+   "icon": "ic-target"
+  },
+  "beltDrives": {
+   "label": "Belt & Chain Drives",
+   "icon": "ic-link"
+  },
+  "bearings": {
+   "label": "Bearings & Fits",
+   "icon": "ic-gauge"
+  },
+  "clearances": {
+   "label": "Clearances & Backlash",
+   "icon": "ic-gauge"
+  },
+  "disassembly": {
+   "label": "Teardown & Inspection",
+   "icon": "ic-search"
+  },
+  "balancing": {
+   "label": "Balancing",
+   "icon": "ic-target"
+  },
+  "lubrication": {
+   "label": "Lubrication",
+   "icon": "ic-tank"
+  },
+  "vibration": {
+   "label": "Vibration Readings",
+   "icon": "ic-chart"
+  },
+  "runIn": {
+   "label": "Run-In & Performance",
+   "icon": "ic-chart"
+  },
+  "torqueRecords": {
+   "label": "Bolt Torque",
+   "icon": "ic-bolt"
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert"
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-help"
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-pen"
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert"
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-check"
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box"
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge"
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-doc"
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-users"
+  },
+  "millwrightQuals": {
+   "label": "Millwright Qualifications",
+   "icon": "ic-cert"
+  },
+  "jsa": {
+   "label": "JSA",
+   "icon": "ic-shield"
+  },
+  "rigging": {
+   "label": "Rigging & Lifts",
+   "icon": "ic-link"
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield"
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certs",
+   "icon": "ic-badge"
+  },
+  "dailyReports": {
+   "label": "Daily Report",
+   "icon": "ic-log"
+  },
+  "crewTimesheets": {
+   "label": "Crew Timesheet",
+   "icon": "ic-people"
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-cloud"
+  }
+ },
+ "TAB_DESCRIPTIONS": {
+  "info": "Job details, scope, project company profile, team access, and the records Trash",
+  "reports": "Compliance rollup - open NCRs, alignment and vibration acceptance rates, and qualifications or instruments needing attention. Plus the hours rollup: total straight, overtime and double time, split by employee and by cost code, and every day the foreman’s man-hours disagree with that day’s timesheet rows",
+  "audit": "Independent readiness check - every gap that would fail a turnover review",
+  "forms": "Print blank alignment, soft foot, shim, torque, NCR, RFI and punch list sheets, pre-filled with this job and your company header",
+  "turnover": "Assemble the turnover package - cover, index, tabbed sections and every record, printed as a binder",
+  "contracts": "Contract and commercial terms for this job, admin-only, with subcontracts hanging off each contract row",
+  "subcontracts": "Subcontracts under a parent contract - scope, value and status, reached through the contract rather than as its own tab",
+  "documents": "The job’s controlled documents - specifications, OEM manuals, vendor data and their revision status",
+  "maintenanceProcedures": "The procedures the work is checked against, each naming its governing standard - OEM, API 686, ISO or the plant’s own precision-maintenance spec. Which one applies decides the tolerance, so it is a field rather than free text",
+  "drawings": "General arrangement, foundation, piping and vendor drawings, with multi-page PDF markup for redlines and as-built notes",
+  "projectSchedule": "Activities, dates and percent complete, printable as an activity list",
+  "equipment": "The rotating equipment register - tag, type, nameplate data, service, area and criticality. Every other record in the job hangs off one of these tags",
+  "foundations": "Baseplate and grout records - product, batch, pour and cure conditions, and the void check. Records the method used, because hammer sounding and ultrasonic are not the same evidence",
+  "anchorBolts": "Anchor bolt torque or tension by position, with grade, lubricant and method - the same bolt torqued dry and with anti-seize is two different clamp loads",
+  "softFoot": "Soft foot readings at all four feet, naming which kind was found. Parallel, angular and squishy are corrected differently, so \"soft foot: yes\" is not a usable record",
+  "shimRecords": "What is actually under each foot - material, count and total thickness. The count matters: four thin shims is a spring, not a shim pack",
+  "precisionLevel": "Precision level readings on baseplates, pedestals and machined surfaces, longitudinal and transverse, against the specified tolerance",
+  "alignment": "Shaft alignment records - method, instrument, coupling data, as-found and as-left offset and angularity, and the tolerance standard they were judged against",
+  "thermalGrowth": "The cold targets the alignment was shot to, and where they came from - OEM published, calculated, or measured on a hot check. A cold reading without its targets proves nothing",
+  "couplings": "Coupling type, fit, mounting method and installed gap. How a hub went on decides whether it can come off, and whether the shaft survived it",
+  "runout": "Shaft, hub, sheave and rotor runout and concentricity in mils TIR, against tolerance. A bent shaft cannot be aligned out",
+  "beltDrives": "Belt and chain drives - sheave alignment, belt tension and the method used to measure both. Tensioned \"by feel\" is a valid entry and an honest one",
+  "bearings": "Bearing type, position, shaft and housing fits, internal clearance and mounting method, with end play. The fit and the clearance together decide how long it lasts",
+  "clearances": "Internal clearances and gear backlash - wear ring, impeller, air gap, seal, thrust float and tooth contact pattern, as-found and as-left against OEM limits",
+  "disassembly": "Teardown and inspection reports - why it came apart, what was found, the wear pattern it points to, and the disposition of each component",
+  "balancing": "Single and two-plane balancing, in situ or in the shop, with balance grade, correction weights and before and after vibration",
+  "lubrication": "Lubrication points, product, grade, quantity and method - and what was in there before, because mixing incompatible greases destroys the thickener and the bearing with it",
+  "vibration": "Vibration readings by measurement point - baseline, acceptance, routine and post-repair - with overall, 1x and 2x, the acceptance standard and the resulting zone",
+  "runIn": "Run-in and performance tests - uncoupled solo, coupled no load and loaded - with bearing temperatures, vibration, process conditions and seal condition",
+  "torqueRecords": "Bolt torque on flanges, casing splits, bearing housings and structural joints, with grade, lubricant, pattern and final pass",
+  "creator": "Lay out this project's sidebar and build tabs with their own printed form - fields, checks, photos and sign-off lines",
+  "ncrs": "Non-conformances raised on this job, their severity and disposition, from raised through to closed",
+  "rfi": "Requests for information - question, answer, who asked, who answered and when",
+  "observations": "Field observations that are not yet non-conformances, auto-numbered, by category and area",
+  "auditorPunch": "The auditor’s own punch items, visible to the client but writable only by the auditor who raised them",
+  "punchList": "The punch list, categorised by whether an item blocks startup, blocks handover, or is cosmetic - and shareable as a read-only link",
+  "materials": "Materials received against this job - part number, heat or lot, MTR status, storage condition and certificates",
+  "calibrations": "Every instrument used to produce a reading on this job - dial indicators, laser systems, torque wrenches and analysers - with calibration dates and certificates. An out-of-calibration instrument invalidates every record it produced",
+  "permits": "Hot work, confined space, line break, energy isolation, excavation and critical lift permits, with issue and expiry",
+  "subcontractors": "Subcontractors on site, their scope, contacts and insurance expiry",
+  "millwrightQuals": "The crew’s classifications and certifications - laser alignment, vibration category, rigging, precision maintenance - with the earliest expiry surfaced",
+  "jsa": "Job safety analyses - task steps, hazards, controls, PPE and emergency information, briefed and recorded",
+  "rigging": "Rigging and lift records - load weight, lift class, gear used, capacity and inspection verification, rigger and signalperson, with the lift plan attached",
+  "safety": "Toolbox talks, incidents, near misses, inspections and stand-downs",
+  "equipmentCerts": "Certification for the equipment used to do the work - crane certs, load tests, sling and chain fall inspections - with expiry tracking",
+  "dailyReports": "The daily report - crew size, man hours, work performed, equipment used, delays and visitors",
+  "crewTimesheets": "Crew hours by employee, classification and cost code, split straight, overtime and double time, totalled and checked against the daily report",
+  "weather": "Daily weather and its effect on the work - the record that explains a delay months later"
+ },
+ "NESTED_TABS": {
+  "alignment": [
+   "thermalGrowth"
+  ]
+ },
+ "JB_SECTION_ORDER": [
+  [
+   "documents",
+   "Documents"
+  ],
+  [
+   "maintenanceProcedures",
+   "Maintenance Procedures"
+  ],
+  [
+   "drawings",
+   "Drawings"
+  ],
+  [
+   "projectSchedule",
+   "Project Schedule"
+  ],
+  [
+   "equipment",
+   "Equipment Register"
+  ],
+  [
+   "foundations",
+   "Foundations & Grout"
+  ],
+  [
+   "anchorBolts",
+   "Anchor Bolts"
+  ],
+  [
+   "softFoot",
+   "Soft Foot"
+  ],
+  [
+   "shimRecords",
+   "Shim Records"
+  ],
+  [
+   "precisionLevel",
+   "Precision Level"
+  ],
+  [
+   "alignment",
+   "Shaft Alignment Records"
+  ],
+  [
+   "thermalGrowth",
+   "Thermal Growth"
+  ],
+  [
+   "couplings",
+   "Couplings"
+  ],
+  [
+   "runout",
+   "Runout & Concentricity"
+  ],
+  [
+   "beltDrives",
+   "Belt & Chain Drives"
+  ],
+  [
+   "bearings",
+   "Bearings & Fits"
+  ],
+  [
+   "clearances",
+   "Clearances & Backlash"
+  ],
+  [
+   "disassembly",
+   "Teardown & Inspection"
+  ],
+  [
+   "balancing",
+   "Balancing"
+  ],
+  [
+   "lubrication",
+   "Lubrication"
+  ],
+  [
+   "vibration",
+   "Vibration Readings and Baselines"
+  ],
+  [
+   "runIn",
+   "Run-In and Performance Test Records"
+  ],
+  [
+   "torqueRecords",
+   "Bolt Torque"
+  ],
+  [
+   "ncrs",
+   "Non-Conformance Reports"
+  ],
+  [
+   "rfi",
+   "Requests for Information"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "auditorPunch",
+   "Auditor Punch List"
+  ],
+  [
+   "punchList",
+   "Punch List"
+  ],
+  [
+   "materials",
+   "Materials"
+  ],
+  [
+   "calibrations",
+   "Calibrations"
+  ],
+  [
+   "permits",
+   "Permits"
+  ],
+  [
+   "subcontractors",
+   "Subcontractors"
+  ],
+  [
+   "millwrightQuals",
+   "Millwright Qualifications"
+  ],
+  [
+   "jsa",
+   "JSA"
+  ],
+  [
+   "rigging",
+   "Rigging & Lifts"
+  ],
+  [
+   "safety",
+   "Safety"
+  ],
+  [
+   "equipmentCerts",
+   "Equipment Certs"
+  ],
+  [
+   "dailyReports",
+   "Daily Report"
+  ],
+  [
+   "weather",
+   "Weather"
+  ]
+ ],
+ "SPECIAL": {}
+}

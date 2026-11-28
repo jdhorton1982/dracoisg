@@ -11,7 +11,7 @@ export interface QcCol {
 interface OptFrom { module: string; valueKey: string }
 export interface QcTab { label: string; icon?: string; adminOnly?: boolean; cols: QcCol[] }
 export interface QcConfig {
-  module: string; source: string; synced_at: string;
+  module: string; source: string; synced_at: string; SPECIAL?: Record<string, string>;
   MODULE_CONFIG: Record<string, QcTab>; TAB_GROUPS: { label: string; tabs: string[] }[];
   TAB_META: Record<string, { label: string; icon?: string }>; TAB_DESCRIPTIONS: Record<string, string>;
   NESTED_TABS: Record<string, string[]>; JB_SECTION_ORDER: [string, string][];
@@ -25,6 +25,16 @@ export interface QcRecord {
 export const QC_MODULES: Record<string, { name: string; load: () => Promise<QcConfig> }> = {
   welding_qc: { name: 'Welding QC', load: () => import('../qc/welding_qc.json').then((m) => m.default as unknown as QcConfig) },
   electrical_qc: { name: 'Electrical QC', load: () => import('../qc/electrical_qc.json').then((m) => m.default as unknown as QcConfig) },
+  mechanical_qc: { name: 'Mechanical QC', load: () => import('../qc/mechanical_qc.json').then((m) => m.default as unknown as QcConfig) },
+  turnaround_qc: { name: 'Turnaround & Outage QC', load: () => import('../qc/turnaround_qc.json').then((m) => m.default as unknown as QcConfig) },
+  shop_qc: { name: 'Fabrication Shop QC', load: () => import('../qc/shop_qc.json').then((m) => m.default as unknown as QcConfig) },
+  civil_qc: { name: 'Civil QC', load: () => import('../qc/civil_qc.json').then((m) => m.default as unknown as QcConfig) },
+  building_qc: { name: 'Building QC', load: () => import('../qc/building_qc.json').then((m) => m.default as unknown as QcConfig) },
+  residential_qc: { name: 'Residential QC', load: () => import('../qc/residential_qc.json').then((m) => m.default as unknown as QcConfig) },
+  hvac_plumbing_qc: { name: 'HVAC & Plumbing QC', load: () => import('../qc/hvac_plumbing_qc.json').then((m) => m.default as unknown as QcConfig) },
+  utility_td_qc: { name: 'Power Line & Substation QC', load: () => import('../qc/utility_td_qc.json').then((m) => m.default as unknown as QcConfig) },
+  gas_distribution_qc: { name: 'Gas Distribution QC', load: () => import('../qc/gas_distribution_qc.json').then((m) => m.default as unknown as QcConfig) },
+  commissioning_qc: { name: 'Commissioning QC', load: () => import('../qc/commissioning_qc.json').then((m) => m.default as unknown as QcConfig) },
 };
 
 /** Tabs that are hand-built screens in the source apps, and where Draco handles them. */
@@ -33,6 +43,13 @@ export const SPECIAL_TABS: Record<string, { label: string; where: 'project' | 'f
   reports: { label: 'Reports', where: 'later' }, audit: { label: 'Audit', where: 'later' }, envCalendar: { label: 'Environmental Calendar', where: 'later' },
   voltsketch: { label: 'Electrical Drawings', where: 'drawings' },
 };
+
+/** A hand-built screen: one Draco knows, or one the source app has that is still being moved over. */
+export function specialTab(cfg: QcConfig, k: string) {
+  if (SPECIAL_TABS[k]) return SPECIAL_TABS[k];
+  const label = cfg.SPECIAL?.[k];
+  return label ? { label, where: 'later' as const } : undefined;
+}
 
 /** The fields that link a record to the Piping Drawings register. */
 export const ISO_MATCH: Record<string, { field: string; kind: 'weld' | 'material' | 'flange'; byProject: boolean }> = {

@@ -1,0 +1,3200 @@
+{
+ "module": "civil_qc",
+ "source": "Draco",
+ "name": "Civil QC",
+ "industries": [
+  "civil",
+  "government",
+  "utilities",
+  "renewables",
+  "mining"
+ ],
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "documents": {
+   "label": "Client Specs & Procedures",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "doc_name",
+     "label": "Document"
+    },
+    {
+     "key": "doc_type",
+     "label": "Type"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    }
+   ]
+  },
+  "contacts": {
+   "label": "Contact List",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company",
+     "label": "Company"
+    },
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "select",
+     "options": [
+      "",
+      "Client Rep",
+      "Company Rep",
+      "Inspector",
+      "Surveyor",
+      "NDE Service",
+      "Coating Service",
+      "Hydro/Test Service",
+      "Environmental",
+      "Welding Service",
+      "Equipment/Rental",
+      "Trucking",
+      "Emergency",
+      "Other"
+     ]
+    },
+    {
+     "key": "contact_name",
+     "label": "Name"
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "phone",
+     "label": "Phone"
+    },
+    {
+     "key": "email",
+     "label": "Email"
+    },
+    {
+     "key": "scope",
+     "label": "Scope / Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "after_hours",
+     "label": "After-Hours Contact",
+     "hideInTable": true
+    }
+   ]
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "permit_number",
+     "label": "Permit Number"
+    },
+    {
+     "key": "permit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Local",
+      "County",
+      "State",
+      "Federal"
+     ]
+    },
+    {
+     "key": "issuing_agency",
+     "label": "Issuing Agency"
+    },
+    {
+     "key": "restrictions",
+     "label": "Restrictions"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "permit_file",
+     "label": "Permit File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "oneCalls": {
+   "label": "One-Calls",
+   "icon": "ic-phone",
+   "cols": [
+    {
+     "key": "one_call_number",
+     "label": "One-Call Number"
+    },
+    {
+     "key": "start_date",
+     "label": "Start Date",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contact_name",
+     "label": "Contact Name"
+    },
+    {
+     "key": "contact_phone",
+     "label": "Contact Phone"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Complete",
+      "On Hold"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "insurance_file",
+     "label": "Insurance Cert",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "DWG Files",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "dwg_no",
+     "label": "Dwg No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "pdf_file",
+     "label": "Drawing PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "proctors": {
+   "label": "Proctors",
+   "cols": [
+    {
+     "key": "proctor_no",
+     "label": "Proctor No."
+    },
+    {
+     "key": "material",
+     "label": "Material / Source"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "",
+      "Standard (ASTM D698)",
+      "Modified (ASTM D1557)",
+      "AASHTO T99",
+      "AASHTO T180"
+     ]
+    },
+    {
+     "key": "max_dry_density",
+     "label": "Max Dry Density (pcf)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "optimum_moisture",
+     "label": "Optimum Moisture (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "lab",
+     "label": "Lab"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report",
+     "label": "Lab Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "fieldDensity": {
+   "label": "Field Density Tests",
+   "cols": [
+    {
+     "key": "test_no",
+     "label": "Test No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location / Station"
+    },
+    {
+     "key": "lift",
+     "label": "Lift / Elevation"
+    },
+    {
+     "key": "proctor_ref",
+     "label": "Proctor",
+     "type": "select",
+     "optionsFrom": {
+      "module": "proctors",
+      "valueKey": "proctor_no"
+     }
+    },
+    {
+     "key": "dry_density",
+     "label": "Dry Density (pcf)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "moisture",
+     "label": "Moisture (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "compaction_pct",
+     "label": "Compaction (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "required_pct",
+     "label": "Required (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "gauge",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "",
+      "Nuclear gauge",
+      "Sand cone",
+      "Drive cylinder",
+      "Electrical (EDG)"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "gauge_serial",
+     "label": "Gauge Serial"
+    },
+    {
+     "hideInTable": true,
+     "key": "tester",
+     "label": "Tester"
+    },
+    {
+     "key": "retest_of",
+     "label": "Retest Of",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "proofRolls": {
+   "label": "Proof Rolls",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "area",
+     "label": "Area / Station Limits"
+    },
+    {
+     "key": "equipment",
+     "label": "Equipment (loaded truck, roller)"
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "select",
+     "options": [
+      "",
+      "No deflection",
+      "Minor deflection",
+      "Pumping / rutting"
+     ]
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "excavations": {
+   "label": "Excavation Inspections",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "depth_ft",
+     "label": "Depth (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "soil_type",
+     "label": "Soil Type",
+     "type": "select",
+     "options": [
+      "",
+      "Stable rock",
+      "Type A",
+      "Type B",
+      "Type C"
+     ]
+    },
+    {
+     "key": "protective_system",
+     "label": "Protective System",
+     "type": "select",
+     "options": [
+      "",
+      "Sloping",
+      "Benching",
+      "Shoring",
+      "Trench box",
+      "None required (<5 ft)"
+     ]
+    },
+    {
+     "key": "competent_person",
+     "label": "Competent Person"
+    },
+    {
+     "key": "atmosphere",
+     "label": "Atmosphere Tested",
+     "type": "select",
+     "options": [
+      "",
+      "N/A",
+      "Yes - acceptable",
+      "Yes - not acceptable"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Acceptable",
+      "Not acceptable"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "surveyLayout": {
+   "label": "Survey & Layout",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "Control",
+      "Staking",
+      "Grade check",
+      "As-built",
+      "Volume"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location / Station"
+    },
+    {
+     "key": "surveyor",
+     "label": "Surveyor"
+    },
+    {
+     "key": "tolerance_ft",
+     "label": "Tolerance (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "max_deviation_ft",
+     "label": "Max Deviation (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "file",
+     "label": "Survey File",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "pipeInstall": {
+   "label": "Pipe Installation",
+   "cols": [
+    {
+     "key": "run_id",
+     "label": "Run / Line ID"
+    },
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "options": [
+      "",
+      "Storm",
+      "Sanitary",
+      "Water",
+      "Force main",
+      "Reclaimed",
+      "Fire line",
+      "Gas",
+      "Conduit"
+     ]
+    },
+    {
+     "key": "from_structure",
+     "label": "From"
+    },
+    {
+     "key": "to_structure",
+     "label": "To"
+    },
+    {
+     "key": "size",
+     "label": "Size"
+    },
+    {
+     "key": "pipe_material",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "",
+      "RCP",
+      "PVC",
+      "HDPE",
+      "DIP",
+      "CMP",
+      "Steel",
+      "PP"
+     ]
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "hideInTable": true,
+     "key": "bedding",
+     "label": "Bedding / Embedment"
+    },
+    {
+     "hideInTable": true,
+     "key": "cover_ft",
+     "label": "Cover (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "design_slope_pct",
+     "label": "Design Slope (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "measured_slope_pct",
+     "label": "Measured Slope (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "tracer_wire",
+     "label": "Tracer Wire / Tape",
+     "type": "select",
+     "options": [
+      "",
+      "N/A",
+      "Installed",
+      "Missing"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "thrust_restraint",
+     "label": "Thrust Restraint",
+     "type": "select",
+     "options": [
+      "",
+      "N/A",
+      "Blocks",
+      "Restrained joints"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "utilityStructures": {
+   "label": "Manholes & Structures",
+   "cols": [
+    {
+     "key": "structure_id",
+     "label": "Structure ID"
+    },
+    {
+     "key": "type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "Manhole",
+      "Inlet",
+      "Junction box",
+      "Vault",
+      "Headwall",
+      "Valve box",
+      "Cleanout"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location / Station"
+    },
+    {
+     "key": "rim_elev",
+     "label": "Rim Elev.",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "invert_in",
+     "label": "Invert In",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "invert_out",
+     "label": "Invert Out",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "hideInTable": true,
+     "key": "precast_supplier",
+     "label": "Precast Supplier"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "utilityTests": {
+   "label": "Utility Tests",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "run_ref",
+     "label": "Run / Segment",
+     "type": "select",
+     "optionsFrom": {
+      "module": "pipeInstall",
+      "valueKey": "run_id"
+     }
+    },
+    {
+     "key": "test_type",
+     "label": "Test",
+     "type": "select",
+     "options": [
+      "",
+      "Hydrostatic",
+      "Low-pressure air",
+      "Mandrel (deflection)",
+      "Vacuum (manhole)",
+      "Exfiltration",
+      "CCTV",
+      "Disinfection / bacteriological",
+      "Continuity (tracer)"
+     ]
+    },
+    {
+     "key": "test_pressure",
+     "label": "Test Pressure",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "duration",
+     "label": "Duration"
+    },
+    {
+     "key": "allowable",
+     "label": "Allowable"
+    },
+    {
+     "key": "measured",
+     "label": "Measured"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "witnessed_by",
+     "label": "Witnessed By"
+    },
+    {
+     "key": "report",
+     "label": "Report / Video",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "mixDesigns": {
+   "label": "Concrete Mix Designs",
+   "cols": [
+    {
+     "key": "mix_id",
+     "label": "Mix ID"
+    },
+    {
+     "key": "supplier",
+     "label": "Supplier"
+    },
+    {
+     "key": "fc_psi",
+     "label": "f'c (psi)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "use",
+     "label": "Use"
+    },
+    {
+     "key": "wc_ratio",
+     "label": "w/c",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "slump_range",
+     "label": "Slump Range (in)"
+    },
+    {
+     "key": "air_range",
+     "label": "Air Range (%)"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Submitted",
+      "Approved",
+      "Rejected"
+     ]
+    },
+    {
+     "key": "submittal",
+     "label": "Submittal",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "prePour": {
+   "label": "Pre-Pour Inspections",
+   "cols": [
+    {
+     "key": "pour_id",
+     "label": "Pour ID"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "element",
+     "label": "Element / Location"
+    },
+    {
+     "key": "forms",
+     "label": "Forms",
+     "type": "select",
+     "options": [
+      "",
+      "OK",
+      "Corrected",
+      "N/A"
+     ]
+    },
+    {
+     "key": "rebar",
+     "label": "Reinforcing (size, spacing, cover, laps)",
+     "type": "select",
+     "options": [
+      "",
+      "OK",
+      "Corrected",
+      "N/A"
+     ]
+    },
+    {
+     "key": "embeds",
+     "label": "Embeds / Anchor Bolts",
+     "type": "select",
+     "options": [
+      "",
+      "OK",
+      "Corrected",
+      "N/A"
+     ]
+    },
+    {
+     "key": "subgrade",
+     "label": "Subgrade / Vapor Barrier",
+     "type": "select",
+     "options": [
+      "",
+      "OK",
+      "Corrected",
+      "N/A"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "mep_sleeves",
+     "label": "MEP Sleeves / Penetrations",
+     "type": "select",
+     "options": [
+      "",
+      "OK",
+      "Corrected",
+      "N/A"
+     ]
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Released to pour",
+      "Not released"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "placements": {
+   "label": "Concrete Placements",
+   "cols": [
+    {
+     "key": "pour_id",
+     "label": "Pour ID",
+     "type": "select",
+     "optionsFrom": {
+      "module": "prePour",
+      "valueKey": "pour_id"
+     }
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "element",
+     "label": "Element"
+    },
+    {
+     "key": "mix_id",
+     "label": "Mix",
+     "type": "select",
+     "optionsFrom": {
+      "module": "mixDesigns",
+      "valueKey": "mix_id"
+     }
+    },
+    {
+     "key": "cubic_yards",
+     "label": "Cubic Yards",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "slump_in",
+     "label": "Slump (in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "air_pct",
+     "label": "Air (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "concrete_temp_f",
+     "label": "Concrete Temp (F)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "ambient_temp_f",
+     "label": "Ambient Temp (F)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "unit_weight",
+     "label": "Unit Weight (pcf)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "ticket_nos",
+     "label": "Truck Tickets"
+    },
+    {
+     "hideInTable": true,
+     "key": "cylinder_set",
+     "label": "Cylinder Set No."
+    },
+    {
+     "hideInTable": true,
+     "key": "curing",
+     "label": "Curing Method"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Accepted as noted",
+      "Rejected",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "cylinders": {
+   "label": "Cylinder Breaks",
+   "cols": [
+    {
+     "key": "cylinder_set",
+     "label": "Set No."
+    },
+    {
+     "key": "pour_ref",
+     "label": "Pour",
+     "type": "select",
+     "optionsFrom": {
+      "module": "placements",
+      "valueKey": "pour_id"
+     }
+    },
+    {
+     "key": "age_days",
+     "label": "Age (days)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "break_date",
+     "label": "Break Date",
+     "type": "date"
+    },
+    {
+     "key": "strength_psi",
+     "label": "Strength (psi)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "required_psi",
+     "label": "Required (psi)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "lab",
+     "label": "Lab",
+     "hideInTable": true
+    },
+    {
+     "key": "report",
+     "label": "Lab Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "aggregateBase": {
+   "label": "Aggregate Base",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location / Station"
+    },
+    {
+     "key": "material",
+     "label": "Material / Spec"
+    },
+    {
+     "key": "thickness_in",
+     "label": "Thickness (in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "gradation",
+     "label": "Gradation Test"
+    },
+    {
+     "key": "density_test",
+     "label": "Density Test No."
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    }
+   ]
+  },
+  "asphaltMix": {
+   "label": "Asphalt Mix Designs (JMF)",
+   "cols": [
+    {
+     "key": "jmf_no",
+     "label": "JMF No."
+    },
+    {
+     "key": "plant",
+     "label": "Plant"
+    },
+    {
+     "key": "mix_type",
+     "label": "Mix Type",
+     "type": "select",
+     "options": [
+      "",
+      "Surface",
+      "Intermediate",
+      "Base",
+      "SMA",
+      "Warm mix"
+     ]
+    },
+    {
+     "key": "binder",
+     "label": "Binder (PG)"
+    },
+    {
+     "key": "binder_pct",
+     "label": "Binder (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "target_voids",
+     "label": "Target Air Voids (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Submitted",
+      "Approved",
+      "Rejected"
+     ]
+    },
+    {
+     "key": "submittal",
+     "label": "Submittal",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "paving": {
+   "label": "Paving",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location / Station Limits"
+    },
+    {
+     "key": "jmf_ref",
+     "label": "JMF",
+     "type": "select",
+     "optionsFrom": {
+      "module": "asphaltMix",
+      "valueKey": "jmf_no"
+     }
+    },
+    {
+     "key": "lift",
+     "label": "Lift"
+    },
+    {
+     "key": "tons",
+     "label": "Tons",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "mat_temp_f",
+     "label": "Mat Temp (F)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "thickness_in",
+     "label": "Thickness (in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "ambient_temp_f",
+     "label": "Ambient (F)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "tack",
+     "label": "Tack Coat Rate"
+    },
+    {
+     "hideInTable": true,
+     "key": "rolling_pattern",
+     "label": "Rolling Pattern"
+    },
+    {
+     "hideInTable": true,
+     "key": "smoothness",
+     "label": "Smoothness (IRI / straightedge)"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Accepted as noted",
+      "Rejected",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    }
+   ]
+  },
+  "densityCores": {
+   "label": "Density & Cores",
+   "cols": [
+    {
+     "key": "core_no",
+     "label": "Core No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location / Station"
+    },
+    {
+     "key": "thickness_in",
+     "label": "Thickness (in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "density_pct",
+     "label": "Density (% Gmm)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "required_pct",
+     "label": "Required (%)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass after rework",
+      "Pending"
+     ]
+    },
+    {
+     "key": "report",
+     "label": "Lab Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "trafficControl": {
+   "label": "Traffic Control (MOT)",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "plan_ref",
+     "label": "TCP / Standard"
+    },
+    {
+     "key": "devices",
+     "label": "Devices & Signs",
+     "type": "select",
+     "options": [
+      "",
+      "Compliant",
+      "Deficient"
+     ]
+    },
+    {
+     "key": "flaggers",
+     "label": "Flaggers",
+     "type": "select",
+     "options": [
+      "",
+      "N/A",
+      "Certified",
+      "Deficient"
+     ]
+    },
+    {
+     "key": "deficiencies",
+     "label": "Deficiencies"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Compliant",
+      "Corrected",
+      "Not compliant"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "photo",
+     "label": "Photos / Report",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "piles": {
+   "label": "Driven Piles",
+   "cols": [
+    {
+     "key": "pile_no",
+     "label": "Pile No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "pile_type",
+     "label": "Type / Size"
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "tip_elev",
+     "label": "Tip Elev.",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "hammer",
+     "label": "Hammer"
+    },
+    {
+     "key": "final_blows",
+     "label": "Final Set (blows/in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "required_bearing",
+     "label": "Required Capacity (k)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "pda",
+     "label": "PDA / Dynamic Test"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Accepted as noted",
+      "Rejected",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    }
+   ]
+  },
+  "drilledShafts": {
+   "label": "Drilled Shafts / Piers",
+   "cols": [
+    {
+     "key": "shaft_no",
+     "label": "Shaft No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "diameter_in",
+     "label": "Diameter (in)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "depth_ft",
+     "label": "Depth (ft)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "bearing_stratum",
+     "label": "Bearing Stratum"
+    },
+    {
+     "key": "bottom_clean",
+     "label": "Bottom Cleanliness",
+     "type": "select",
+     "options": [
+      "",
+      "Acceptable",
+      "Re-cleaned",
+      "Not acceptable"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "casing",
+     "label": "Casing",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Temporary",
+      "Permanent"
+     ]
+    },
+    {
+     "hideInTable": true,
+     "key": "concrete_cy",
+     "label": "Concrete (CY)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "hideInTable": true,
+     "key": "cage",
+     "label": "Reinforcing Cage"
+    },
+    {
+     "hideInTable": true,
+     "key": "csl",
+     "label": "CSL / Integrity Test"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Accepted as noted",
+      "Rejected",
+      "Pending"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    }
+   ]
+  },
+  "swppp": {
+   "label": "SWPPP",
+   "icon": "ic-droplet",
+   "cols": [
+    {
+     "key": "section",
+     "label": "Section",
+     "type": "select",
+     "options": [
+      "",
+      "Site Description",
+      "Site Map",
+      "Receiving Waters",
+      "Soil / Slope",
+      "Sequence of Work",
+      "BMP Narrative",
+      "Spill Response",
+      "Inspection Procedure",
+      "Amendment"
+     ]
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "content",
+     "label": "Detail",
+     "type": "textarea"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "revision_date",
+     "label": "Revision Date",
+     "type": "date"
+    },
+    {
+     "key": "reason",
+     "label": "Reason for Change",
+     "hideInTable": true
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "bmps": {
+   "label": "BMPs",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "bmp_type",
+     "label": "Control",
+     "type": "select",
+     "options": [
+      "",
+      "Silt Fence",
+      "Sediment Basin",
+      "Rock Construction Entrance",
+      "Concrete Washout",
+      "Inlet Protection",
+      "Check Dam",
+      "Erosion Blanket",
+      "Hydroseed / Mulch",
+      "Diversion Berm",
+      "Dewatering Filter",
+      "Other"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "installed_date",
+     "label": "Installed",
+     "type": "date"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity / Length"
+    },
+    {
+     "key": "condition",
+     "label": "Condition",
+     "type": "select",
+     "options": [
+      "",
+      "Effective",
+      "Needs Maintenance",
+      "Failed",
+      "Removed"
+     ]
+    },
+    {
+     "key": "last_inspected",
+     "label": "Last Inspected",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "Fasteners",
+      "Gaskets",
+      "Flanges",
+      "45 Degree Ell",
+      "90 Degree Ell",
+      "TEE",
+      "Reducers",
+      "Olet",
+      "Nipples",
+      "Valves",
+      "Plugs",
+      "Closure",
+      "Seamless Pipe",
+      "Line Pipe",
+      "Misc",
+      "Packing Slips",
+      "Bill of Lading",
+      "Equipment"
+     ]
+    },
+    {
+     "key": "heat_number",
+     "label": "Heat Number"
+    },
+    {
+     "key": "mtr_ref",
+     "label": "MTR Ref"
+    },
+    {
+     "key": "asbuilt_ref",
+     "label": "Drawing / Iso / Asbuilt",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "material_type",
+     "label": "Material Type"
+    },
+    {
+     "key": "grade",
+     "label": "Grade"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "transfer_from",
+     "label": "Transfer From"
+    },
+    {
+     "key": "transfer_to",
+     "label": "Transfer To"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Installed",
+      "Commissioned"
+     ]
+    },
+    {
+     "key": "date_received",
+     "label": "Date Received",
+     "type": "date"
+    },
+    {
+     "key": "bill_of_lading",
+     "label": "Bill of Lading",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial"
+    },
+    {
+     "key": "date_issued",
+     "label": "Date Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature"
+    },
+    {
+     "key": "cal_file",
+     "label": "Calibration Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR #"
+    },
+    {
+     "key": "ncr_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Material",
+      "Procedure",
+      "Documentation",
+      "Coating",
+      "Other"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "root_cause",
+     "label": "Root Cause",
+     "type": "textarea"
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea"
+    },
+    {
+     "key": "opened",
+     "label": "Opened",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Review",
+      "Closed"
+     ]
+    },
+    {
+     "key": "originated_by",
+     "label": "Originated By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Spec Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "item_no",
+     "label": "Weld / Item No.",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "hideInTable": true,
+     "options": [
+      "",
+      "Use As Is",
+      "Repair",
+      "Rework",
+      "Reject / Replace"
+     ]
+    },
+    {
+     "key": "date_closed",
+     "label": "Date Closed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_by",
+     "label": "Verified By",
+     "hideInTable": true
+    },
+    {
+     "key": "quantity_affected",
+     "label": "Quantity Affected",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_clause",
+     "label": "Spec / Clause Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "cost_impact",
+     "label": "Cost Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "preventive_action",
+     "label": "Preventive Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "client_notified",
+     "label": "Client Notified / Date",
+     "hideInTable": true
+    },
+    {
+     "key": "reinspection_ref",
+     "label": "Re-inspection / NDE Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "attachment",
+     "label": "Photo/Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-search",
+   "cols": [
+    {
+     "key": "observation_no",
+     "label": "Observation #",
+     "readonly": true
+    },
+    {
+     "key": "obs_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "observer",
+     "label": "Observed By"
+    },
+    {
+     "key": "area",
+     "label": "Area / Location"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Welding",
+      "Coating",
+      "Civil/Structural",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Materials",
+      "Safety",
+      "Housekeeping",
+      "Documentation",
+      "Other"
+     ]
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "",
+      "Positive Observation",
+      "Improvement Opportunity",
+      "Concern"
+     ]
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "textarea"
+    },
+    {
+     "key": "action",
+     "label": "Action Required",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Monitor",
+      "Corrective Action Requested"
+     ]
+    },
+    {
+     "key": "related_record",
+     "label": "Related Record",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo / Attachment",
+     "type": "file",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "Closed"
+     ]
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI #",
+     "readonly": true
+    },
+    {
+     "key": "contractor_sending",
+     "label": "Contractor Sending RFI"
+    },
+    {
+     "key": "rfi_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "rfi_time",
+     "label": "Time"
+    },
+    {
+     "key": "contractor_pm",
+     "label": "Contractor Project Manager"
+    },
+    {
+     "key": "rfi_to",
+     "label": "To"
+    },
+    {
+     "key": "rfi_from",
+     "label": "From"
+    },
+    {
+     "key": "subject",
+     "label": "Request for Information",
+     "type": "select",
+     "options": [
+      "Civil",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Survey",
+      "Safety"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description of RFI",
+     "type": "textarea"
+    },
+    {
+     "key": "doc_ref_number",
+     "label": "Document Reference Number"
+    },
+    {
+     "key": "page_number",
+     "label": "Page Number"
+    },
+    {
+     "key": "scheduling_conflict",
+     "label": "Scheduling Conflict?",
+     "type": "checkbox"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "response_required_by",
+     "label": "Response Required By",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule / Cost Impact",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "response",
+     "label": "Response",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "answer_file",
+     "label": "Answer/Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "item_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil/Structural",
+      "Documentation",
+      "Safety",
+      "Other"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "date_identified",
+     "label": "Date Identified",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In-Service",
+      "Completed",
+      "Information Needed",
+      "Signed Off"
+     ]
+    },
+    {
+     "key": "completed_by",
+     "label": "Completed By"
+    },
+    {
+     "key": "completed_date",
+     "label": "Completed Date",
+     "type": "date"
+    }
+   ]
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "raised_date",
+     "label": "Raised",
+     "type": "date"
+    },
+    {
+     "key": "target_tab",
+     "label": "Tab / Section",
+     "type": "select",
+     "optionsFrom": {
+      "tabs": true
+     }
+    },
+    {
+     "key": "reference",
+     "label": "Record / Reference"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Blocking",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "finding",
+     "label": "Finding",
+     "type": "textarea"
+    },
+    {
+     "key": "required_action",
+     "label": "Action Required",
+     "type": "textarea"
+    },
+    {
+     "key": "due_date",
+     "label": "Due",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "In Progress",
+      "Corrected",
+      "Verified",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "corrected_by",
+     "label": "Corrected By",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_date",
+     "label": "Verified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evidence_file",
+     "label": "Evidence",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "dailyReports": {
+   "label": "Daily Reports",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "report_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "General / Daily",
+      "Welding",
+      "Mechanical",
+      "Millwright",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil",
+      "Pipeline / Right-of-Way",
+      "NDE",
+      "Safety",
+      "Environmental",
+      "Survey",
+      "Other"
+     ]
+    },
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "shift",
+     "label": "Shift",
+     "type": "select",
+     "options": [
+      "",
+      "Day",
+      "Night"
+     ]
+    },
+    {
+     "key": "crew_size",
+     "label": "Crew Size",
+     "type": "number"
+    },
+    {
+     "key": "hours_worked",
+     "label": "Man-Hours"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "area",
+     "label": "Area / Station"
+    },
+    {
+     "key": "work_performed",
+     "label": "Work Performed",
+     "type": "textarea"
+    },
+    {
+     "key": "equipment_on_site",
+     "label": "Equipment On Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "delays",
+     "label": "Delays / Downtime",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_notes",
+     "label": "Safety Notes / Incidents",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "visitors",
+     "label": "Visitors",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Signed Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info",
+   "cols": [
+    {
+     "key": "log_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "obs_time",
+     "label": "Observation Time"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "type": "select",
+     "options": [
+      "Measured on site",
+      "NWS station",
+      "Manual entry"
+     ]
+    },
+    {
+     "key": "station",
+     "label": "Station / Instrument"
+    },
+    {
+     "key": "air_temp_f",
+     "label": "Air Temp (F)"
+    },
+    {
+     "key": "surface_temp_f",
+     "label": "Surface Temp (F)"
+    },
+    {
+     "key": "dew_point_f",
+     "label": "Dew Point (F)"
+    },
+    {
+     "key": "dp_spread_f",
+     "label": "Surface Above Dew Point (F)"
+    },
+    {
+     "key": "humidity_pct",
+     "label": "Relative Humidity (%)"
+    },
+    {
+     "key": "wind_mph",
+     "label": "Wind (mph)"
+    },
+    {
+     "key": "wind_dir",
+     "label": "Wind Direction"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions"
+    },
+    {
+     "key": "precip_in",
+     "label": "Precipitation (in)"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "affected_work",
+     "label": "Work Affected",
+     "type": "select",
+     "options": [
+      "None",
+      "Coating",
+      "Welding",
+      "NDE",
+      "Pressure testing",
+      "Multiple disciplines"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "record_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "JSA",
+      "Hot Work Permit",
+      "Confined Space Entry Permit",
+      "Critical Lift Plan",
+      "Bell Hole Report",
+      "Toolbox Talk",
+      "Stand Down",
+      "Near Miss",
+      "Incident",
+      "Daily Report",
+      "Other"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "safety_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  }
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info",
+    "documents",
+    "contacts",
+    "permits",
+    "oneCalls",
+    "subcontractors",
+    "drawings"
+   ]
+  },
+  {
+   "label": "Earthwork",
+   "tabs": [
+    "proctors",
+    "fieldDensity",
+    "proofRolls",
+    "excavations",
+    "surveyLayout"
+   ]
+  },
+  {
+   "label": "Underground Utilities",
+   "tabs": [
+    "pipeInstall",
+    "utilityStructures",
+    "utilityTests"
+   ]
+  },
+  {
+   "label": "Concrete",
+   "tabs": [
+    "mixDesigns",
+    "prePour",
+    "placements"
+   ]
+  },
+  {
+   "label": "Paving & Roadwork",
+   "tabs": [
+    "aggregateBase",
+    "asphaltMix",
+    "paving",
+    "densityCores",
+    "trafficControl"
+   ]
+  },
+  {
+   "label": "Foundations",
+   "tabs": [
+    "piles",
+    "drilledShafts"
+   ]
+  },
+  {
+   "label": "Environmental",
+   "tabs": [
+    "swppp",
+    "bmps"
+   ]
+  },
+  {
+   "label": "Materials & Equipment",
+   "tabs": [
+    "materials",
+    "equipment",
+    "calibrations"
+   ]
+  },
+  {
+   "label": "Quality Assurance",
+   "tabs": [
+    "ncrs",
+    "observations",
+    "rfi",
+    "punchList",
+    "auditorPunch"
+   ]
+  },
+  {
+   "label": "Field Data",
+   "tabs": [
+    "dailyReports",
+    "weather",
+    "safety"
+   ]
+  },
+  {
+   "label": "Closeout",
+   "tabs": [
+    "forms",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "info": {
+   "label": "Project Information"
+  },
+  "forms": {
+   "label": "Blank Forms"
+  },
+  "turnover": {
+   "label": "Turnover"
+  },
+  "documents": {
+   "label": "Client Specs & Procedures"
+  },
+  "contacts": {
+   "label": "Contact List"
+  },
+  "permits": {
+   "label": "Permits"
+  },
+  "oneCalls": {
+   "label": "One-Calls"
+  },
+  "subcontractors": {
+   "label": "Subcontractors"
+  },
+  "drawings": {
+   "label": "DWG Files"
+  },
+  "proctors": {
+   "label": "Proctors"
+  },
+  "fieldDensity": {
+   "label": "Field Density Tests"
+  },
+  "proofRolls": {
+   "label": "Proof Rolls"
+  },
+  "excavations": {
+   "label": "Excavation Inspections"
+  },
+  "surveyLayout": {
+   "label": "Survey & Layout"
+  },
+  "pipeInstall": {
+   "label": "Pipe Installation"
+  },
+  "utilityStructures": {
+   "label": "Manholes & Structures"
+  },
+  "utilityTests": {
+   "label": "Utility Tests"
+  },
+  "mixDesigns": {
+   "label": "Concrete Mix Designs"
+  },
+  "prePour": {
+   "label": "Pre-Pour Inspections"
+  },
+  "placements": {
+   "label": "Concrete Placements"
+  },
+  "cylinders": {
+   "label": "Cylinder Breaks"
+  },
+  "aggregateBase": {
+   "label": "Aggregate Base"
+  },
+  "asphaltMix": {
+   "label": "Asphalt Mix Designs (JMF)"
+  },
+  "paving": {
+   "label": "Paving"
+  },
+  "densityCores": {
+   "label": "Density & Cores"
+  },
+  "trafficControl": {
+   "label": "Traffic Control (MOT)"
+  },
+  "piles": {
+   "label": "Driven Piles"
+  },
+  "drilledShafts": {
+   "label": "Drilled Shafts / Piers"
+  },
+  "swppp": {
+   "label": "SWPPP"
+  },
+  "bmps": {
+   "label": "BMPs"
+  },
+  "materials": {
+   "label": "Materials"
+  },
+  "equipment": {
+   "label": "Equipment"
+  },
+  "calibrations": {
+   "label": "Calibrations"
+  },
+  "ncrs": {
+   "label": "NCR"
+  },
+  "observations": {
+   "label": "Observations"
+  },
+  "rfi": {
+   "label": "RFI"
+  },
+  "punchList": {
+   "label": "Punch List"
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List"
+  },
+  "dailyReports": {
+   "label": "Daily Reports"
+  },
+  "weather": {
+   "label": "Weather"
+  },
+  "safety": {
+   "label": "Safety"
+  }
+ },
+ "TAB_DESCRIPTIONS": {
+  "documents": "Procedures, PQRs, and other paperwork on file",
+  "contacts": "Client reps, inspectors and service companies on this job, with after-hours numbers",
+  "permits": "Local, county, state, and federal permits on file",
+  "oneCalls": "811/One-Call tickets with start and expiration tracking",
+  "subcontractors": "Subcontractor documentation for this project",
+  "drawings": "Drawing register — open any sheet to redline it",
+  "proctors": "Moisture-density relationships each field test is measured against",
+  "fieldDensity": "Every compaction test by location and lift, against its proctor and the required percentage",
+  "proofRolls": "Subgrade proof rolls and what was done where it moved",
+  "excavations": "Daily competent-person excavation checks",
+  "surveyLayout": "Control, staking, grade checks and as-built verification",
+  "pipeInstall": "Storm, sanitary, water and other pipe runs as laid",
+  "utilityStructures": "Manholes, inlets, vaults and boxes with rims and inverts",
+  "utilityTests": "Pressure, air, mandrel, vacuum, CCTV and bacteriological tests by run",
+  "mixDesigns": "Approved concrete mixes",
+  "prePour": "Forms, steel, embeds and subgrade checked before each pour",
+  "placements": "Every pour with its field tests and tickets",
+  "cylinders": "Compressive strength breaks by set and age",
+  "aggregateBase": "Base course thickness, gradation and density",
+  "asphaltMix": "Job mix formulas",
+  "paving": "Asphalt placement by lift: tons, temperatures, thickness",
+  "densityCores": "In-place density by core",
+  "trafficControl": "Work-zone traffic control inspections",
+  "piles": "Driving records and final set",
+  "drilledShafts": "Shaft excavation, cleanliness, concrete and integrity",
+  "swppp": "The stormwater plan itself - sections, revisions, and why each change was made",
+  "bmps": "Erosion and sediment controls on the ground, where they are and what condition they are in",
+  "materials": "Heat number and mill test report traceability, by material category",
+  "equipment": "Major equipment — vessels, compressors, tanks — with bill of lading and photos",
+  "calibrations": "Calibration records for test and measurement equipment used on this project",
+  "ncrs": "Defects, root cause, and corrective action",
+  "observations": "General QC walk-down notes — what was seen, where, and whether it needs chasing",
+  "rfi": "Requests for information logged, printed, and tracked to a response",
+  "punchList": "Outstanding punch list items by type, location, and status",
+  "auditorPunch": "What the reviewer found missing or wrong, worked by the crew and signed off by the reviewer",
+  "dailyReports": "One report per crew per day, filed by discipline - welding, coating, electrical and the rest",
+  "weather": "Daily site conditions for coating and welding windows - pulled from the nearest NWS station or typed in from your own instruments",
+  "safety": "JSAs, hot work, confined space and critical lift permits, bell hole reports, stand downs, near misses, and daily safety reports for this project",
+  "info": "Job details, scope, team and access",
+  "forms": "Fillable, signable forms for this module",
+  "turnover": "The turnover book these records compile into"
+ },
+ "NESTED_TABS": {
+  "placements": [
+   "cylinders"
+  ]
+ },
+ "JB_SECTION_ORDER": [
+  [
+   "documents",
+   "Client Specs & Procedures"
+  ],
+  [
+   "contacts",
+   "Contact List"
+  ],
+  [
+   "permits",
+   "Permits"
+  ],
+  [
+   "oneCalls",
+   "One-Calls"
+  ],
+  [
+   "subcontractors",
+   "Subcontractors"
+  ],
+  [
+   "drawings",
+   "DWG Files"
+  ],
+  [
+   "proctors",
+   "Proctors"
+  ],
+  [
+   "fieldDensity",
+   "Field Density Tests"
+  ],
+  [
+   "proofRolls",
+   "Proof Rolls"
+  ],
+  [
+   "excavations",
+   "Excavation Inspections"
+  ],
+  [
+   "surveyLayout",
+   "Survey & Layout"
+  ],
+  [
+   "pipeInstall",
+   "Pipe Installation"
+  ],
+  [
+   "utilityStructures",
+   "Manholes & Structures"
+  ],
+  [
+   "utilityTests",
+   "Utility Tests"
+  ],
+  [
+   "mixDesigns",
+   "Concrete Mix Designs"
+  ],
+  [
+   "prePour",
+   "Pre-Pour Inspections"
+  ],
+  [
+   "placements",
+   "Concrete Placements"
+  ],
+  [
+   "cylinders",
+   "Cylinder Breaks"
+  ],
+  [
+   "aggregateBase",
+   "Aggregate Base"
+  ],
+  [
+   "asphaltMix",
+   "Asphalt Mix Designs (JMF)"
+  ],
+  [
+   "paving",
+   "Paving"
+  ],
+  [
+   "densityCores",
+   "Density & Cores"
+  ],
+  [
+   "trafficControl",
+   "Traffic Control (MOT)"
+  ],
+  [
+   "piles",
+   "Driven Piles"
+  ],
+  [
+   "drilledShafts",
+   "Drilled Shafts / Piers"
+  ],
+  [
+   "swppp",
+   "SWPPP"
+  ],
+  [
+   "bmps",
+   "BMPs"
+  ],
+  [
+   "materials",
+   "Materials"
+  ],
+  [
+   "equipment",
+   "Equipment"
+  ],
+  [
+   "calibrations",
+   "Calibrations"
+  ],
+  [
+   "ncrs",
+   "NCR"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "rfi",
+   "RFI"
+  ],
+  [
+   "punchList",
+   "Punch List"
+  ],
+  [
+   "auditorPunch",
+   "Auditor Punch List"
+  ],
+  [
+   "dailyReports",
+   "Daily Reports"
+  ],
+  [
+   "weather",
+   "Weather"
+  ],
+  [
+   "safety",
+   "Safety"
+  ]
+ ]
+}

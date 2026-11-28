@@ -1,6 +1,6 @@
 {
  "module": "electrical_qc",
- "source": "Sparky QC",
+ "source": "Electrical QC",
  "synced_at": "2026-11-28",
  "MODULE_CONFIG": {
   "contracts": {
@@ -5752,5 +5752,6 @@
    "weather",
    "Weather"
   ]
- ]
+ ],
+ "SPECIAL": {}
 }

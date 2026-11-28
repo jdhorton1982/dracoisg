@@ -10,7 +10,7 @@ import { useAuth } from '../lib/auth';
 import { download } from '../lib/exports';
 import { Modal } from '../components/PmParts';
 import {
-  ISO_MATCH, QC_MODULES, SPECIAL_TABS, display, formGroups, optionsFor, recordTitle, tableCols, toCsv, uploadQcFile,
+  ISO_MATCH, QC_MODULES, specialTab, display, formGroups, optionsFor, recordTitle, tableCols, toCsv, uploadQcFile,
   type QcCol, type QcConfig, type QcFile, type QcRecord, type QcTab,
 } from '../lib/qc';
 
@@ -61,7 +61,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   const tabs = cfg?.MODULE_CONFIG ?? {};
   // No tab picked (or one this module doesn't have): open the first record tab.
   useEffect(() => {
-    if (!cfg || !pid || cfg.MODULE_CONFIG[tab] || SPECIAL_TABS[tab]) return;
+    if (!cfg || !pid || cfg.MODULE_CONFIG[tab] || specialTab(cfg, tab)) return;
     const first = cfg.TAB_GROUPS.flatMap((g) => g.tabs).find((k) => cfg.MODULE_CONFIG[k] && !cfg.MODULE_CONFIG[k].adminOnly);
     if (first) setParams({ p: pid, t: first }, { replace: true });
   }, [cfg, pid, tab]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -87,7 +87,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
 
   if (!meta) return <div className="pm"><p className="error">Unknown module.</p></div>;
   if (!cfg) return <div className="pm muted">Loading {meta.name}…</div>;
-  const special = SPECIAL_TABS[tab];
+  const special = specialTab(cfg, tab);
   return (
     <div className="qc">
       <header className="pm-head">
@@ -101,17 +101,17 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
         <nav className="qc-nav" aria-label={`${meta.name} tabs`}>
           {cfg.TAB_GROUPS.map((g) => (
             <div key={g.label} className="qc-group"><span className="qc-group__h">{g.label}</span>
-              {g.tabs.filter((k) => tabs[k] || SPECIAL_TABS[k]).filter((k) => manager || !tabs[k]?.adminOnly).map((k) => (
+              {g.tabs.filter((k) => tabs[k] || specialTab(cfg, k)).filter((k) => manager || !tabs[k]?.adminOnly).map((k) => (
                 <div key={k}>
                   <button className={`qc-tab ${tab === k ? 'on' : ''}`} onClick={() => go(k)}>
-                    <span>{tabs[k]?.label ?? SPECIAL_TABS[k]?.label ?? cfg.TAB_META[k]?.label}</span>{counts[k] ? <em>{counts[k]}</em> : null}</button>
+                    <span>{tabs[k]?.label ?? specialTab(cfg, k)?.label ?? cfg.TAB_META[k]?.label}</span>{counts[k] ? <em>{counts[k]}</em> : null}</button>
                   {(cfg.NESTED_TABS[k] ?? []).filter((c) => tabs[c] && (manager || !tabs[c].adminOnly)).map((c) => (
                     <button key={c} className={`qc-tab qc-tab--sub ${tab === c ? 'on' : ''}`} onClick={() => go(c)}><span>{tabs[c].label}</span>{counts[c] ? <em>{counts[c]}</em> : null}</button>))}
                 </div>))}
             </div>))}
         </nav>
         <main className="qc-main">
-          {special && !t && <SpecialTab k={tab} orgId={orgId} pid={pid} moduleKey={moduleKey} />}
+          {special && !t && <SpecialTab k={tab} s={special} orgId={orgId} pid={pid} moduleKey={moduleKey} />}
           {t && <>
             <div className="row between qc-tabhead">
               <div><h2 className="pm-h2" style={{ margin: 0 }}>{childOf[tab] && <><button className="linklike muted" onClick={() => go(childOf[tab])}>{tabs[childOf[tab]]?.label}</button> › </>}{t.label}</h2>
@@ -149,8 +149,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   );
 }
 
-function SpecialTab({ k, orgId, pid, moduleKey }: { k: string; orgId: string; pid: string; moduleKey: string }) {
-  const s = SPECIAL_TABS[k];
+function SpecialTab({ s, orgId, pid, moduleKey }: { k: string; s: { label: string; where: string }; orgId: string; pid: string; moduleKey: string }) {
   return (
     <div className="card stack">
       <h2 style={{ margin: 0 }}>{s.label}</h2>
