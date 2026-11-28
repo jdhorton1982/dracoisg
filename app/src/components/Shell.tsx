@@ -4,14 +4,16 @@ import { useAuth } from '../lib/auth';
 import { useOrg } from '../lib/org';
 import { appIcon } from '../lib/apps';
 import { COMPANY_AREAS } from '../lib/industries';
+import { useChat } from '../lib/chat';
+import { StatusMenu } from '../pages/Chat';
 import { getTheme, setTheme, nextTheme, THEMES, type Theme } from '../lib/theme';
 
 /** Draco AppShell (design system: AppShell) — Control Rail, top bar, work area. */
 /** A plain rail link. Its two-letter badge only shows when the rail is collapsed to icons. */
-function Item({ to, end, label }: { to: string; end?: boolean; label: string }) {
+function Item({ to, end, label, count }: { to: string; end?: boolean; label: string; count?: number }) {
   const w = label.split(/[\s&]+/).filter(Boolean);
   const short = (w.length > 1 ? w[0]![0]! + w[1]![0]! : label.slice(0, 2)).toUpperCase();
-  return <NavLink to={to} end={end} className="dr-side__item" title={label}><span className="dr-appicon rail-ic" aria-hidden="true">{short}</span><span className="rail-text">{label}</span></NavLink>;
+  return <NavLink to={to} end={end} className="dr-side__item" title={label}><span className="dr-appicon rail-ic" aria-hidden="true">{short}</span><span className="rail-text">{label}</span>{!!count && <span className="chat-count" aria-label={`${count} unread`}>{count > 99 ? '99+' : count}</span>}</NavLink>;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -19,6 +21,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { orgs, current, modules, platformAdmin, setCurrent } = useOrg();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const chat = useChat();
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [menuOpen, setMenuOpen] = useState(false);
   // Desktop: the rail can be put away for more room. Remembered on this device.
@@ -39,6 +42,7 @@ export function Shell({ children }: { children: ReactNode }) {
     : pathname.startsWith('/orgs') ? 'Organizations'
     : pathname.startsWith('/admin') ? 'Platform admin'
     : section === 'm' ? (modules.find((m) => m.module_key === pathname.split('/')[4])?.name ?? 'Module')
+    : section === 'chat' ? 'Messages'
     : section === 'modules' ? (isAdmin ? 'Plan & modules' : 'Modules')
     : section?.replace(/^\w/, (c) => c.toUpperCase()) ?? '';
 
@@ -74,6 +78,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {current && (
           <nav id="rail-nav" className={`rail-nav ${menuOpen ? 'open' : ''}`} aria-label="Your modules">
             <Item to="/" end label="Dashboard" />
+            <Item to={`${base}/chat`} label="Messages" count={chat.unread} />
             <Item to={`${base}/rollup`} label="Daily roll-up" />
             <Item to={`${base}/projects`} label="Projects" />
             <Item to={`${base}/forms?m=safety`} label="Safety" />
@@ -136,6 +141,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </button>
         <span className="dr-app__crumbs">{current?.org_name ?? 'Draco'} / <b>{crumb}</b></span>
         <span className="dr-app__spacer" />
+        {current && <StatusMenu />}
         <details className="user-menu">
           <summary aria-label="Account menu">
             <span className="muted small hide-sm">{email}</span>

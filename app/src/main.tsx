@@ -6,6 +6,7 @@ import { OrgProvider, useOrg } from './lib/org';
 import { applyTheme } from './lib/theme';
 import { applySavedBrand } from './lib/brand';
 import { Shell } from './components/Shell';
+import { ChatProvider } from './lib/chat';
 import { SignIn } from './pages/SignIn';
 import { MfaVerify } from './pages/MfaVerify';
 import { Security } from './pages/Security';
@@ -31,7 +32,7 @@ function SignedIn() {
   }
   const anyOpen = orgs.some((o) => o.accessible);
   return (
-    <Shell>
+    <ChatProvider><Shell>
       <Routes>
         <Route path="/" element={anyOpen ? <Dashboard /> : <Navigate to="/orgs" replace />} />
         <Route path="/orgs" element={<Home />} />
@@ -41,7 +42,7 @@ function SignedIn() {
         <Route path="/org/:orgId/*" element={<OrgPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Shell>
+    </Shell></ChatProvider>
   );
 }
 

@@ -14,6 +14,7 @@ import { useOrg } from '../lib/org';
 import { Projects } from './Projects';
 import { Connections } from './Connections';
 import { FormsPage } from './Forms';
+import { ChatPage } from './Chat';
 
 interface Org {
   id: string; name: string; slug: string; plan_type: string;
@@ -59,6 +60,10 @@ export function OrgPage() {
   if (/^\/org\/[^/]+\/forms(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="forms" element={<FormsPage orgId={org.id} orgName={org.name} projectId={null} projectLabel={null} myRole={myRole}
       header={<header className="pm-head"><div><span className="pm-crumb">{org.name}</span><h1>Forms &amp; Safety</h1></div></header>} />} /></Routes></div>;
+  }
+  if (/^\/org\/[^/]+\/chat(\/|$)/.test(location.pathname)) {
+    const el = <ChatPage orgId={org.id} orgName={org.name} myRole={myRole} />;
+    return <div className="page page--module page--chat"><Routes><Route path="chat" element={el} /><Route path="chat/:threadId" element={el} /></Routes></div>;
   }
   if (/^\/org\/[^/]+\/lab(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="lab" element={<LabResults orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;

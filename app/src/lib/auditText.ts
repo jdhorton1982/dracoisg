@@ -38,6 +38,8 @@ const ACTION: Record<string, string> = {
   'integration.connect_started': 'Connection started',
   'integration.disconnected': 'Connection removed',
   'audit.run': 'Project audit run',
+  'chat.text_started': 'Text message conversation started',
+  'chat.exported': 'Project chat downloaded',
   'audit.finding_accepted': 'Audit finding accepted as is',
   'audit.finding_open': 'Audit finding reopened',
   'audit.finding_cleared': 'Audit finding cleared',
