@@ -41,6 +41,7 @@ const ACTION: Record<string, string> = {
   'mcp.call': 'Assistant tool used',
   'estimate.document_read': 'Bid document read',
   'estimate.takeoff_submitted': 'Takeoff sent by assistant',
+  'form.sign_requested': 'Signature requested by email', 'form.signed_by_link': 'Form signed through an emailed link', 'form.emailed': 'Form emailed',
   'quality.manual_issued': 'Quality manual issued', 'quality.plan_issued': 'Project quality plan issued', 'quality.itp_approved': 'Inspection and test plan approved',
   'project.schedule_proposed': 'Schedule activities sent by assistant', 'project.schedule_accepted': 'Assistant\'s schedule activities added', 'project.schedule_dismissed': 'Assistant\'s schedule list dismissed',
   'project.submittals_proposed': 'Submittal register sent by assistant', 'project.submittals_accepted': 'Assistant\'s submittals created', 'project.submittals_dismissed': 'Assistant\'s submittal register dismissed',

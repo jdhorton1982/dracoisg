@@ -15,6 +15,7 @@ import { Dashboard } from './pages/Dashboard';
 import { Onboarding } from './pages/Onboarding';
 import { OAuthConsent } from './pages/OAuthConsent';
 import { LabUpload } from './pages/LabUpload';
+import { SignRequest } from './pages/SignRequest';
 import './styles.css';
 import { AdminConsole } from './pages/Admin';
 
@@ -58,7 +59,10 @@ function Gate() {
 // A testing lab's upload link: public, no sign-in, nothing else of Draco loads.
 const labToken = window.location.pathname.match(/^\/lab\/([0-9a-f]{64})\/?$/)?.[1];
 
-createRoot(document.getElementById('root')!).render(labToken ? <StrictMode><LabUpload token={labToken} /></StrictMode> : (
+// A signing link from a "please sign" email: public in the same way.
+const signToken = window.location.pathname.match(/^\/sign\/([0-9a-f]{64})\/?$/)?.[1];
+
+createRoot(document.getElementById('root')!).render(labToken ? <StrictMode><LabUpload token={labToken} /></StrictMode> : signToken ? <StrictMode><SignRequest token={signToken} /></StrictMode> : (
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>

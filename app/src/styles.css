@@ -811,3 +811,14 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .frm-multi { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 0; }
 .frm-multi .check { margin: 0; }
 .sh-grid input[readonly] { font-weight: 600; background: #f6f6f6; }
+
+/* ---------- Public signing page ---------- */
+.signpage { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; display: flex; flex-direction: column; gap: 16px; }
+.signpage__head h1 { margin: 2px 0 0; }
+.signpage__box { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.signpage__box h2 { margin: 0; } .signpage__box p { margin: 0; }
+.signpage__box .btn { align-self: flex-start; }
+.signpage__foot { text-align: center; }
+.frm-req { display: flex; flex-direction: column; gap: 6px; }
+.frm-req li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.signpage, .signpage h1, .signpage h2, .signpage p { font-family: var(--font-body, system-ui, sans-serif); }

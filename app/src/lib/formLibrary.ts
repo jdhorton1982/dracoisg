@@ -7,6 +7,8 @@
 
 import { QC_FORM_LIBRARY } from './formLibraryQc';
 import APP_FORMS from './formLibraryApps.json';
+import GW_FORMS from './formLibraryGw.json';
+import SECTION_FORMS from './formLibrarySections.json';
 
 export type FieldType = 'section' | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'passfail' | 'yesno' | 'picklist' | 'multi'
   | 'checkbox' | 'people' | 'table' | 'photo' | 'signature' | 'hold_point' | 'weld_number' | 'heat_number';
@@ -148,8 +150,10 @@ const SAFETY_FORMS: FormDef[] = [
 // The sheets carried over from the trade apps' own blank-form packs (generated from their
 // templates; see formLibraryApps.json). Where one covers the same record as an earlier Draco
 // form it takes that form's key, so plans and records that point at the key keep working.
+// formLibraryGw.json: the civil / building program forms (QA, CS, EL, ME, FC series).
+// formLibrarySections.json: one form per module section that had none, built from the section's own fields.
 const APP_KEYS = new Set((APP_FORMS as FormDef[]).map((f) => f.key));
-export const FORM_LIBRARY: FormDef[] = [...SAFETY_FORMS, ...QC_FORM_LIBRARY.filter((f) => !APP_KEYS.has(f.key)), ...(APP_FORMS as FormDef[])];
+export const FORM_LIBRARY: FormDef[] = [...SAFETY_FORMS, ...QC_FORM_LIBRARY.filter((f) => !APP_KEYS.has(f.key)), ...(APP_FORMS as FormDef[]), ...(GW_FORMS as FormDef[]), ...(SECTION_FORMS as FormDef[])];
 
 export const libraryFor = (module?: string) => FORM_LIBRARY.filter((f) => !module || f.module === module);
 export const libraryForm = (key: string) => FORM_LIBRARY.find((f) => f.key === key);

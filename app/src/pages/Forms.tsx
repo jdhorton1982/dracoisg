@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { libraryForm, type FormField } from '../lib/formLibrary';
+import { EMAIL_RE, MailNotSetUp, cancelSignRequest, createSignRequest, loadSignRequests, parseEmails, sendFormEmail, type SignRequest as SignReq } from '../lib/formMail';
 import { availableForms, evaluate, fixedRows, formPdf, blankFormPdf, formPackPdf, ticked, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
 import { QC_MODULES } from '../lib/qc';
@@ -263,6 +264,15 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
       else setMsg(`This browser can't open a share menu, so ${pdfName} was saved to your downloads.`);
     } catch (e) { setErr(errorText(e)); }
   }
+  // Signature requests sent by email, and the email box itself
+  const [mail, setMail] = useState<null | 'copy' | 'sign'>(null);
+  const [requests, setRequests] = useState<SignReq[]>([]);
+  const loadRequests = () => loadSignRequests(rec.id).then(setRequests, () => setRequests([]));
+  useEffect(() => { loadRequests(); }, [rec.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function refresh() {
+    const { data: row } = await supabase.from('form_records').select('*').eq('id', rec.id).maybeSingle();
+    if (row) setRec(row as FormRecord); loadRequests();
+  }
   async function voidIt() {
     const reason = window.prompt('Reason for voiding this form?'); if (!reason) return;
     const { data: row, error } = await supabase.rpc('void_form', { p_record: rec.id, p_reason: reason });
@@ -291,7 +301,8 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
           <button className="btn" onClick={preview}>{locked ? 'View PDF' : 'Preview PDF'}</button>
           <button className="btn" onClick={printPdf}>Print</button>
           <button className="btn" onClick={() => sharePdf(false)}>Share</button>
-          <button className="btn" onClick={() => sharePdf(true)}>Email</button>
+          <button className="btn" onClick={() => setMail('copy')}>Email</button>
+          {!locked && canWrite(myRole) && needSigs.length > 0 && <button className="btn" onClick={() => setMail('sign')}>Request signature</button>}
           {!locked && canWrite(myRole) && <button className="btn primary" onClick={lock} disabled={needSigs.length > 0 || !!ev.missing.length}
             title={needSigs.length ? `Needs: ${needSigs.map((f) => f.label).join(', ')}` : ''}>Lock and file</button>}
           {rec.status === 'locked' && rec.document_id && rec.project_id && <Link className="btn" to={`/org/${rec.org_id}/projects/${rec.project_id}/documents?open=${rec.document_id}`}>Open signed PDF</Link>}
@@ -301,6 +312,16 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
       </header>
       {err && <p className="error">{err}</p>}{msg && <p className="info">{msg}</p>}{saving && <p className="small muted">{saving}</p>}
       {rec.status === 'void' && <p className="warn-text">Void: {rec.void_reason}</p>}
+      {requests.some((q) => q.status !== 'cancelled') && (
+        <div className="card frm-req"><div className="row between"><b>Signature requests</b><button type="button" className="btn sm" onClick={refresh}>Refresh</button></div>
+          <ul>{requests.filter((q) => q.status !== 'cancelled').map((q) => (
+            <li key={q.id}><Status s={q.status === 'signed' ? 'Signed' : new Date(q.expires_at) < new Date() ? 'Expired' : 'Waiting'} />
+              <span><b>{q.field_label}</b>: {q.signer_name} ({q.signer_email})</span>
+              <span className="small muted">{q.status === 'signed' ? `signed ${new Date(q.signed_at ?? '').toLocaleString()}` : q.emailed_at ? `emailed ${new Date(q.emailed_at).toLocaleString()}` : 'link made, not emailed'}</span>
+              {q.status === 'pending' && canWrite(myRole) && <button type="button" className="link danger" onClick={() => cancelSignRequest(q.id).then(loadRequests, (e) => setErr(errorText(e)))}>Cancel</button>}</li>))}</ul>
+        </div>)}
+      {mail && <MailBox mode={mail} rec={rec} lines={needSigs} pdfBytes={pdfBytes} pdfName={pdfName} onClose={() => setMail(null)}
+        onSent={(m) => { setMail(null); setMsg(m); loadRequests(); }} onFallback={() => { setMail(null); sharePdf(true); }} />}
       {(ev.fails.length > 0 || ev.missing.length > 0) && !locked && (
         <div className="card frm-check">
           {ev.fails.length > 0 && <><b className="error">Outside acceptance</b><ul>{ev.fails.map((f) => <li key={f}>{f}</li>)}</ul></>}
@@ -375,6 +396,47 @@ export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign, ctx
         {canSign && <button type="button" className="btn sm" onClick={onSign}>{sig ? 'Sign again' : f.type === 'hold_point' ? 'Release' : 'Sign'}</button>}</div>);
     default: return <label className={cls}>{lab}<input value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)} />{help}</label>;
   }
+}
+
+/** Email a copy of the form, or ask someone outside Draco to sign one of its lines. */
+function MailBox({ mode, rec, lines, pdfBytes, pdfName, onClose, onSent, onFallback }: { mode: 'copy' | 'sign'; rec: FormRecord; lines: FormField[]; pdfBytes: () => Promise<Uint8Array<ArrayBuffer>>; pdfName: string;
+  onClose: () => void; onSent: (msg: string) => void; onFallback: () => void }) {
+  const [to, setTo] = useState(''); const [name, setName] = useState(''); const [field, setField] = useState(lines[0]?.id ?? ''); const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(''); const [err, setErr] = useState(''); const [link, setLink] = useState('');
+  const sign = mode === 'sign';
+  async function send(e: React.FormEvent) {
+    e.preventDefault(); setErr('');
+    const list = parseEmails(to); const badAddr = list.find((x) => !EMAIL_RE.test(x));
+    if (!list.length || badAddr) { setErr(badAddr ? `"${badAddr}" is not an email address.` : 'Enter an email address.'); return; }
+    if (sign && (list.length !== 1 || name.trim().length < 2 || !field)) { setErr('A signature request goes to one person: give their name and one email address.'); return; }
+    let made: { id: string; token: string; link: string } | null = null;
+    try {
+      setBusy('Building the PDF…'); const pdf = await pdfBytes();
+      if (sign) { setBusy('Making the signing link…'); made = await createSignRequest(rec.id, field, name.trim(), list[0]!, message.trim()); setLink(made.link); }
+      setBusy('Sending…');
+      await sendFormEmail({ record: rec.id, to: list, message: message.trim(), pdf, filename: pdfName, request: made?.id, token: made?.token });
+      onSent(sign ? `Signature request emailed to ${list[0]}. You will see it here when they sign.` : `Emailed to ${list.join(', ')}.`);
+    } catch (x) {
+      setBusy('');
+      if (x instanceof MailNotSetUp) { if (!sign) { onFallback(); return; }
+        setErr('Draco cannot send email yet (the mail service is not set up). The signing link below still works: copy it and send it to the signer yourself.'); return; }
+      setErr(errorText(x));
+    }
+  }
+  return (
+    <Modal title={sign ? 'Request a signature' : `Email ${rec.template_name} ${rec.number}`} onClose={onClose}>
+      <form className="pm-form" onSubmit={send}>
+        {sign && <label className="w12">Line to sign<select value={field} onChange={(e) => setField(e.target.value)}>{lines.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>}
+        {sign && <label className="w12">Signer's name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required /></label>}
+        <label className="w12">{sign ? "Signer's email" : 'To (separate several addresses with commas)'}<input type={sign ? 'email' : 'text'} value={to} onChange={(e) => setTo(e.target.value)} required autoComplete="email" /></label>
+        <label className="w12">Message (optional)<textarea rows={3} value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} /></label>
+        <p className="w12 small muted">{sign ? 'They get an email with a private link. It shows this form read-only and lets them sign that one line by typing their name; no Draco account needed. The link lasts 14 days. Changing the form afterwards clears signatures.'
+          : 'The form goes as a PDF attachment. Replies come to your email address.'}</p>
+        {link && <label className="w12">Signing link<input readOnly value={link} onFocus={(e) => e.target.select()} /></label>}
+        {err && <p className="w12 error">{err}</p>}
+        <div className="w12 row"><button className="btn primary" disabled={!!busy || (sign && !!link && !!err)}>{busy || (sign ? 'Send request' : 'Send')}</button><button type="button" className="btn" onClick={onClose}>{link ? 'Close' : 'Cancel'}</button></div>
+      </form>
+    </Modal>);
 }
 
 function SignBox({ f, defaultName, onClose, onSign }: { f: FormField; defaultName: string; onClose: () => void; onSign: (n: string) => void }) {
