@@ -5,6 +5,8 @@
 // practice (O2 19.5–23.5 %, LEL ≤ 10 %, H2S ≤ 10 ppm, CO ≤ 35 ppm); companies
 // with stricter site rules copy the form in Creator and change the limits.
 
+import { QC_FORM_LIBRARY } from './formLibraryQc';
+
 export type FieldType = 'section' | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'passfail' | 'yesno' | 'picklist'
   | 'checkbox' | 'people' | 'table' | 'photo' | 'signature' | 'hold_point' | 'weld_number' | 'heat_number';
 export interface FormField {
@@ -24,7 +26,7 @@ const gas = (p: string): FormField[] => [
   { id: `${p}_monitor`, type: 'text', label: 'Monitor ID / last bump test', width: 'half' },
 ];
 
-export const FORM_LIBRARY: FormDef[] = [
+const SAFETY_FORMS: FormDef[] = [
   { key: 'safety.jsa', module: 'safety', name: 'Job Safety Analysis (JSA)', prefix: 'JSA', version: '1',
     description: 'Before work starts: steps, hazards, controls, PPE and crew sign-on.',
     fields: [
@@ -138,6 +140,9 @@ export const FORM_LIBRARY: FormDef[] = [
       sig('sig_cp', 'Competent person'),
     ] },
 ];
+
+/** Every standard form: safety (the base module) plus one set per QC trade. */
+export const FORM_LIBRARY: FormDef[] = [...SAFETY_FORMS, ...QC_FORM_LIBRARY];
 
 export const libraryFor = (module?: string) => FORM_LIBRARY.filter((f) => !module || f.module === module);
 export const libraryForm = (key: string) => FORM_LIBRARY.find((f) => f.key === key);

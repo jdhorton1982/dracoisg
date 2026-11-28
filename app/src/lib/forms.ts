@@ -43,16 +43,21 @@ export async function availableForms(orgId: string, module?: string): Promise<Av
     source: 'library', key: f.key, name: f.name, module: f.module, version: f.version, prefix: f.prefix, fields: f.fields, description: f.description }));
   const { data: ts } = await supabase.from('creator_templates').select('id,name,description,module_keys,current_version,status')
     .eq('org_id', orgId).eq('status', 'published');
-  const own: AvailableForm[] = [];
+  const own: AvailableForm[] = []; const replaced = new Set<string>();
   for (const t of (ts ?? []) as { id: string; name: string; description: string | null; module_keys: string[]; current_version: number }[]) {
     if (module && t.module_keys.length && !t.module_keys.includes(module)) continue;
     const { data: v } = await supabase.from('creator_template_versions').select('schema').eq('template_id', t.id).eq('version', t.current_version).maybeSingle();
     if (!v) continue;
-    own.push({ source: 'creator', key: t.id, name: t.name, module: module ?? t.module_keys[0] ?? null, version: String(t.current_version),
-      prefix: t.name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 5).toUpperCase() || 'FRM',
-      fields: ((v.schema as { fields: FormField[] }).fields ?? []), description: t.description ?? undefined });
+    const schema = v.schema as { fields: FormField[]; replaces?: string };
+    const std = schema.replaces ? lib.find((f) => f.key === schema.replaces) : undefined;
+    if (std) replaced.add(std.key);
+    own.push({ source: 'creator', key: t.id, name: t.name, module: module ?? t.module_keys[0] ?? std?.module ?? null, version: String(t.current_version),
+      // A company's version of a standard form keeps its number series.
+      prefix: std?.prefix ?? (t.name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 5).toUpperCase() || 'FRM'),
+      fields: schema.fields ?? [], description: t.description ?? undefined });
   }
-  return [...own, ...lib];
+  // A published company version replaces the standard form it was customized from.
+  return [...own, ...lib.filter((f) => !replaced.has(f.key))];
 }
 
 // ------------------------------------------------------------------ PDF

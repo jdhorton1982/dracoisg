@@ -2,28 +2,34 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DocColorsCard } from '../components/DocColorsCard';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { appIcon } from '../lib/apps';
+import { FORM_LIBRARY, type FieldType, type FormDef, type FormField } from '../lib/formLibrary';
+import { QC_MODULES } from '../lib/qc';
+import { FieldBox } from './Forms';
 
 /** Creator — the shared builder for forms, checklists and report templates
  *  (design system: CreatorTab). Saved in Draco Core so any app can use them. */
 
 type Kind = 'form' | 'checklist' | 'report';
-type FieldType = 'section' | 'text' | 'number' | 'date' | 'passfail' | 'picklist'
-  | 'weld_number' | 'heat_number' | 'photo' | 'signature' | 'hold_point';
-
-interface Field { id: string; type: FieldType; label: string; required?: boolean; on_pdf?: boolean; options?: string[] }
+type Field = FormField;
 interface Template {
   id: string; kind: Kind; name: string; description: string | null; module_keys: string[];
-  schema: { fields: Field[] }; status: string; current_version: number; has_unpublished: boolean; updated_at: string;
+  schema: { fields: Field[]; replaces?: string }; status: string; current_version: number; has_unpublished: boolean; updated_at: string;
 }
 interface ModuleRow { key: string; name: string; status: string }
 
 const PALETTE: { type: FieldType; glyph: string; label: string; hint: string }[] = [
   { type: 'section', glyph: '§', label: 'Section heading', hint: 'Section' },
   { type: 'text', glyph: 'Aa', label: 'Text', hint: 'Text' },
+  { type: 'textarea', glyph: '¶', label: 'Long text', hint: 'Long text' },
   { type: 'number', glyph: '12', label: 'Number', hint: 'Number' },
   { type: 'date', glyph: 'DT', label: 'Date', hint: 'Date' },
+  { type: 'time', glyph: 'TM', label: 'Time', hint: 'Time' },
   { type: 'passfail', glyph: 'P/F', label: 'Pass / Fail / N/A', hint: 'Pass / Fail / N/A' },
+  { type: 'yesno', glyph: 'Y/N', label: 'Yes / No', hint: 'Yes / No' },
+  { type: 'checkbox', glyph: '☑', label: 'Checkbox', hint: 'Checkbox' },
   { type: 'picklist', glyph: '▾', label: 'Pick list', hint: 'Pick list' },
+  { type: 'table', glyph: '▦', label: 'Table / log', hint: 'Table' },
+  { type: 'people', glyph: 'PP', label: 'People list', hint: 'People' },
   { type: 'weld_number', glyph: 'WN', label: 'Weld number', hint: 'Weld no. · from weld log' },
   { type: 'heat_number', glyph: 'HT', label: 'Heat number', hint: 'Heat no. · from MTRs' },
   { type: 'photo', glyph: 'PH', label: 'Photo', hint: 'Photo' },
@@ -36,7 +42,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 
 export function Creator({ orgId, myRole }: { orgId: string; myRole: OrgRole | null }) {
   const canEdit = myRole === 'owner' || myRole === 'admin' || myRole === 'manager';
-  const [tab, setTab] = useState<Kind | 'library'>('form');
+  const [tab, setTab] = useState<Kind | 'library' | 'standard'>('standard');
   const [templates, setTemplates] = useState<Template[]>([]);
   const [modules, setModules] = useState<ModuleRow[]>([]);
   const [editing, setEditing] = useState<Template | null>(null);
@@ -62,18 +68,25 @@ export function Creator({ orgId, myRole }: { orgId: string; myRole: OrgRole | nu
     return <Builder template={editing} modules={modules} orgId={orgId} canEdit={canEdit}
       onClose={() => { setEditing(null); load(); }} />;
   }
+  /** A company's own copy of a standard form: same fields, edited freely, replaces the standard one when published. */
+  const customize = (f: FormDef) => setEditing({
+    ...blank('form'), name: f.name, description: f.description, module_keys: [f.module],
+    schema: { fields: structuredClone(f.fields), replaces: f.key },
+  });
+  if (tab === 'standard') return (
+    <div className="stack">
+      <CreatorTabs tab={tab} setTab={setTab} />
+      <StandardForms templates={templates} modules={modules} canEdit={canEdit} onCustomize={customize}
+        onOpen={(t) => setEditing(t)} />
+    </div>
+  );
 
   const shown = tab === 'library' ? templates : templates.filter((t) => t.kind === tab);
   return (
     <div className="stack">
       <LogoCard orgId={orgId} canEdit={myRole === 'owner' || myRole === 'admin'} />
       <DocColorsCard orgId={orgId} canEdit={myRole === 'owner' || myRole === 'admin'} />
-      <nav className="dr-tabs" aria-label="Creator">
-        {(['form', 'checklist', 'report'] as Kind[]).map((k) => (
-          <button key={k} aria-selected={tab === k} onClick={() => setTab(k)}>{KIND_LABEL[k]}</button>
-        ))}
-        <button aria-selected={tab === 'library'} onClick={() => setTab('library')}>Library</button>
-      </nav>
+      <CreatorTabs tab={tab} setTab={setTab} />
       <div className="row between">
         <p className="muted small" style={{ margin: 0 }}>
           Build once, use in any app. Publishing freezes a numbered version; records keep the version they were filled on.
@@ -92,7 +105,7 @@ export function Creator({ orgId, myRole }: { orgId: string; myRole: OrgRole | nu
             <tbody>
               {shown.map((t) => (
                 <tr key={t.id}>
-                  <td><strong>{t.name}</strong></td>
+                  <td><strong>{t.name}</strong>{t.schema.replaces && <div className="small muted">Replaces the standard form</div>}</td>
                   <td>{KIND_LABEL[t.kind]}</td>
                   <td><div className="dr-uses">{t.module_keys.map((k) => {
                     const ic = appIcon(k);
@@ -132,10 +145,11 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
   }, [t.id, mode, t.current_version]);
   const sel = useMemo(() => fields.find((f) => f.id === selected) ?? null, [fields, selected]);
 
-  const setFields = (fs: Field[]) => { setT({ ...t, schema: { fields: fs } }); setDirty(true); };
+  const setFields = (fs: Field[]) => { setT({ ...t, schema: { ...t.schema, fields: fs } }); setDirty(true); };
   const add = (type: FieldType) => {
     const f: Field = { id: newId(), type, label: PALETTE.find((p) => p.type === type)!.label,
-      required: false, on_pdf: true, ...(type === 'picklist' ? { options: ['Option 1', 'Option 2'] } : {}) };
+      required: false, on_pdf: true, ...(type === 'picklist' ? { options: ['Option 1', 'Option 2'] } : {}),
+      ...(type === 'table' ? { columns: ['Item', 'Reading', 'Result'] } : {}) };
     setFields([...fields, f]);
     setSelected(f.id);
   };
@@ -204,6 +218,17 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
           <button role="tab" aria-selected={mode === 'history'} onClick={() => setMode('history')} disabled={!t.id}>Versions</button>
         </div>
       </div>
+      {t.schema.replaces && (() => {
+        const std = FORM_LIBRARY.find((f) => f.key === t.schema.replaces);
+        return (
+          <div className="dr-confirm">
+            Your company's version of the standard form <b>{std?.name ?? t.schema.replaces}</b>. Once published, it replaces the standard form
+            on your projects; records already filled on the standard form keep it.
+            {canEdit && <> <button className="link" onClick={() => { const { replaces: _r, ...rest } = t.schema; setT({ ...t, schema: rest }); setDirty(true); }}>
+              Keep the standard form too</button></>}
+          </div>
+        );
+      })()}
       {mode === 'preview' && <Preview t={t} />}
       {mode === 'history' && (
         <section className="card">
@@ -268,6 +293,36 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
                     onChange={(e) => update({ options: e.target.value.split('\n') })} />
                 </label></div>
               )}
+              {sel.type === 'table' && (
+                <div className="dr-field"><label>Columns (one per line)
+                  <textarea rows={4} disabled={!canEdit} value={(sel.columns ?? []).join('\n')}
+                    onChange={(e) => update({ columns: e.target.value.split('\n') })} />
+                </label></div>
+              )}
+              {sel.type === 'number' && (
+                <div className="row">
+                  <div className="dr-field" style={{ flex: 1 }}><label>Unit<input value={sel.unit ?? ''} disabled={!canEdit} maxLength={20}
+                    onChange={(e) => update({ unit: e.target.value || undefined })} /></label></div>
+                  <div className="dr-field" style={{ flex: 1 }}><label>Min<input inputMode="decimal" value={sel.min ?? ''} disabled={!canEdit}
+                    onChange={(e) => update({ min: e.target.value === '' || isNaN(Number(e.target.value)) ? undefined : Number(e.target.value) })} /></label></div>
+                  <div className="dr-field" style={{ flex: 1 }}><label>Max<input inputMode="decimal" value={sel.max ?? ''} disabled={!canEdit}
+                    onChange={(e) => update({ max: e.target.value === '' || isNaN(Number(e.target.value)) ? undefined : Number(e.target.value) })} /></label></div>
+                </div>
+              )}
+              {sel.type === 'number' && <p className="muted small" style={{ margin: 0 }}>Min and max are acceptance limits: a reading outside them fails the form.</p>}
+              {sel.type !== 'section' && (
+                <div className="dr-field"><label>Help text
+                  <input value={sel.help ?? ''} disabled={!canEdit} maxLength={300} onChange={(e) => update({ help: e.target.value || undefined })} />
+                </label></div>
+              )}
+              {sel.type === 'signature' && (
+                <label className="check"><input type="checkbox" disabled={!canEdit} checked={!!sel.witness}
+                  onChange={(e) => update({ witness: e.target.checked || undefined })} /> Witness (client or third party may sign)</label>
+              )}
+              {!['section', 'table', 'people', 'textarea', 'signature', 'hold_point', 'photo'].includes(sel.type) && (
+                <label className="check"><input type="checkbox" disabled={!canEdit} checked={sel.width === 'half'}
+                  onChange={(e) => update({ width: e.target.checked ? 'half' : undefined })} /> Half width</label>
+              )}
               {(sel.type === 'weld_number' || sel.type === 'heat_number') && (
                 <p className="muted small" style={{ margin: 0 }}>
                   Pulls from the app's {sel.type === 'weld_number' ? 'weld log' : 'material / MTR records'} on the current project.
@@ -319,8 +374,8 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
 
 /** How the form looks to the person filling it in (nothing is saved here). */
 function Preview({ t }: { t: Template }) {
-  const [vals, setVals] = useState<Record<string, string>>({});
-  const set = (id: string, v: string) => setVals({ ...vals, [id]: v });
+  const [vals, setVals] = useState<Record<string, unknown>>({});
+  const names = useMemo(() => new Map<string, string>(), []);
   return (
     <section className="card preview">
       <div className="row between">
@@ -328,46 +383,87 @@ function Preview({ t }: { t: Template }) {
         <span className="dr-badge dr-badge--free">Preview — nothing is saved</span>
       </div>
       {t.description && <p className="muted" style={{ marginTop: 6 }}>{t.description}</p>}
-      <div className="stack" style={{ marginTop: 12 }}>
-        {t.schema.fields.map((f) => {
-          const req = f.required ? <span className="req" aria-label="required"> *</span> : null;
-          switch (f.type) {
-            case 'section':
-              return <h3 key={f.id} className="pv-section">{f.label}</h3>;
-            case 'passfail':
-              return (
-                <fieldset key={f.id} className="pv-pf">
-                  <legend>{f.label}{req}</legend>
-                  {['Pass', 'Fail', 'N/A'].map((o) => (
-                    <button type="button" key={o} aria-pressed={vals[f.id] === o} onClick={() => set(f.id, o)}
-                      className={`pf ${vals[f.id] === o ? `on ${o === 'Fail' ? 'fail' : ''}` : ''}`}>{o}</button>
-                  ))}
-                </fieldset>
-              );
-            case 'picklist':
-              return <label key={f.id}><span>{f.label}{req}</span><select value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)}>
-                <option value="">Choose…</option>{(f.options ?? []).filter(Boolean).map((o) => <option key={o}>{o}</option>)}</select></label>;
-            case 'date':
-              return <label key={f.id}><span>{f.label}{req}</span><input type="date" value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
-            case 'number':
-              return <label key={f.id}><span>{f.label}{req}</span><input inputMode="decimal" value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
-            case 'weld_number':
-            case 'heat_number':
-              return <label key={f.id}><span>{f.label}{req}</span><input className="mono-input" placeholder={f.type === 'weld_number' ? 'Search weld log… e.g. L4-W-0217' : 'Search MTRs… e.g. HT-55821'}
-                value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
-            case 'photo':
-              return <div key={f.id} className="pv-box"><b>{f.label}{req}</b><span>Tap to take or attach a photo</span></div>;
-            case 'signature':
-              return <div key={f.id} className="pv-box sig"><b>{f.label}{req}</b><span>Sign here</span></div>;
-            case 'hold_point':
-              return <div key={f.id} className="pv-box hold"><b>Hold point · {f.label}</b><span>Work stops until this is signed off</span></div>;
-            default:
-              return <label key={f.id}><span>{f.label}{req}</span><input value={vals[f.id] ?? ''} onChange={(e) => set(f.id, e.target.value)} /></label>;
-          }
-        })}
+      <div className="frm-grid" style={{ marginTop: 12 }}>
+        {t.schema.fields.map((f) => (
+          <FieldBox key={f.id} f={f} v={vals[f.id]} set={(v) => setVals((x) => ({ ...x, [f.id]: v }))} disabled={false}
+            names={names} canSign={false} onSign={() => {}} />
+        ))}
         {t.schema.fields.length === 0 && <p className="muted">Add fields in Build to see them here.</p>}
       </div>
     </section>
+  );
+}
+
+function CreatorTabs({ tab, setTab }: { tab: string; setTab: (k: Kind | 'library' | 'standard') => void }) {
+  return (
+    <nav className="dr-tabs" aria-label="Creator">
+      <button aria-selected={tab === 'standard'} onClick={() => setTab('standard')}>Standard forms</button>
+      {(['form', 'checklist', 'report'] as Kind[]).map((k) => (
+        <button key={k} aria-selected={tab === k} onClick={() => setTab(k)}>{KIND_LABEL[k]}</button>
+      ))}
+      <button aria-selected={tab === 'library'} onClick={() => setTab('library')}>Your library</button>
+    </nav>
+  );
+}
+
+const MODULE_NAME = (k: string, mods: ModuleRow[]) => mods.find((m) => m.key === k)?.name ?? QC_MODULES[k]?.name ?? (k === 'safety' ? 'Safety' : k);
+
+/** Draco's standard forms by module. A company uses them as they are, or customizes one into its own version. */
+function StandardForms({ templates, modules, canEdit, onCustomize, onOpen }: {
+  templates: Template[]; modules: ModuleRow[]; canEdit: boolean; onCustomize: (f: FormDef) => void; onOpen: (t: Template) => void;
+}) {
+  const [q, setQ] = useState(''); const [peek, setPeek] = useState<FormDef | null>(null);
+  const groups = useMemo(() => {
+    const m = new Map<string, FormDef[]>();
+    for (const f of FORM_LIBRARY) {
+      if (q && !`${f.name} ${f.description} ${f.prefix}`.toLowerCase().includes(q.toLowerCase())) continue;
+      if (!m.has(f.module)) m.set(f.module, []); m.get(f.module)!.push(f);
+    }
+    return [...m];
+  }, [q]);
+  const mine = (key: string) => templates.find((t) => t.schema.replaces === key);
+  if (peek) return (
+    <div className="stack">
+      <div className="row between"><button className="link" onClick={() => setPeek(null)}>← Standard forms</button>
+        {canEdit && !mine(peek.key) && <button className="btn primary" onClick={() => onCustomize(peek)}>Customize for my company</button>}</div>
+      <Preview t={{ id: '', kind: 'form', name: peek.name, description: peek.description, module_keys: [peek.module], schema: { fields: peek.fields },
+        status: 'published', current_version: Number(peek.version), has_unpublished: false, updated_at: '' }} />
+    </div>
+  );
+  return (
+    <div className="stack">
+      <div className="row between">
+        <p className="muted small" style={{ margin: 0, maxWidth: 720 }}>
+          Ready to use on every project. To fit your own workflow, customize one: change the fields, limits and sign-offs, publish it, and your version
+          replaces the standard form for your company. Records already filled keep the form they were filled on.
+        </p>
+        <input placeholder="Search forms" value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 260 }} />
+      </div>
+      {groups.map(([mod, list]) => (
+        <section key={mod} className="card">
+          <h2>{MODULE_NAME(mod, modules)} <span className="muted small">· {list.length}</span></h2>
+          <table>
+            <thead><tr><th>Form</th><th className="hide-sm">What it records</th><th>Fields</th><th /></tr></thead>
+            <tbody>{list.map((f) => {
+              const own = mine(f.key);
+              return (
+                <tr key={f.key}>
+                  <td><strong>{f.name}</strong><div className="mono muted">{f.prefix}</div></td>
+                  <td className="hide-sm small">{f.description}</td>
+                  <td className="small">{f.fields.filter((x) => x.type !== 'section').length}</td>
+                  <td className="right nowrap">
+                    <button className="link" onClick={() => setPeek(f)}>View</button>{' · '}
+                    {own ? <button className="link" onClick={() => onOpen(own)}>{own.current_version > 0 ? 'Your version' : 'Your draft'}</button>
+                      : canEdit ? <button className="link" onClick={() => onCustomize(f)}>Customize</button> : <span className="muted small">Standard</span>}
+                  </td>
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </section>
+      ))}
+      {!groups.length && <p className="muted">No standard form matches.</p>}
+    </div>
   );
 }
 

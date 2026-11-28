@@ -5,10 +5,11 @@ import { useAuth } from '../lib/auth';
 import type { FormField } from '../lib/formLibrary';
 import { availableForms, evaluate, formPdf, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
+import { QC_MODULES } from '../lib/qc';
 import { Kpi, Modal, Status, canManage, canWrite } from '../components/PmParts';
 
-const MOD_LABEL: Record<string, string> = { safety: 'Safety', quality_program: 'Quality', welding_qc: 'Welding QC', electrical_qc: 'Electrical QC',
-  mechanical_qc: 'Mechanical QC', civil_qc: 'Civil QC', field_ops: 'Field Ops' };
+const MOD_LABEL: Record<string, string> = { safety: 'Safety', quality_program: 'Quality', field_ops: 'Field Ops',
+  ...Object.fromEntries(Object.entries(QC_MODULES).map(([k, m]) => [k, m.name])) };
 
 /** Forms for one project, or company-wide (projectId null) across all projects. */
 export function FormsPage({ orgId, orgName, projectId, projectLabel, myRole, header }: {
@@ -211,7 +212,7 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
   );
 }
 
-function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign }: { f: FormField; v: unknown; set: (v: unknown) => void; disabled: boolean;
+export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign }: { f: FormField; v: unknown; set: (v: unknown) => void; disabled: boolean;
   sig?: { name: string; at: string; user_id: string; aal?: string }; names: Map<string, string>; canSign: boolean; onSign: () => void }) {
   const cls = `frm-f ${f.width === 'half' ? 'frm-f--half' : ''}`;
   const lab = <span className="frm-label">{f.label}{f.required && f.type !== 'section' ? <i className="req"> *</i> : null}{f.unit ? <span className="muted"> ({f.unit})</span> : null}</span>;
