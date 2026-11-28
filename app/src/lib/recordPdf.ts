@@ -64,13 +64,15 @@ export async function drawPhotos(x: Ctx, photos: Photo[], p: PDFPage, y: number,
     if (!img) { skipped?.(ph.caption || ph.name); continue; }
     const s = Math.min(cw / img.width, maxH / img.height), iw = img.width * s, ih = img.height * s;
     const capLines = wrap(ph.caption || ph.name, x.f.semi, 8.5, cw).slice(0, 2);
-    const cellH = ih + 14 + capLines.length * 11 + 12;
+    const ref = (ph as Photo & { ref?: string }).ref;
+    const cellH = ih + 14 + capLines.length * 11 + 12 + (ref ? 10 : 0);
     if (col === 0 && y - cellH < 50) { [p, y] = cont(); }
     const cx = M + col * (cw + gap);
     roundRect(p, cx, y - ih - 6, cw, ih + 6, 4, { fill: x.C.panel });
     p.drawImage(img, { x: cx + (cw - iw) / 2, y: y - ih - 3, width: iw, height: ih });
     let ty = y - ih - 18;
     capLines.forEach((ln) => { p.drawText(ln, { x: cx, y: ty, size: 8.5, font: x.f.semi, color: x.C.ink }); ty -= 11; });
+    if (ref) { const r = wrap(ref, x.f.body, 7.5, cw)[0] ?? ''; p.drawText(r, { x: cx, y: ty, size: 7.5, font: x.f.body, color: x.C.primary }); ty -= 10; }
     const sub = [ph.taken_at ? new Date(ph.taken_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '', ph.by].filter(Boolean).join(' · ');
     if (sub) p.drawText(clean(sub), { x: cx, y: ty, size: 7.5, font: x.f.body, color: x.C.muted });
     rowH = Math.max(rowH, cellH);
@@ -223,6 +225,32 @@ export async function qcLogPdf(o: { orgId: string; moduleName: string; t: QcTab;
   }
   finish(x);
   return { bytes: await x.pdf.save(), fileName: `${o.t.label}-log`.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-') + '.pdf', title: `${o.t.label} log` };
+}
+
+/** A photo report: the chosen photos, newest day first, a heading per day, each photo labelled with the record it came from. */
+export async function photoReportPdf(o: { orgId: string; project: { number: string | null; name: string }; title: string; filter: string;
+  photos: (Photo & { ref: string; day: string })[] }) {
+  const proj = `${o.project.number ? `${o.project.number} · ` : ''}${o.project.name}`;
+  const x = await startPdf(o.orgId, o.title, `${o.title} · ${proj}`);
+  let p = page(x);
+  let y = band(x, p, o.title, proj, true);
+  const cont = (): [PDFPage, number] => { p = page(x); return [p, band(x, p, `${o.title} (continued)`, proj)]; };
+  p.drawText(clean(`${o.photos.length} photo${o.photos.length === 1 ? '' : 's'}${o.filter ? ` · ${o.filter}` : ''} · printed ${new Date().toLocaleDateString()}`), { x: M, y, size: 9, font: x.f.body, color: x.C.muted });
+  y -= 22;
+  const skipped: string[] = [];
+  const days = [...new Set(o.photos.map((ph) => ph.day))];
+  for (const d of days) {
+    if (y < 300) [p, y] = cont();
+    const label = new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    p.drawText(clean(label), { x: M, y, size: 11, font: x.f.headBold, color: x.C.ink });
+    p.drawLine({ start: { x: M, y: y - 6 }, end: { x: p.getWidth() - M, y: y - 6 }, thickness: 0.5, color: x.C.line });
+    y -= 20;
+    [p, y] = await drawPhotos(x, o.photos.filter((ph) => ph.day === d), p, y, cont, (n) => skipped.push(n));
+    y -= 8;
+  }
+  if (skipped.length) { if (y < 80) [p, y] = cont(); p.drawText(clean(`Could not read ${skipped.length} photo(s): ${skipped.join(', ')}`).slice(0, 120), { x: M, y, size: 8, font: x.f.body, color: x.C.muted }); }
+  finish(x);
+  return { bytes: await x.pdf.save(), fileName: `${o.project.number ?? 'project'}-photo-report.pdf`.replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-') };
 }
 
 /** Hand the PDF to the browser to open (new tab) or download. */

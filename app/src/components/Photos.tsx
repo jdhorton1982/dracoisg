@@ -56,7 +56,7 @@ export function Photos({ value, onChange, orgId, projectId, recordId, by, disabl
   );
 }
 
-function Thumb({ p, onOpen }: { p: Photo; onOpen: () => void }) {
+export function Thumb({ p, onOpen }: { p: Photo; onOpen: () => void }) {
   const [u, setU] = useState<string | null>(null);
   useEffect(() => { let on = true; photoUrl(p.path).then((x) => { if (on) setU(x); }); return () => { on = false; }; }, [p.path]);
   return <button type="button" className="ph-thumb" onClick={onOpen} aria-label={`Open ${p.caption || p.name}`}>{u ? <img src={u} alt={p.caption || p.name} loading="lazy" /> : <span className="muted small">Loading…</span>}</button>;

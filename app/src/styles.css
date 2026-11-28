@@ -528,3 +528,12 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .qc-ph { font: 500 11px var(--font-mono); color: var(--primary); margin-right: 6px; white-space: nowrap; }
 .ph-meta { display: flex; justify-content: space-between; gap: 8px; }
 .ph-rm { font-size: 12px; }
+.gal-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.gal-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.gal-q { flex: 1 1 220px; }
+.gal-sel { flex-basis: 100%; color: var(--muted); }
+.gal-day h3 { margin: 18px 0 8px; font: 600 15px var(--font-head, inherit); color: var(--ink); }
+.gal-item { position: relative; }
+.gal-item--on .ph-thumb { outline: 3px solid var(--primary, #4f46e5); outline-offset: 1px; }
+.gal-check { position: absolute; top: 6px; left: 6px; background: rgba(255,255,255,.9); border-radius: 6px; padding: 2px 4px; line-height: 0; }
+.gal-cap { font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

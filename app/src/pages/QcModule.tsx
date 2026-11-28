@@ -65,6 +65,14 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   }, [pid, moduleKey, orgId]);
   useEffect(() => { load(); }, [load]);
 
+  // Opened from the photo gallery (?o=<record id>): open that record once it has loaded.
+  const openId = params.get('o');
+  useEffect(() => {
+    if (!openId || !recs.length) return;
+    const r = recs.find((x) => x.id === openId);
+    if (r) { setEditing(r); const n = new URLSearchParams(params); n.delete('o'); setParams(n, { replace: true }); }
+  }, [openId, recs]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const tabs = cfg?.MODULE_CONFIG ?? {};
   // No tab picked (or one this module doesn't have): open the first record tab.
   useEffect(() => {

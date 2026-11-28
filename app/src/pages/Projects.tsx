@@ -13,6 +13,7 @@ import { download, iifInvoice } from '../lib/exports';
 import { DocumentsPage } from './Documents';
 import { FormsPage } from './Forms';
 import { TurnoverBookPage, TurnoverList } from './Turnover';
+import { GalleryPage } from './Gallery';
 import { ProposalPage, ProposalsList } from './Proposals';
 import { RecordFiles } from '../components/RecordFiles';
 import { useAuth } from '../lib/auth';
@@ -234,6 +235,7 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
         header={<ProjectHeader p={p} title="Forms" />} />} />
       <Route path="turnover" element={<TurnoverList p={p} myRole={myRole} />} />
       <Route path="turnover/:bid" element={<TurnoverBookPage p={p} myRole={myRole} />} />
+      <Route path="photos" element={<GalleryPage p={p} myRole={myRole} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -280,6 +282,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
         })}
         <Link to="forms" className="pm-log"><span className="pm-log__name">Forms &amp; Safety</span><span className="pm-log__meta">JSA, permits, inspections, sign-off</span></Link>
         <Link to="documents" className="pm-log"><span className="pm-log__name">Documents</span><span className="pm-log__meta">Drawings, specs, revisions, markups</span></Link>
+        <Link to="photos" className="pm-log"><span className="pm-log__name">Photo Gallery</span><span className="pm-log__meta">Every QC photo on the job; photo reports</span></Link>
         <Link to="turnover" className="pm-log"><span className="pm-log__name">Turnover Books</span><span className="pm-log__meta">Compile records, forms and documents into one book</span></Link>
         {canManage(myRole) && <>
           <Link to="sov" className="pm-log pm-log--money"><span className="pm-log__name">Schedule of Values</span><span className="pm-log__meta">Billing lines</span></Link>
