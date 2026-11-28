@@ -513,3 +513,18 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .tob-tabs > div { display: flex; flex-direction: column; gap: 4px; }
 .tob-check ul { margin: 4px 0 0; padding-left: 18px; }
 @media (max-width: 900px) { .tob-grid { grid-template-columns: 1fr; } }
+
+/* QC photos */
+.ph { display: flex; flex-direction: column; gap: 6px; }
+.ph-label { font-weight: 600; font-size: 14px; color: var(--ink); }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.ph-item { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.ph-thumb { padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-subtle); aspect-ratio: 4 / 3; cursor: zoom-in; display: grid; place-items: center; }
+.ph-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-cap { font-size: 13px !important; padding: 6px 8px !important; }
+.ph-box { position: fixed; inset: 0; z-index: 100; background: rgba(8, 12, 24, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; }
+.ph-box img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 8px; }
+.ph-box__cap { color: #fff; font-size: 14px; display: flex; gap: 12px; align-items: center; }
+.qc-ph { font: 500 11px var(--font-mono); color: var(--primary); margin-right: 6px; white-space: nowrap; }
+.ph-meta { display: flex; justify-content: space-between; gap: 8px; }
+.ph-rm { font-size: 12px; }

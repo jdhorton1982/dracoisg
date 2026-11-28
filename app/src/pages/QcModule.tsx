@@ -5,6 +5,10 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, supabase } from '../lib/supabase';
+import { Photos } from '../components/Photos';
+import { asPhotos } from '../lib/photos';
+import { openPdf, qcLogPdf, qcRecordPdf } from '../lib/recordPdf';
+import { uploadRevision } from '../lib/docs';
 import { useOrg } from '../lib/org';
 import { useAuth } from '../lib/auth';
 import { download } from '../lib/exports';
@@ -32,6 +36,9 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   const [isoNames, setIsoNames] = useState<string[]>([]);
   const [q, setQ] = useState(''); const [editing, setEditing] = useState<QcRecord | 'new' | null>(null);
   const [err, setErr] = useState(''); const [msg, setMsg] = useState('');
+  const [pdfBusy, setPdfBusy] = useState('');
+  const [names, setNames] = useState<Map<string, string>>(new Map());
+  useEffect(() => { if (orgId) supabase.rpc('org_member_names', { p_org: orgId }).then(({ data }) => setNames(new Map(((data ?? []) as { user_id: string; name: string }[]).map((x) => [x.user_id, x.name])))); }, [orgId]);
 
   useEffect(() => { meta?.load().then(setCfg); }, [meta]);
   useEffect(() => {
@@ -85,6 +92,18 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
     if (error || !count) setErr(error ? errorText(error) : 'Only the person who added it or a manager can delete this record.'); else { setMsg('Deleted.'); load(); }
   }
 
+  const projOf = () => { const pr = projects.find((x) => x.id === pid); return { number: pr?.number ?? null, name: pr?.name ?? '' }; };
+  async function recPdf(r: QcRecord) {
+    if (!t || !meta) return; setPdfBusy(r.id); setErr('');
+    try { const out = await qcRecordPdf({ orgId, moduleName: meta.name, t, rec: r, project: projOf(), names }); openPdf(out.bytes, out.fileName); }
+    catch (e) { setErr(errorText(e)); } finally { setPdfBusy(''); }
+  }
+  async function logPdf(list: QcRecord[]) {
+    if (!t || !meta) return; setPdfBusy('log'); setErr('');
+    try { const out = await qcLogPdf({ orgId, moduleName: meta.name, t, rows: list, project: projOf() }); openPdf(out.bytes, out.fileName); }
+    catch (e) { setErr(errorText(e)); } finally { setPdfBusy(''); }
+  }
+
   if (!meta) return <div className="pm"><p className="error">Unknown module.</p></div>;
   if (!cfg) return <div className="pm muted">Loading {meta.name}…</div>;
   const special = specialTab(cfg, tab);
@@ -119,6 +138,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
               <div className="row">
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search this tab" />
                 <button className="btn" onClick={() => download(`${meta.name.replace(/\s/g, '_')}_${t.label.replace(/[^\w]+/g, '_')}.csv`, toCsv(t, rows))} disabled={!rows.length}>CSV</button>
+                <button className="btn" disabled={!rows.length || !!pdfBusy} onClick={() => logPdf(rows)}>{pdfBusy === 'log' ? 'Building…' : 'PDF log'}</button>
                 <button className="btn primary" onClick={() => setEditing('new')}>Add</button>
               </div>
             </div>
@@ -134,7 +154,9 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
                       {i === 0 && match && <td>{h.length ? <span className="pm-status pm-status--good" title={h.map((x) => `${x.name} sheet ${x.sheet}`).join('\n')}>{h[0].line_number || h[0].name}{h.length > 1 ? ` +${h.length - 1}` : ''}</span>
                         : String(r.data[match.field] ?? '').trim() ? <span className="pm-status pm-status--open">Not on an iso</span> : null}</td>}
                     </Fragment>)}
-                    <td className="qc-actions"><button className="btn sm" onClick={() => setEditing(r)}>Open</button><button className="btn sm" onClick={() => remove(r)} aria-label="Delete">✕</button></td>
+                    <td className="qc-actions">{asPhotos(r.data._photos).length > 0 && <span className="qc-ph" title="Photos">{asPhotos(r.data._photos).length} photo{asPhotos(r.data._photos).length === 1 ? '' : 's'}</span>}
+                      <button className="btn sm" onClick={() => setEditing(r)}>Open</button>
+                      <button className="btn sm" disabled={!!pdfBusy} onClick={() => recPdf(r)}>{pdfBusy === r.id ? '…' : 'PDF'}</button><button className="btn sm" onClick={() => remove(r)} aria-label="Delete">✕</button></td>
                   </tr>); })}
                 {!rows.length && <tr><td colSpan={tableCols(t).length + 2} className="muted">{q ? 'Nothing matches.' : `No ${t.label.toLowerCase()} yet. Press Add.`}</td></tr>}
               </tbody></table></div>
@@ -143,8 +165,9 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
         </main>
       </div>}
       {editing && t && <RecordForm cfg={cfg} t={t} tab={tab} rec={editing === 'new' ? null : editing} all={recs} extra={extraOptions}
-        orgId={orgId} pid={pid} moduleKey={moduleKey} userId={session?.user.id ?? ''}
-        onClose={() => setEditing(null)} onSaved={(m) => { setEditing(null); setMsg(m); load(); }} />}
+        orgId={orgId} pid={pid} moduleKey={moduleKey} userId={session?.user.id ?? ''} userName={names.get(session?.user.id ?? '') ?? ''}
+        moduleName={meta.name} project={projOf()} names={names}
+        onClose={() => setEditing(null)} onSaved={(m) => { setEditing(null); setMsg(m); load(); }} onRefresh={load} />}
     </div>
   );
 }
@@ -162,9 +185,10 @@ function SpecialTab({ s, orgId, pid, moduleKey }: { k: string; s: { label: strin
   );
 }
 
-function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userId, onClose, onSaved }: {
+function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userId, userName, moduleName, project, names, onClose, onSaved, onRefresh }: {
   cfg: QcConfig; t: QcTab; tab: string; rec: QcRecord | null; all: QcRecord[]; extra: Record<string, string[]>;
-  orgId: string; pid: string; moduleKey: string; userId: string; onClose: () => void; onSaved: (m: string) => void;
+  orgId: string; pid: string; moduleKey: string; userId: string; userName: string; moduleName: string; project: { number: string | null; name: string };
+  names: Map<string, string>; onClose: () => void; onSaved: (m: string) => void; onRefresh: () => void;
 }) {
   const [v, setV] = useState<Record<string, unknown>>(() => ({ ...(rec?.data ?? {}) }));
   const [id] = useState(() => rec?.id ?? crypto.randomUUID());
@@ -185,15 +209,34 @@ function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userI
     const { data, error } = await supabase.storage.from('qc-files').createSignedUrl(f.path, 600);
     if (error || !data) setErr(error ? errorText(error) : 'Could not open the file.'); else window.open(data.signedUrl, '_blank', 'noopener');
   }
-  async function save(e: React.FormEvent) {
-    e.preventDefault(); setBusy('Saving…'); setErr('');
+  async function persist(): Promise<QcRecord | null> {
+    setBusy('Saving…'); setErr('');
     const data = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '' && x != null && !(Array.isArray(x) && !x.length)));
     const res = rec
-      ? await supabase.from('qc_records').update({ data }).eq('id', rec.id)
-      : await supabase.from('qc_records').insert({ id, org_id: orgId, project_id: pid, module: moduleKey, tab, data, created_by: userId });
+      ? await supabase.from('qc_records').update({ data }).eq('id', rec.id).select().single()
+      : await supabase.from('qc_records').insert({ id, org_id: orgId, project_id: pid, module: moduleKey, tab, data, created_by: userId }).select().single();
     setBusy('');
-    if (res.error) { setErr(errorText(res.error)); return; }
-    onSaved(`${t.label}: ${recordTitle(t, { data } as QcRecord)} ${rec ? 'saved' : 'added'}.`);
+    if (res.error) { setErr(errorText(res.error)); return null; }
+    onRefresh();
+    return res.data as QcRecord;
+  }
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const r = await persist(); if (!r) return;
+    onSaved(`${t.label}: ${recordTitle(t, r)} ${rec ? 'saved' : 'added'}.`);
+  }
+  /** Save, then make the record's PDF: open it, or file it in the project's Documents. */
+  async function pdf(file: boolean) {
+    const r = await persist(); if (!r) return;
+    setBusy('Building the PDF…');
+    try {
+      const out = await qcRecordPdf({ orgId, moduleName, t, rec: r, project, names });
+      if (!file) { openPdf(out.bytes, out.fileName); setBusy(''); return; }
+      setBusy('Saving to Documents…');
+      await uploadRevision({ orgId, projectId: pid, file: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), fileName: out.fileName,
+        title: out.title, docType: 'report', moduleKey, note: `${moduleName} record report` });
+      setBusy(''); onSaved(`${out.title} saved and filed in Documents.`);
+    } catch (x) { setBusy(''); setErr(errorText(x)); }
   }
 
   const field = (c: QcCol) => {
@@ -227,8 +270,12 @@ function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userI
     <Modal title={rec ? `${t.label}: ${recordTitle(t, rec)}` : `Add ${t.label.toLowerCase()}`} onClose={onClose} wide>
       <form className="pm-form" onSubmit={save}>
         {formGroups(t).map((g, i) => <div key={i} className="w12 qc-section">{g.title && <h4>{g.title}</h4>}<div className="pm-form">{g.cols.map(field)}</div></div>)}
+        <div className="w12 qc-section"><Photos value={asPhotos(v._photos)} onChange={(x) => set('_photos', x)} orgId={orgId} projectId={pid} recordId={id} by={userName || undefined} /></div>
         {(busy || err) && <p className={`w12 ${err ? 'error' : 'muted'}`}>{err || busy}</p>}
-        <div className="w12 row"><button className="btn primary" disabled={!!busy}>Save</button><button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+        <div className="w12 row"><button className="btn primary" disabled={!!busy}>Save</button>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => pdf(false)}>Save &amp; view PDF</button>
+          <button type="button" className="btn" disabled={!!busy} onClick={() => pdf(true)}>Save PDF to Documents</button>
+          <button type="button" className="btn" onClick={onClose}>Cancel</button></div>
       </form>
     </Modal>
   );

@@ -6,6 +6,8 @@ import type { FormField } from '../lib/formLibrary';
 import { availableForms, evaluate, formPdf, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
 import { QC_MODULES } from '../lib/qc';
+import { Photos } from '../components/Photos';
+import { asPhotos } from '../lib/photos';
 import { Kpi, Modal, Status, canManage, canWrite } from '../components/PmParts';
 
 const MOD_LABEL: Record<string, string> = { safety: 'Safety', quality_program: 'Quality', field_ops: 'Field Ops',
@@ -205,15 +207,18 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
         </div>)}
       <div className="card frm-grid">
         {fields.map((f) => <FieldBox key={f.id} f={f} v={data[f.id]} set={(v) => set(f.id, v)} disabled={!editable}
-          sig={sigOf(f.id)} names={names} canSign={!locked && (canWrite(myRole) || !!f.witness || f.type === 'hold_point')} onSign={() => setSigning(f)} />)}
+          sig={sigOf(f.id)} names={names} canSign={!locked && (canWrite(myRole) || !!f.witness || f.type === 'hold_point')} onSign={() => setSigning(f)}
+          ctx={{ orgId: rec.org_id, projectId: rec.project_id, recordId: rec.id, by: session ? names.get(session.user.id) : undefined }} />)}
       </div>
       {signing && session && <SignBox f={signing} defaultName={names.get(session.user.id) ?? ''} onClose={() => setSigning(null)} onSign={(n) => { sign(signing, n); setSigning(null); }} />}
     </div>
   );
 }
 
-export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign }: { f: FormField; v: unknown; set: (v: unknown) => void; disabled: boolean;
-  sig?: { name: string; at: string; user_id: string; aal?: string }; names: Map<string, string>; canSign: boolean; onSign: () => void }) {
+export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign, ctx }: { f: FormField; v: unknown; set: (v: unknown) => void; disabled: boolean;
+  sig?: { name: string; at: string; user_id: string; aal?: string }; names: Map<string, string>; canSign: boolean; onSign: () => void;
+  /** Where photos are stored: the form's company, project and record. Without a project, a photo is kept small inside the form. */
+  ctx?: { orgId: string; projectId: string | null; recordId: string; by?: string } }) {
   const cls = `frm-f ${f.width === 'half' ? 'frm-f--half' : ''}`;
   const lab = <span className="frm-label">{f.label}{f.required && f.type !== 'section' ? <i className="req"> *</i> : null}{f.unit ? <span className="muted"> ({f.unit})</span> : null}</span>;
   const help = (f.help || f.min != null || f.max != null) && <span className="small muted">{f.help ?? ''}{(f.min != null || f.max != null) ? ` Acceptance: ${f.min ?? '—'} to ${f.max ?? '—'}${f.unit ? ' ' + f.unit : ''}` : ''}</span>;
@@ -245,7 +250,11 @@ export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign }: {
               <td>{!disabled && view.length > 1 && <button type="button" className="btn sm" onClick={() => set(view.filter((_, k) => k !== i))}>✕</button>}</td></tr>)}</tbody></table>
           {!disabled && <button type="button" className="btn sm" onClick={() => set([...view, cols.map(() => '')])}>Add row</button>}{help}</div>);
     }
-    case 'photo': return (
+    case 'photo': if (ctx?.projectId) return (
+      <div className="frm-f">
+        {typeof v === 'string' && v.startsWith('data:image') && <img src={v} alt={f.label} className="frm-photo" />}
+        <Photos label={f.label} value={asPhotos(v)} onChange={(x) => set(x)} orgId={ctx.orgId} projectId={ctx.projectId} recordId={ctx.recordId} by={ctx.by} disabled={disabled} />{help}</div>);
+      return (
       <div className={cls}>{lab}
         {typeof v === 'string' && v.startsWith('data:image') && <img src={v} alt={f.label} className="frm-photo" />}
         {!disabled && <input type="file" accept="image/*" capture="environment" onChange={async (e) => { const file = e.target.files?.[0]; if (file) set(await shrink(file)); }} />}{help}</div>);

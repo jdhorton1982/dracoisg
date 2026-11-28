@@ -9,6 +9,8 @@ import { supabase } from './supabase';
 import { downloadRevision, uploadRevision, type Revision } from './docs';
 import { QC_MODULES, display, formCols, recordTitle, tableCols, type QcConfig, type QcFile, type QcRecord, type QcTab } from './qc';
 import { loadLetterhead } from './proposal';
+import { asPhotos } from './photos';
+import { drawPhotos, type Ctx } from './recordPdf';
 import { clean, dracoFonts, embedLogo, eyebrow, gradientBand, logoChip, roundRect, themed, wrap } from './pdfTheme';
 
 export type SectionKind = 'qc' | 'forms' | 'documents';
@@ -103,6 +105,7 @@ export async function gather(book: Pick<Book, 'project_id' | 'org_id' | 'section
         const fileCols = x.t.cols.filter((c) => c.type === 'file');
         for (const r of x.rows) {
           for (const c of fileCols) files += filesOf(r.data[c.key]).length;
+          files += asPhotos(r.data._photos).length;
           if (OPEN_TABS.has(x.tab)) {
             const st = String(r.data.status ?? '');
             if (!CLOSED.test(st)) open.push({ section: s.title, item: `${x.t.label} ${recordTitle(x.t, r)}`, why: st ? `Status: ${st}` : 'No status' });
@@ -152,6 +155,7 @@ export async function compileBook(book: Book, project: { number: string | null; 
   const ours = new Set<PDFPage>();
   const entries: Entry[] = [];
   const skipped: OpenItem[] = [];
+  const ctx: Ctx = { pdf, f, C, logo, org: lh.orgName, foot: book.name, ours };
   const opt = { openItems: book.options?.openItems !== false, dividers: book.options?.dividers !== false };
 
   const newPage = (land = false) => { const p = pdf.addPage(land ? [LW, LH] : [W, H]); ours.add(p); return p; };
@@ -205,6 +209,14 @@ export async function compileBook(book: Book, project: { number: string | null; 
             const { data } = await supabase.storage.from('qc-files').download(file.path);
             if (!data) { skipped.push({ section: sec.s.title, item: caption, why: 'Attachment could not be downloaded' }); continue; }
             await addFile(await data.arrayBuffer(), file.type || data.type, file.name, caption, sec.s.title);
+          }
+          // Photos, record by record, two to a row with their captions
+          for (const r of x.rows) {
+            const photos = asPhotos(r.data._photos); if (!photos.length) continue;
+            const title = `Photos: ${x.t.label} ${recordTitle(x.t, r)}`;
+            let p = newPage(); let y = header(p, title, `${si}. ${sec.s.title}`);
+            const cont = (): [PDFPage, number] => { p = newPage(); return [p, header(p, `${title} (continued)`, `${si}. ${sec.s.title}`)]; };
+            [p, y] = await drawPhotos(ctx, photos, p, y, cont, (n) => skipped.push({ section: sec.s.title, item: `${title} · ${n}`, why: 'Photo could not be read' }));
           }
         }
       }

@@ -3,6 +3,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import { supabase } from './supabase';
 import type { FormDef, FormField } from './formLibrary';
+import { asPhotos, photoBytes } from './photos';
 
 export interface Signature { field: string; name: string; user_id: string; at: string; aal?: string; role?: string }
 export interface FormRecord {
@@ -157,14 +158,37 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
   }
   if (half) { need(40); y -= row(half, M, CW / 2 - 8); }
 
-  // Photos
-  for (const f of fields.filter((x) => x.type === 'photo' && typeof rec.data[x.id] === 'string')) {
-    const url = String(rec.data[f.id]); const m = url.match(/^data:image\/(png|jpe?g);base64,(.*)$/); if (!m) continue;
-    const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
-    const img = m[1] === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
-    const s = Math.min(CW / img.width, 260 / img.height); need(img.height * s + 20);
-    page.drawText(safe(f.label), { x: M, y, size: 7.5, font, color: GREY }); y -= 6;
-    page.drawImage(img, { x: M, y: y - img.height * s, width: img.width * s, height: img.height * s }); y -= img.height * s + 12;
+  // Photos: stored photos two to a row with captions; an older single photo kept inside the form prints full width
+  for (const f of fields.filter((x) => x.type === 'photo')) {
+    const val = rec.data[f.id];
+    if (typeof val === 'string') {
+      const m = val.match(/^data:image\/(png|jpe?g);base64,(.*)$/); if (!m) continue;
+      const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      const img = m[1] === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+      const s = Math.min(CW / img.width, 260 / img.height); need(img.height * s + 20);
+      page.drawText(safe(f.label), { x: M, y, size: 7.5, font, color: GREY }); y -= 6;
+      page.drawImage(img, { x: M, y: y - img.height * s, width: img.width * s, height: img.height * s }); y -= img.height * s + 12;
+      continue;
+    }
+    const photos = asPhotos(val); if (!photos.length) continue;
+    need(30); page.drawText(safe(`${f.label} (${photos.length})`), { x: M, y, size: 7.5, font, color: GREY }); y -= 10;
+    const cw = (CW - 12) / 2; let col = 0, rowH = 0;
+    for (const ph of photos) {
+      const b = await photoBytes(ph.path); if (!b) continue;
+      let img: PDFImage; try { img = await pdf.embedJpg(b); } catch { try { img = await pdf.embedPng(b); } catch { continue; } }
+      const s = Math.min(cw / img.width, 200 / img.height), iw = img.width * s, ih = img.height * s;
+      const cap = wrap(ph.caption || ph.name, font, 8, cw).slice(0, 2);
+      const cell = ih + 8 + cap.length * 10 + 12;
+      if (col === 0) need(cell);
+      const cx = M + col * (cw + 12);
+      page.drawImage(img, { x: cx + (cw - iw) / 2, y: y - ih, width: iw, height: ih });
+      let ty = y - ih - 10; for (const ln of cap) { page.drawText(ln, { x: cx, y: ty, size: 8, font: bold }); ty -= 10; }
+      if (ph.taken_at) page.drawText(safe(new Date(ph.taken_at).toLocaleString()), { x: cx, y: ty, size: 7, font, color: GREY });
+      rowH = Math.max(rowH, cell);
+      if (col === 1) { y -= rowH; rowH = 0; col = 0; } else col = 1;
+    }
+    if (col === 1) y -= rowH;
+    y -= 6;
   }
 
   // Failures list
