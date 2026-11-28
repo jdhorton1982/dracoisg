@@ -25,6 +25,10 @@ export default function ModuleFrame() {
   if (QC_MODULES[mod.module_key]) return <QcModule key={mod.module_key} moduleKey={mod.module_key} />;
   if (!mod.url && mod.module_key === 'safety') return <Navigate to="../../forms?m=safety" relative="path" replace />;
   if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
+  // Modules whose first part already runs on Draco's screens open there.
+  if (!mod.url && mod.module_key === 'estimating') return <Navigate to="../../projects/estimates" relative="path" replace />;
+  if (!mod.url && mod.module_key === 'workforce') return <Navigate to="../../projects/crew" relative="path" replace />;
+  if (!mod.url && mod.module_key === 'field_ops') return <Navigate to="../../rollup" relative="path" replace />;
   if (!mod.url) {
     return (
       <div className="card">
