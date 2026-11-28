@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { errorText, supabase } from '../lib/supabase';
 
 type Mode = 'signin' | 'signup' | 'reset';
@@ -10,6 +10,13 @@ export function SignIn() {
   const [fullName, setFullName] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'error' | 'info'; text: string } | null>(null);
+
+  // Only offer the sign-in services that are switched on for this Draco server.
+  const [sso, setSso] = useState<{ azure?: boolean; google?: boolean }>({});
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY } })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.external) setSso({ azure: !!j.external.azure, google: !!j.external.google }); }).catch(() => { /* email sign-in still works */ });
+  }, []);
 
   const redirectTo = window.location.origin;
 
@@ -45,7 +52,7 @@ export function SignIn() {
       provider,
       options: { redirectTo, scopes: provider === 'azure' ? 'openid email profile' : undefined },
     });
-    if (error) setMsg({ kind: 'error', text: errorText(error) });
+    if (error) setMsg({ kind: 'error', text: /not enabled|unsupported provider/i.test(error.message) ? 'That sign-in is not switched on yet. Use your email and password.' : errorText(error) });
   }
 
   return (
@@ -67,10 +74,10 @@ export function SignIn() {
         </div>
         <span className="dr-pill">One login · every QC app</span>
 
-        <button className="btn sso" onClick={() => oauth('azure')}>Sign in with Microsoft</button>
-        <button className="btn sso" onClick={() => oauth('google')}>Sign in with Google</button>
+        {sso.azure && <button className="btn sso" onClick={() => oauth('azure')}>Sign in with Microsoft</button>}
+        {sso.google && <button className="btn sso" onClick={() => oauth('google')}>Sign in with Google</button>}
 
-        <div className="divider"><span>or</span></div>
+        {(sso.azure || sso.google) && <div className="divider"><span>or</span></div>}
 
         <form onSubmit={submit} className="stack">
           {mode === 'signup' && (
