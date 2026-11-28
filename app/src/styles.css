@@ -823,3 +823,18 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .frm-req { display: flex; flex-direction: column; gap: 6px; }
 .frm-req li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .signpage, .signpage h1, .signpage h2, .signpage p { font-family: var(--font-body, system-ui, sans-serif); }
+
+/* Project Auditor */
+.pa-kpi--high b { color: var(--dot-critical, #c4320a); } .pa-kpi--medium b { color: #b25e09; } .pa-kpi--ok b { color: var(--dot-ok, #12805c); }
+.pa-checks { margin: 8px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.pa-group { display: flex; flex-direction: column; gap: 6px; }
+.pa-sev { margin: 6px 0 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; display: flex; gap: 8px; align-items: center; }
+.pa-sev span { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); letter-spacing: 0; }
+.pa-sev--high { color: var(--dot-critical, #c4320a); } .pa-sev--medium { color: #b25e09; } .pa-sev--low { color: var(--muted); }
+.pa-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pa-item { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; padding: 10px 2px; border-top: 1px solid var(--line-subtle, var(--line)); }
+.pa-item__main { min-width: 0; } .pa-item__main p { margin: 3px 0 0; font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+.pa-item__act { display: flex; gap: 6px; flex: none; }
+.pa-area, .pa-ai { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); }
+.pa-ai { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+@media (max-width: 700px) { .pa-item { flex-direction: column; } }

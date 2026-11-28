@@ -16,7 +16,7 @@ const ANON = Deno.env.get('SUPABASE_ANON_KEY')!;
 const RESOURCE = Deno.env.get('MCP_RESOURCE_URL') ?? `${SB_URL}/functions/v1/mcp`;
 const META = `${RESOURCE}/.well-known/oauth-protected-resource`;
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
-const PM_MODULES = ['project_management', 'submittals', 'document_control', 'job_cost', 'field_ops', 'quality_program', 'estimating'];
+const PM_MODULES = ['project_management', 'submittals', 'document_control', 'job_cost', 'field_ops', 'quality_program', 'estimating', 'weld_audit'];
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, mcp-protocol-version, mcp-session-id',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Expose-Headers': 'WWW-Authenticate, Mcp-Session-Id' };
@@ -60,7 +60,7 @@ async function handle(sb: SupabaseClient, m: Rpc) {
       const want = String(m.params?.protocolVersion ?? '');
       return ok(m.id, { protocolVersion: VERSIONS.includes(want) ? want : VERSIONS[1],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'draco', title: 'Draco Industrial Software', version: '0.3.0' },
+        serverInfo: { name: 'draco', title: 'Draco Industrial Software', version: '0.4.0' },
         instructions: 'Draco holds construction project records: projects, submittals, RFIs, change orders, transmittals, daily reports, deficiencies / punch, closeout, schedule of values and pay applications, crew timesheets and estimates. Start with list_companies, then list_projects. Money (pay apps, estimates, labor cost) is only visible to managers and up. To take off bid documents for an estimate: list_estimates, list_bid_documents, get_bid_document for each one waiting to be read, then submit_takeoff. A takeoff is a proposal the estimator reviews in Draco; it never changes the estimate by itself. To build a schedule or a submittal register from a project\'s documents: list_documents, get_document for each specification or contract document, get_schedule or search_records to see what is already there, then submit_schedule or submit_submittal_register. These are also proposals a person reviews in Draco. file_document adds a small file or a document you wrote to Document Control as a draft; only when the user asks.' });
     }
     case 'ping': return ok(m.id, {});
@@ -549,6 +549,77 @@ const TOOLS: Tool[] = [
       if (error) throw new Error(error.message);
       return { org: p.org_id, data: { submitted: true, review_id: data, items: payload.items.length,
         next: `Sent for review. Someone opens ${p.name} > Submittals in Draco and chooses which to create. No submittals have been created.` } };
+    } },
+  // ---------------------------------------------------------- Project Auditor
+  { name: 'get_audit_data', title: 'Project records for an audit', annotations: RO, pm: true,
+    description: 'Read a project\'s quality records so you can audit them before turnover. Call it with only project_id first: you get every QC section that has records (module, section, how many), '
+      + 'the number of forms and documents, and what the audit list already holds. Then call it again with module and section to read that section\'s records, 200 at a time (use offset for more). '
+      + 'Attached files are given by name only. Sections worth cross-checking: welds against reader sheets (ndeReaderSheets.welds_covered holds weld record IDs), welders against certifications, '
+      + 'heat numbers on welds and materials against MTR attachments, calibrations and equipment certificates against their expiry dates. Use list_documents and get_document to read the documents themselves.',
+    inputSchema: { type: 'object', required: ['project_id'], properties: { project_id: { type: 'string' },
+      module: { type: 'string', description: 'Module key from the first call, e.g. welding_qc' }, section: { type: 'string', description: 'Section key from the first call, e.g. welds' },
+      offset: { type: 'integer', minimum: 0, default: 0 } } },
+    run: async (sb, a) => {
+      const p = await projectOrg(sb, uuid(a.project_id, 'project_id'));
+      if (a.module && a.section) {
+        const off = Math.max(0, Number(a.offset) || 0);
+        const { data, error } = await sb.from('qc_records').select('id,data,created_at,updated_at').eq('project_id', p.id).eq('module', str(a.module, 60)).eq('tab', str(a.section, 60))
+          .order('created_at').range(off, off + 199);
+        if (error) throw error;
+        // files as names only: the assistant needs to know one is attached, not where it is stored
+        const slim = (v: unknown): unknown => Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' && 'path' in (v as object) ? { attached: (v as { name?: string }).name ?? 'file' } : v;
+        const records = (data ?? []).map((r) => ({ id: r.id, entered: String(r.created_at).slice(0, 10), fields: Object.fromEntries(Object.entries(r.data as Record<string, unknown>).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, slim(v)])) }));
+        return { org: p.org_id, data: { module: a.module, section: a.section, offset: off, count: records.length, more: records.length === 200, records } };
+      }
+      const [{ data: qc }, { count: forms }, { count: docs }, { data: found }] = await Promise.all([
+        sb.from('qc_records').select('module,tab').eq('project_id', p.id).limit(20000),
+        sb.from('form_records').select('id', { count: 'exact', head: true }).eq('project_id', p.id).neq('status', 'void'),
+        sb.from('documents').select('id', { count: 'exact', head: true }).eq('project_id', p.id),
+        sb.from('audit_findings').select('status,severity').eq('project_id', p.id)]);
+      const by = new Map<string, number>(); for (const r of qc ?? []) by.set(`${r.module}|${r.tab}`, (by.get(`${r.module}|${r.tab}`) ?? 0) + 1);
+      const open = (found ?? []).filter((f) => f.status === 'open');
+      return { org: p.org_id, data: { project: { id: p.id, name: p.name }, sections: [...by.entries()].map(([k, n]) => ({ module: k.split('|')[0], section: k.split('|')[1], records: n })),
+        forms: forms ?? 0, documents: docs ?? 0, audit_list: { open: open.length, must_fix: open.filter((f) => f.severity === 'high').length, accepted: (found ?? []).filter((f) => f.status === 'accepted').length },
+        next: 'Read the sections you need with module and section, read what is already on the audit list with list_audit_findings, then file new findings with submit_audit_findings.' } };
+    } },
+  { name: 'list_audit_findings', title: 'Audit findings on a project', annotations: RO, pm: true,
+    description: 'The Project Auditor list for a project: what Draco\'s own checks and earlier assistant audits found, and whether each is open, accepted as is, or cleared. Read this before filing so you do not repeat a finding.',
+    inputSchema: { type: 'object', required: ['project_id'], properties: { project_id: { type: 'string' }, status: { type: 'string', enum: ['open', 'accepted', 'cleared'] },
+      limit: { type: 'integer', minimum: 1, maximum: 500, default: 200 } } },
+    run: async (sb, a) => {
+      const p = await projectOrg(sb, uuid(a.project_id, 'project_id'));
+      let qy = sb.from('audit_findings').select('id,source,severity,area,title,detail,module,tab,record_id,status,note,found_at').eq('project_id', p.id).order('found_at', { ascending: false }).limit(Math.min(Number(a.limit) || 200, 500));
+      if (a.status) qy = qy.eq('status', str(a.status, 20));
+      const { data, error } = await qy; if (error) throw error;
+      return { org: p.org_id, data: { count: (data ?? []).length, findings: data ?? [] } };
+    } },
+  { name: 'submit_audit_findings', title: 'File audit findings', annotations: WRITE, pm: true,
+    description: 'File what you found while auditing a project, into its Project Auditor list, marked as found by an AI assistant. People there fix each one or accept it with a reason. '
+      + 'Rules: one finding per problem, naming the record (weld number, heat number, report number, tag) so a person can find it. Say what is wrong and what is missing, in plain words. '
+      + 'Only file what the records or documents show; if you are inferring, say so in the detail. Do not file something list_audit_findings already has. '
+      + 'severity: high = the turnover book would be wrong or incomplete (missing MTR, unqualified welder, rejected weld not repaired, expired calibration at the time of use); '
+      + 'medium = open or unfinished; low = worth a person checking. Give module, section and record_id from get_audit_data when the finding is about one record. At most 300 findings per call.',
+    inputSchema: { type: 'object', required: ['project_id', 'summary', 'findings'], properties: { project_id: { type: 'string' },
+      summary: { type: 'string', description: 'Two or three plain sentences: what you checked and what you could not check.' },
+      findings: { type: 'array', items: { type: 'object', required: ['area', 'title', 'detail', 'severity'], properties: {
+        area: { type: 'string', description: 'Materials, Welds, Reader Sheets, Equipment, Calibrations, Documents, Forms, Turnover book, or the section name' },
+        title: { type: 'string', description: 'The problem in a few words' }, detail: { type: 'string', description: 'Which record, what is wrong, what is missing' },
+        severity: { type: 'string', enum: ['high', 'medium', 'low'] }, module: { type: 'string' }, section: { type: 'string' }, record_id: { type: 'string' } } } } } },
+    run: async (sb, a) => {
+      const p = await projectOrg(sb, uuid(a.project_id, 'project_id'));
+      const raw = Array.isArray(a.findings) ? a.findings : [];
+      if (!raw.length) throw new Error('No findings to file. If the audit found nothing, tell the person so; there is nothing to save.');
+      if (raw.length > 300) throw new Error('At most 300 findings per call. Send the rest in a second call.');
+      const findings = raw.map((r) => { const x = (r ?? {}) as Record<string, unknown>;
+        const sev = x.severity === 'high' || x.severity === 'medium' ? x.severity : 'low';
+        const rid = /^[0-9a-f-]{36}$/i.test(String(x.record_id ?? '')) ? String(x.record_id) : '';
+        const title = txt(x.title, 200), area = txt(x.area, 80) || 'Other';
+        return { area, title, detail: txt(x.detail, 1000), severity: sev, module: txt(x.module, 60), tab: txt(x.section, 60), record_id: rid,
+          fingerprint: `ai:${rid || area.toLowerCase()}:${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 120)}` }; }).filter((f) => f.title);
+      if (!findings.length) throw new Error('No usable findings: each one needs a title.');
+      const { data, error } = await sb.rpc('save_audit_run', { p_project: p.id, p_source: 'assistant', p_summary: str(a.summary, 2000), p_findings: findings });
+      if (error) throw new Error(error.message);
+      return { org: p.org_id, data: { filed: findings.length, run_id: data, next: `Filed in ${p.name} > Project Auditor, marked as found by an AI assistant. A person fixes each one or accepts it with a reason.` } };
     } },
 ];
 

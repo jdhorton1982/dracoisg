@@ -30,7 +30,8 @@ const MCP_TOOLS = ['List my companies and projects', 'Project status: contract v
   'Read the bid documents on an estimate and send a takeoff for you to review (managers; asks first)',
   'Build schedule activities from a project\'s documents and send them for you to review (asks first)',
   'Build a submittal register from the specifications and send it for you to review (asks first)',
-  'File a small document, or one it wrote, in Document Control as a draft (asks first)'];
+  'File a small document, or one it wrote, in Document Control as a draft (asks first)',
+  'Audit a project for turnover: read its QC records and file what it finds in Project Auditor (asks first)'];
 
 export function Connections({ orgId, myRole }: { orgId: string; myRole: OrgRole | null }) {
   const loc = useLocation();
