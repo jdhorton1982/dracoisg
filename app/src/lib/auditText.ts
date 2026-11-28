@@ -39,6 +39,7 @@ const ACTION: Record<string, string> = {
   'integration.disconnected': 'Connection removed',
   'integration.export': 'Sent to connected app',
   'mcp.call': 'Assistant tool used',
+  'estimate.document_read': 'Bid document read',
 };
 
 // Record tables written by the shared trigger arrive as "<table>.insert|update|delete".

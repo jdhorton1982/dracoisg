@@ -623,3 +623,30 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
   .adm-bulk { margin-left: 0; }
   .adm-mods li { flex-wrap: wrap; }
 }
+
+/* ---------- Estimate: import bid documents ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.imp-drop { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 22px 16px; border: 1.5px dashed var(--line); border-radius: var(--radius-md); cursor: pointer; }
+.imp-drop.over, .imp-drop:hover { border-color: var(--primary); background: var(--primary-soft); }
+.imp-drop input { margin-top: 8px; max-width: 100%; }
+.imp-jobs, .imp-notes, .imp-questions { margin: 0; padding: 0; list-style: none; }
+.imp-jobs li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line-subtle); overflow-wrap: anywhere; }
+.imp-jobs li.failed span:last-child { color: var(--status-danger-fg, #b42318); }
+.imp-jobs li.done span:last-child { color: var(--status-success-fg); }
+.imp-doc > summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
+.imp-doc[open] > summary { margin-bottom: 12px; }
+.imp-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.imp-table table { min-width: 860px; }
+.imp-table tbody tr { cursor: default; }
+.imp-table tr.added td { opacity: .6; }
+.imp-table textarea { width: 100%; min-width: 220px; font: inherit; resize: vertical; }
+.imp-table select { max-width: 190px; }
+.imp-missing { border-color: var(--status-warning-fg) !important; }
+.imp-conf { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.imp-conf--high { background: rgba(18, 183, 106, .14); color: var(--status-success-fg); }
+.imp-conf--medium { background: var(--primary-soft); color: var(--primary); }
+.imp-conf--low { background: rgba(247, 144, 9, .16); color: var(--status-warning-fg); }
+.imp-h { margin: 0 0 6px; font-size: 13px; }
+.imp-notes li label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; }
+.imp-questions { list-style: disc; padding-left: 18px; line-height: 1.6; }
+.imp-notes input[type="checkbox"] { flex: none; width: auto; margin-top: 3px; }

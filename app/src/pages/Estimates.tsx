@@ -9,6 +9,8 @@ import { draftFromEstimate } from '../lib/proposal';
 import type { DocColors } from '../lib/docColors';
 import { loadProject } from '../lib/pm';
 import { useAuth } from '../lib/auth';
+import { EstimateImport } from './EstimateImport';
+import { fileToDocumentControl, loadImports } from '../lib/estimateImport';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = Record<string, any>;
@@ -112,7 +114,22 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
     const { error } = await supabase.from('estimates').update({ model, name: model.name, rev: String(model.rev ?? '0'),
       status: status ?? row!.status, base_bid: c!.scenarios.base.bid }).eq('id', row!.id);
     if (error) { setErr(errorText(error)); return; }
-    setMsg('Saved.'); load();
+    let note = 'Saved.';
+    // A bid that has just been won: its documents move into the project's Document Control.
+    if (status === 'Won' && row!.status !== 'Won') {
+      try {
+        const docs = (await loadImports(row!.id)).filter((x) => x.status === 'done' && !x.document_id);
+        if (docs.length && !row!.project_id) note = 'Saved. Put this estimate on a project to send its bid documents to Document Control.';
+        else if (docs.length) {
+          setBusy('Sending the bid documents to Document Control…');
+          const r = await fileToDocumentControl(row!.org_id, row!.project_id!, model.name, docs);
+          note = `Saved. ${r.filed} bid document${r.filed === 1 ? '' : 's'} filed in Document Control.`;
+          if (r.failed.length) setErr(`Could not file: ${r.failed.join(', ')}. Send them from the Import documents tab.`);
+        }
+      } catch (x) { setErr(`Saved, but the bid documents were not filed: ${errorText(x)}`); }
+      setBusy('');
+    }
+    setMsg(note); load();
   }
   async function excel() {
     setBusy('Building the workbook…'); setErr('');
@@ -173,7 +190,7 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
         <Kpi label="General conditions" value={money(c.gcTotal)} sub={`${est.gc?.durationDays ?? 0} days`} />
         <Kpi label="Field cost" value={money(c.field)} sub={`× ${c.sel.multiplier.toFixed(4)} markup`} />
       </div>
-      <div className="seg">{[['summary', 'Summary'], ['detail', 'Detail'], ['gc', 'General conditions'], ['markups', 'Markups'], ['alternates', 'Alternates']].map(([k, l]) =>
+      <div className="seg">{[['summary', 'Summary'], ['detail', 'Detail'], ['gc', 'General conditions'], ['markups', 'Markups'], ['alternates', 'Alternates'], ['import', 'Import documents']].map(([k, l]) =>
         <button key={k} aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
 
       {tab === 'summary' && (
@@ -220,6 +237,8 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
             <div className="w12"><button className="btn">Add line</button></div>
           </form>
         </div></>}
+
+      {tab === 'import' && <EstimateImport row={row} est={est} apply={upd} />}
 
       {tab === 'gc' && (
         <div className="pm-table card">
