@@ -106,7 +106,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   const projOf = () => { const pr = projects.find((x) => x.id === pid); return { number: pr?.number ?? null, name: pr?.name ?? '' }; };
   async function recPdf(r: QcRecord) {
     if (!t || !meta) return; setPdfBusy(r.id); setErr('');
-    try { const out = await qcRecordPdf({ orgId, moduleName: meta.name, t, rec: r, project: projOf(), names }); openPdf(out.bytes, out.fileName); }
+    try { const out = await qcRecordPdf({ orgId, moduleName: meta.name, t, rec: r, project: projOf(), names, about: cfg?.TAB_DESCRIPTIONS[tab] }); openPdf(out.bytes, out.fileName); }
     catch (e) { setErr(errorText(e)); } finally { setPdfBusy(''); }
   }
   async function logPdf(list: QcRecord[]) {
@@ -254,7 +254,7 @@ function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userI
     const r = await persist(); if (!r) return;
     setBusy('Building the PDF…');
     try {
-      const out = await qcRecordPdf({ orgId, moduleName, t, rec: r, project, names });
+      const out = await qcRecordPdf({ orgId, moduleName, t, rec: r, project, names, about });
       if (!file) { openPdf(out.bytes, out.fileName); setBusy(''); return; }
       setBusy('Saving to Documents…');
       await uploadRevision({ orgId, projectId: pid, file: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), fileName: out.fileName,

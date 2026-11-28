@@ -78,7 +78,10 @@ const optionsOf = (f: FormField): { v: string; label: string }[] =>
 type PdfOpts = { rec: FormRecord; orgName: string; projectLabel: string | null; logo?: ArrayBuffer | null; logoMime?: string | null;
   names: Map<string, string>; blank?: boolean; subtitle?: string;
   /** Blank forms only: put a typing field over every line, box and cell so the PDF can be filled on screen. */
-  fillable?: boolean };
+  fillable?: boolean;
+  /** Replaces the Form no. / Date / Status cells of the identity box (label, value), for sheets that are not numbered forms. */
+  idCells?: [string, string][] };
+export type FormPdfOpts = PdfOpts;
 interface Grow { rows: number; lines: number; notes: number; xr?: number; xl?: number }   // xr / xl: this many grids / areas get one row more
 interface Built { bytes: Uint8Array<ArrayBuffer> | null; pages: number; free: number; grids: number; areas: number; sigOnly: boolean }
 /** Where a form is drawn when several go into one file (a form pack). `ns` keeps field names apart. */
@@ -188,6 +191,7 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     // identity box: project, form number, date, status
     const cells: [string, string, number][] = [['Project', o.projectLabel ?? '', 0.42], ['Form no.', blank ? '' : rec.number, 0.2], ['Date', blank ? '' : rec.record_date, 0.16],
       [blank ? 'Sheet ___ of ___' : 'Status', blank ? '' : rec.status === 'locked' ? 'Signed and locked' : rec.status === 'void' ? 'VOID' : 'Draft', 0.22]];
+    (o.idCells ?? []).slice(0, 3).forEach((c, i) => { cells[i + 1]![0] = c[0]; cells[i + 1]![1] = c[1]; });
     const bh = 30; page.drawRectangle({ x: M, y: y - bh, width: CW, height: bh, borderColor: INK, borderWidth: 0.8 });
     let cx = M;
     for (const [lab, val, fr] of cells) { const cw = CW * fr;

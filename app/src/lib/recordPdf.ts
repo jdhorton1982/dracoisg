@@ -9,6 +9,7 @@ import { display, formGroups, formCols, recordTitle, tableCols, type QcFile, typ
 import { asPhotos, photoBytes, type Photo } from './photos';
 import type { Review, RollItem } from './rollup';
 import { loadLetterhead } from './proposal';
+import type { FormField } from './formLibrary';
 import { clean, dracoFonts, embedLogo, eyebrow, gradientBand, logoChip, roundRect, themed, wrap, type Fonts } from './pdfTheme';
 
 const W = 612, H = 792, M = 46;
@@ -109,77 +110,61 @@ const filesOf = (v: unknown): QcFile[] => (Array.isArray(v) ? v : v ? [v] : []).
 export interface RecordPdfInput {
   orgId: string; moduleName: string; t: QcTab; rec: QcRecord; project: { number: string | null; name: string };
   names?: Map<string, string>;
+  /** The section's one-line description, printed under the title. */
+  about?: string;
 }
 
-/** One QC record as a report. */
+/**
+ * One QC record, printed on its section's form: the same sheet the Form view shows on screen
+ * (title block, identity box, boxed groups, write-on lines, tick boxes), then its photos and
+ * any attached files behind it.
+ */
 export async function qcRecordPdf(o: RecordPdfInput) {
   const title = recordTitle(o.t, o.rec);
-  const proj = `${o.project.number ? `${o.project.number} · ` : ''}${o.project.name}`;
-  const x = await startPdf(o.orgId, `${o.t.label} ${title}`, `${o.t.label} ${title} · ${proj}`);
-  let p = page(x);
-  let y = band(x, p, `${o.t.label}: ${title}`, `${o.moduleName}`, true);
-  const cont = (): [PDFPage, number] => { p = page(x); return [p, band(x, p, `${o.t.label}: ${title} (continued)`, o.moduleName)]; };
-  const need = (h: number) => { if (y - h < 54) [p, y] = cont(); };
-
-  // Project and record facts
+  const proj = `${o.project.number ? `${o.project.number} ` : ''}${o.project.name}`;
+  const lh = await loadLetterhead(o.orgId);
   const who = (id?: string | null) => (id && o.names?.get(id)) || '';
-  const facts: [string, string][] = [['Project', proj],
-    ['Logged', `${new Date(o.rec.created_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}${who(o.rec.created_by) ? ` by ${who(o.rec.created_by)}` : ''}`],
-    ['Last changed', `${new Date(o.rec.updated_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}${who(o.rec.updated_by) ? ` by ${who(o.rec.updated_by)}` : ''}`]];
-  roundRect(p, M, y - facts.length * 17 - 6, W - 2 * M, facts.length * 17 + 14, 8, { fill: x.C.panel, stroke: x.C.panelEdge });
-  let fy = y - 6;
-  for (const [k, v] of facts) { eyebrow(p, k, M + 12, fy - 2, x.f, x.C.muted, 6.8); p.drawText(clean(v).slice(0, 95), { x: M + 110, y: fy - 3, size: 9, font: x.f.semi, color: x.C.ink }); fy -= 17; }
-  y = fy - 18;
-
-  // Fields, in the tab's own groups, two columns (long text full width)
-  const colW = (W - 2 * M - 20) / 2;
+  const data: Record<string, unknown> = {};
+  const fields: FormField[] = [];
   for (const g of formGroups(o.t)) {
     const cols = g.cols.filter((c) => c.type !== 'file' && c.type !== 'linkPicker');
     if (!cols.length) continue;
-    if (g.title) { need(40); p.drawText(clean(g.title), { x: M, y, size: 11, font: x.f.head, color: x.C.primary }); y -= 6;
-      p.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.6, color: x.C.lineStrong }); y -= 16; }
-    let col = 0, rowH = 0;
+    if (g.title) fields.push({ id: `_sec${fields.length}`, type: 'section', label: g.title });
     for (const c of cols) {
-      const val = display(c, o.rec.data[c.key]);
-      const full = c.type === 'textarea' || val.length > 60;
-      if (full && col === 1) { y -= rowH; col = 0; rowH = 0; }
-      const w = full ? W - 2 * M : colW;
-      const lines = val ? wrap(val, x.f.body, 9.5, w).slice(0, 40) : ['—'];
-      const h = 12 + lines.length * 12 + 8;
-      if (col === 0) need(Math.min(h, 200));
-      const cx = M + (full ? 0 : col * (colW + 20));
-      eyebrow(p, c.label, cx, y, x.f, x.C.muted, 6.8);
-      let ly = y - 13;
-      for (const ln of lines) { if (ly < 54) { [p, y] = cont(); ly = y - 13; } p.drawText(ln, { x: cx, y: ly, size: 9.5, font: x.f.body, color: val ? x.C.ink : x.C.faint }); ly -= 12; }
-      if (full) { y = ly - 8; col = 0; rowH = 0; }
-      else { rowH = Math.max(rowH, y - ly + 8); if (col === 1) { y -= rowH; rowH = 0; col = 0; } else col = 1; }
+      const raw = o.rec.data[c.key], id = `f_${c.key}`;
+      const opts = (c.options ?? []).filter(Boolean);
+      if (c.type === 'checkbox') { fields.push({ id, type: 'checkbox', label: c.label }); data[id] = !!raw; }
+      else if (c.type === 'select' && !c.optionsFrom && opts.length > 0 && opts.length <= 6 && (raw == null || raw === '' || opts.includes(String(raw)))) {
+        fields.push({ id, type: 'picklist', label: c.label, options: opts, width: opts.length <= 3 && opts.join('').length <= 18 ? 'half' : 'full' }); data[id] = raw == null ? '' : String(raw); }
+      else { const val = display(c, raw);
+        fields.push({ id, type: c.type === 'textarea' ? 'textarea' : c.type === 'date' ? 'date' : 'text', label: c.label, width: c.type !== 'textarea' && val.length <= 34 ? 'half' : 'full' }); data[id] = val; }
     }
-    if (col === 1) y -= rowH;
-    y -= 6;
   }
-
-  // Attached files, listed (and appended after the report)
   const fileCols = o.t.cols.filter((c) => c.type === 'file');
   const files = fileCols.flatMap((c) => filesOf(o.rec.data[c.key]).map((fl) => ({ c, fl })));
+  if (files.length) { fields.push({ id: '_files', type: 'textarea', label: 'Attached files' }); data._files = files.map(({ c, fl }) => `${c.label}: ${fl.name}`).join('\n'); }
+  if (asPhotos(o.rec.data._photos).length) { fields.push({ id: '_photos', type: 'photo', label: 'Photos' }); data._photos = o.rec.data._photos; }
+
+  const { formPdf } = await import('./forms');
+  const sheet = await formPdf({
+    rec: { id: o.rec.id, org_id: o.orgId, project_id: null, module_key: null, template_source: 'creator', template_key: '', template_name: o.t.label, template_version: '1',
+      schema: { fields, prefix: o.moduleName }, number: title, title: null, record_date: o.rec.created_at.slice(0, 10), status: 'draft', result: null, data, signatures: [],
+      document_id: null, locked_at: null, void_reason: null, created_by: o.rec.created_by, created_at: o.rec.created_at, updated_at: o.rec.updated_at },
+    orgName: lh.orgName, projectLabel: proj, logo: lh.logo, logoMime: lh.logoMime, names: o.names ?? new Map(), subtitle: o.about ?? o.moduleName,
+    idCells: [['Record', title], ['Entered', o.rec.created_at.slice(0, 10)], ['By', who(o.rec.created_by)]] });
+  let bytes: Uint8Array = sheet;
   if (files.length) {
-    need(40); p.drawText('Attached files', { x: M, y, size: 11, font: x.f.head, color: x.C.primary }); y -= 16;
-    for (const { c, fl } of files) { need(14); p.drawText(clean(`${c.label}: ${fl.name}`).slice(0, 100), { x: M, y, size: 9, font: x.f.body, color: x.C.ink }); y -= 13; }
-    y -= 6;
+    const x = await startPdf(o.orgId, `${o.t.label} ${title}`, `${o.t.label} ${title} · ${proj}`);
+    const src = await PDFDocument.load(sheet);
+    (await x.pdf.copyPages(src, src.getPageIndices())).forEach((pg) => x.pdf.addPage(pg));
+    const before = x.pdf.getPageCount();
+    for (const { c, fl } of files) {
+      const { data: blob } = await supabase.storage.from('qc-files').download(fl.path);
+      if (blob) await appendFile(x, await blob.arrayBuffer(), fl.type || blob.type, fl.name, `${o.t.label} ${title} · ${c.label}`);
+    }
+    if (x.pdf.getPageCount() > before) { finish(x); bytes = await x.pdf.save(); }
   }
-
-  // Photos
-  const photos = asPhotos(o.rec.data._photos);
-  if (photos.length) {
-    need(260); p.drawText(`Photos (${photos.length})`, { x: M, y, size: 11, font: x.f.head, color: x.C.primary }); y -= 18;
-    [p, y] = await drawPhotos(x, photos, p, y, cont);
-  }
-
-  for (const { c, fl } of files) {
-    const { data } = await supabase.storage.from('qc-files').download(fl.path);
-    if (data) await appendFile(x, await data.arrayBuffer(), fl.type || data.type, fl.name, `${o.t.label} ${title} · ${c.label}`);
-  }
-  finish(x);
-  return { bytes: await x.pdf.save(), fileName: `${o.t.label} ${title}`.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.pdf', title: `${o.t.label} ${title}` };
+  return { bytes, fileName: `${o.t.label} ${title}`.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.pdf', title: `${o.t.label} ${title}` };
 }
 
 /** A whole log: the tab's records as a table, then every record's photos. */
