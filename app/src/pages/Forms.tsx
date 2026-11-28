@@ -1,8 +1,9 @@
+import { FormSheet } from './FormSheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
-import type { FormField } from '../lib/formLibrary';
+import { libraryForm, type FormField } from '../lib/formLibrary';
 import { availableForms, evaluate, formPdf, blankFormPdf, formPackPdf, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
 import { QC_MODULES } from '../lib/qc';
@@ -181,6 +182,10 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
   const [data, setData] = useState<Record<string, unknown>>(initial.data ?? {});
   const [saving, setSaving] = useState(''); const [err, setErr] = useState(''); const [msg, setMsg] = useState('');
   const [signing, setSigning] = useState<FormField | null>(null);
+  // Form view (the sheet you type on) or the plain field list. Remembered on this device.
+  const [view, setViewState] = useState<'sheet' | 'list'>(() => { try { const v = localStorage.getItem('draco.formview'); if (v === 'sheet' || v === 'list') return v; } catch { /* default below */ }
+    return window.matchMedia('(max-width: 700px)').matches ? 'list' : 'sheet'; });
+  const setView = (v: 'sheet' | 'list') => { setViewState(v); try { localStorage.setItem('draco.formview', v); } catch { /* lasts this visit */ } };
   const [names, setNames] = useState<Map<string, string>>(new Map());
   const timer = useRef<number | undefined>(undefined);
   const locked = rec.status === 'locked' || rec.status === 'void';
@@ -246,6 +251,10 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
     if (error || !count) setErr(error ? errorText(error) : 'Only the author or a manager can delete a draft.'); else onBack();
   }
   const sigOf = (id: string) => rec.signatures.find((s) => s.field === id);
+  const canSignField = (f: FormField) => !locked && (canWrite(myRole) || !!f.witness || f.type === 'hold_point');
+  const box = (f: FormField) => <FieldBox key={f.id} f={f} v={data[f.id]} set={(v) => set(f.id, v)} disabled={!editable}
+    sig={sigOf(f.id)} names={names} canSign={canSignField(f)} onSign={() => setSigning(f)}
+    ctx={{ orgId: rec.org_id, projectId: rec.project_id, recordId: rec.id, by: session ? names.get(session.user.id) : undefined }} />;
   const needSigs = fields.filter((f) => (f.type === 'signature' || f.type === 'hold_point') && f.required !== false && !sigOf(f.id));
 
   return (
@@ -272,11 +281,16 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
           {ev.fails.length > 0 && <><b className="error">Outside acceptance</b><ul>{ev.fails.map((f) => <li key={f}>{f}</li>)}</ul></>}
           {ev.missing.length > 0 && <><b>Still to fill in</b><ul>{ev.missing.map((f) => <li key={f}>{f}</li>)}</ul></>}
         </div>)}
-      <div className="card frm-grid">
-        {fields.map((f) => <FieldBox key={f.id} f={f} v={data[f.id]} set={(v) => set(f.id, v)} disabled={!editable}
-          sig={sigOf(f.id)} names={names} canSign={!locked && (canWrite(myRole) || !!f.witness || f.type === 'hold_point')} onSign={() => setSigning(f)}
-          ctx={{ orgId: rec.org_id, projectId: rec.project_id, recordId: rec.id, by: session ? names.get(session.user.id) : undefined }} />)}
+      <div className="frm-view" role="group" aria-label="How to fill in this form">
+        <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Field list</button>
+        <button type="button" aria-pressed={view === 'sheet'} onClick={() => setView('sheet')}>Form view</button>
       </div>
+      {view === 'sheet' ? (
+        <FormSheet rec={rec} data={data} set={set} disabled={!editable} orgName={orgName} projectLabel={projectLabel}
+          subtitle={rec.template_source === 'library' ? libraryForm(rec.template_key)?.description : undefined}
+          sigOf={sigOf} canSign={canSignField} onSign={setSigning}
+          photos={fields.some((f) => f.type === 'photo') ? <div className="card frm-grid">{fields.filter((f) => f.type === 'photo').map(box)}</div> : null} />
+      ) : <div className="card frm-grid">{fields.map(box)}</div>}
       {signing && session && <SignBox f={signing} defaultName={names.get(session.user.id) ?? ''} onClose={() => setSigning(null)} onSign={(n) => { sign(signing, n); setSigning(null); }} />}
     </div>
   );
