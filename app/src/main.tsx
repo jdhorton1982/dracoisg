@@ -16,6 +16,7 @@ import { Onboarding } from './pages/Onboarding';
 import { OAuthConsent } from './pages/OAuthConsent';
 import { LabUpload } from './pages/LabUpload';
 import './styles.css';
+import { AdminConsole } from './pages/Admin';
 
 applyTheme();
 applySavedBrand();
@@ -35,6 +36,7 @@ function SignedIn() {
         <Route path="/orgs" element={<Home />} />
         <Route path="/welcome" element={<Onboarding />} />
         <Route path="/security" element={<Security />} />
+        <Route path="/admin" element={<AdminConsole />} />
         <Route path="/org/:orgId/*" element={<OrgPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

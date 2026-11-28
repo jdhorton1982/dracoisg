@@ -596,3 +596,30 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
   .audit-table th:nth-child(1) { width: 96px; }
   .audit-table td.nowrap { white-space: normal; }
 }
+
+/* ---------- Platform admin console ---------- */
+.adm-grid { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: var(--space-16, 16px); align-items: start; }
+.adm-orgs { position: sticky; top: 12px; }
+.adm-orglist { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
+.adm-org { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border-radius: var(--radius-md); border: 1px solid var(--line-subtle); background: transparent; color: var(--ink); cursor: pointer; font: inherit; }
+.adm-org:hover { border-color: var(--line); }
+.adm-org.on { border-color: var(--primary); background: var(--primary-soft); }
+.adm-org:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.adm-how { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.adm-bulk { margin-left: auto; flex-wrap: wrap; }
+.adm-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.adm-field select, .adm-field input { min-width: 170px; }
+.adm-note { padding: 10px 12px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--ink); margin: 0; }
+.adm-mods { list-style: none; margin: 0; padding: 0; }
+.adm-mods li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-subtle); }
+.adm-mods li:last-child { border-bottom: 0; }
+.adm-mods li:not(.on) .dr-appicon { opacity: .45; }
+.adm-mod-name { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.adm-mods .btn { min-width: 104px; white-space: nowrap; }
+@media (max-width: 860px) {
+  .adm-grid { grid-template-columns: 1fr; }
+  .adm-orgs { position: static; }
+  .adm-orglist { max-height: 220px; }
+  .adm-bulk { margin-left: 0; }
+  .adm-mods li { flex-wrap: wrap; }
+}

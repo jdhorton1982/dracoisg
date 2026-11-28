@@ -8,6 +8,7 @@ export interface OrgAccess {
   org_id: string; org_name: string; role: OrgRole; plan_type: string;
   require_mfa: boolean; accessible: boolean;
 }
+export type PlatformAdminStatus = 'no' | 'mfa' | 'yes';
 export interface ActiveModule { module_key: string; name: string; url: string | null; category: string; company_wide: boolean }
 
 interface OrgState {
@@ -15,8 +16,12 @@ interface OrgState {
   orgs: OrgAccess[];
   current: OrgAccess | null;
   modules: ActiveModule[];
+  /** Draco staff: 'yes' may use the platform admin console, 'mfa' must verify MFA first, 'no' is everyone else. */
+  platformAdmin: PlatformAdminStatus;
   setCurrent: (orgId: string) => void;
   reload: () => Promise<void>;
+  /** Re-read which modules are switched on (after the platform admin changes them). */
+  refreshModules: () => void;
 }
 
 const OrgContext = createContext<OrgState | null>(null);
@@ -30,12 +35,16 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     try { return localStorage.getItem(KEY); } catch { return null; }
   });
   const [modules, setModules] = useState<ActiveModule[]>([]);
+  const [modulesTick, setModulesTick] = useState(0);
+  const [platformAdmin, setPlatformAdmin] = useState<PlatformAdminStatus>('no');
 
   const reload = useCallback(async () => {
     if (!session) return;
     const { data } = await supabase.rpc('my_org_access');
     setOrgs((data as OrgAccess[]) ?? []);
     setLoaded(true);
+    const st = await supabase.rpc('platform_admin_status');
+    setPlatformAdmin(st.data === 'yes' || st.data === 'mfa' ? st.data : 'no');
   }, [session]);
 
   useEffect(() => { reload(); }, [reload, currentLevel]);
@@ -68,7 +77,9 @@ export function OrgProvider({ children }: { children: ReactNode }) {
           .map((r) => ({ module_key: r.module_key, name: r.modules!.name, url: r.modules!.standalone_url,
             category: r.modules!.category, company_wide: r.modules!.company_wide })));
       });
-  }, [current?.org_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current?.org_id, modulesTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const refreshModules = useCallback(() => setModulesTick((n) => n + 1), []);
 
   const setCurrent = useCallback((id: string) => {
     setCurrentId(id);
@@ -76,7 +87,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <OrgContext.Provider value={{ loaded, orgs, current, modules, setCurrent, reload }}>
+    <OrgContext.Provider value={{ loaded, orgs, current, modules, platformAdmin, setCurrent, reload, refreshModules }}>
       {children}
     </OrgContext.Provider>
   );

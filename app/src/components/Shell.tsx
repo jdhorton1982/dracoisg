@@ -9,7 +9,7 @@ import { getTheme, setTheme, nextTheme, THEMES, type Theme } from '../lib/theme'
 /** Draco AppShell (design system: AppShell) — Control Rail, top bar, work area. */
 export function Shell({ children }: { children: ReactNode }) {
   const { session, currentLevel, signOut } = useAuth();
-  const { orgs, current, modules, setCurrent } = useOrg();
+  const { orgs, current, modules, platformAdmin, setCurrent } = useOrg();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [theme, setThemeState] = useState<Theme>(getTheme());
@@ -25,6 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const section = pathname.split('/')[3];
   const crumb = pathname === '/' ? 'Dashboard' : pathname.startsWith('/security') ? 'Account security'
     : pathname.startsWith('/orgs') ? 'Organizations'
+    : pathname.startsWith('/admin') ? 'Platform admin'
     : section === 'm' ? (modules.find((m) => m.module_key === pathname.split('/')[4])?.name ?? 'Module')
     : section === 'modules' ? (isAdmin ? 'Plan & modules' : 'Modules')
     : section?.replace(/^\w/, (c) => c.toUpperCase()) ?? '';
@@ -78,8 +79,8 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
             {modules.length === 0 && (
               <div className="rail-empty">
-                No modules switched on yet.
-                {isAdmin && <> <NavLink to={`${base}/modules`}>Pick your modules</NavLink></>}
+                No modules are switched on yet. The ones you pick are saved for your quote and appear here when your plan starts.
+                {isAdmin && <> <NavLink to={`${base}/modules`}>See your picks</NavLink></>}
               </div>
             )}
 
@@ -92,6 +93,12 @@ export function Shell({ children }: { children: ReactNode }) {
               {isAdmin && <NavLink to={`${base}/settings`} className="dr-side__item">Security settings</NavLink>}
               {isAdmin && <NavLink to={`${base}/audit`} className="dr-side__item">Audit log</NavLink>}
             </div>
+            {platformAdmin !== 'no' && (
+              <div className="rail-group">
+                <div className="dr-side__label">Draco staff</div>
+                <NavLink to="/admin" className="dr-side__item">Platform admin</NavLink>
+              </div>
+            )}
           </nav>
         )}
 
