@@ -14,6 +14,13 @@ import { DocumentsPage } from './Documents';
 import { FormsPage } from './Forms';
 import { TurnoverBookPage, TurnoverList } from './Turnover';
 import { GalleryPage } from './Gallery';
+import { JobCostPage } from './JobCost';
+import { SubcontractPage, SubcontractsPage } from './Subcontracts';
+import { PurchasingPage } from './Purchasing';
+import { SchedulePage } from './Schedule';
+import { EquipmentPage } from './Equipment';
+import { TrainingPage } from './Training';
+import { BizDevPage } from './BizDev';
 import { ProposalPage, ProposalsList } from './Proposals';
 import { RecordFiles } from '../components/RecordFiles';
 import { useAuth } from '../lib/auth';
@@ -30,6 +37,9 @@ export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: s
       <Route path="estimates" element={<EstimatesList orgId={orgId} myRole={myRole} />} />
       <Route path="estimates/:eid" element={<EstimatePage orgId={orgId} myRole={myRole} />} />
       <Route path="crew" element={<CrewPage orgId={orgId} myRole={myRole} />} />
+      <Route path="training" element={<TrainingPage orgId={orgId} myRole={myRole} />} />
+      <Route path="equipment" element={<EquipmentPage orgId={orgId} myRole={myRole} />} />
+      <Route path="clients" element={<BizDevPage orgId={orgId} myRole={myRole} />} />
       <Route path="dashboard" element={<Portfolio orgId={orgId} orgName={orgName} myRole={myRole} />} />
       <Route path="import" element={<ImportPage orgId={orgId} myRole={myRole} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
@@ -54,7 +64,7 @@ function ProjectList({ orgId, orgName, myRole }: { orgId: string; orgName: strin
     <div className="pm">
       <header className="pm-head">
         <div><span className="pm-crumb">{orgName}</span><h1>Projects</h1></div>
-        {canManage(myRole) && <div className="row"><Link className="btn" to="dashboard">Dashboard</Link><Link className="btn" to="estimates">Estimates</Link><Link className="btn" to="crew">Crew</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
+        {canManage(myRole) && <div className="row"><Link className="btn" to="dashboard">Dashboard</Link><Link className="btn" to="estimates">Estimates</Link><Link className="btn" to="clients">Clients</Link><Link className="btn" to="crew">Crew</Link><Link className="btn" to="equipment">Equipment</Link><Link className="btn" to="import">Import from Black Bull</Link><Link className="btn primary" to="new">New project</Link></div>}
       </header>
       <div className="kpis">
         <Kpi label="Active jobs" value={String(active.length)} sub={money(active.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0)) + ' under contract'} />
@@ -236,6 +246,11 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
       <Route path="turnover" element={<TurnoverList p={p} myRole={myRole} />} />
       <Route path="turnover/:bid" element={<TurnoverBookPage p={p} myRole={myRole} />} />
       <Route path="photos" element={<GalleryPage p={p} myRole={myRole} />} />
+      <Route path="jobcost" element={<JobCostPage p={p} recs={recs} myRole={myRole} />} />
+      <Route path="subcontracts" element={<SubcontractsPage p={p} myRole={myRole} />} />
+      <Route path="subcontracts/:sid" element={<SubcontractPage p={p} myRole={myRole} />} />
+      <Route path="purchasing" element={<PurchasingPage p={p} myRole={myRole} />} />
+      <Route path="schedule" element={<SchedulePage p={p} myRole={myRole} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -280,6 +295,12 @@ function ProjectHome({ p, recs, myRole }: Area) {
               <span className="pm-log__meta">{open} open{late ? <b> · {late} late</b> : ''}</span>
             </Link>);
         })}
+        <Link to="schedule" className="pm-log"><span className="pm-log__name">Schedule</span><span className="pm-log__meta">Activities, bar chart, look-ahead</span></Link>
+        <Link to="purchasing" className="pm-log"><span className="pm-log__name">Purchasing &amp; Receiving</span><span className="pm-log__meta">Purchase orders, material received</span></Link>
+        {canManage(myRole) && <>
+          <Link to="jobcost" className="pm-log pm-log--money"><span className="pm-log__name">Job Cost</span><span className="pm-log__meta">Budget, committed, actual by cost code</span></Link>
+          <Link to="subcontracts" className="pm-log pm-log--money"><span className="pm-log__name">Subcontracts</span><span className="pm-log__meta">Contracts, insurance, pay apps, lien waivers</span></Link>
+        </>}
         <Link to="forms" className="pm-log"><span className="pm-log__name">Forms &amp; Safety</span><span className="pm-log__meta">JSA, permits, inspections, sign-off</span></Link>
         <Link to="documents" className="pm-log"><span className="pm-log__name">Documents</span><span className="pm-log__meta">Drawings, specs, revisions, markups</span></Link>
         <Link to="photos" className="pm-log"><span className="pm-log__name">Photo Gallery</span><span className="pm-log__meta">Every QC photo on the job; photo reports</span></Link>

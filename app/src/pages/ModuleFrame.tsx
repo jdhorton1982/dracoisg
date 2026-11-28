@@ -1,7 +1,7 @@
 import { Navigate, useParams } from 'react-router-dom';
 
 // Company-wide modules that now run on Draco's own project screens.
-const ON_PROJECTS = ['project_management', 'submittals', 'document_control', 'job_cost', 'contracts'];
+const ON_PROJECTS = ['project_management', 'submittals', 'document_control', 'job_cost', 'contracts', 'scheduling', 'materials'];
 import { useOrg } from '../lib/org';
 import PipingDrawings from './PipingDrawings';
 import QcModule from './QcModule';
@@ -28,6 +28,8 @@ export default function ModuleFrame() {
   // Modules whose first part already runs on Draco's screens open there.
   if (!mod.url && mod.module_key === 'estimating') return <Navigate to="../../projects/estimates" relative="path" replace />;
   if (!mod.url && mod.module_key === 'workforce') return <Navigate to="../../projects/crew" relative="path" replace />;
+  if (!mod.url && mod.module_key === 'equipment') return <Navigate to="../../projects/equipment" relative="path" replace />;
+  if (!mod.url && mod.module_key === 'crm') return <Navigate to="../../projects/clients" relative="path" replace />;
   if (!mod.url && mod.module_key === 'field_ops') return <Navigate to="../../rollup" relative="path" replace />;
   if (!mod.url) {
     return (

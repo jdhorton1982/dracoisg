@@ -39,7 +39,8 @@ export function CrewPage({ orgId, myRole }: { orgId: string; myRole: OrgRole | n
     <div className="pm">
       <header className="pm-head">
         <div><Link className="pm-crumb" to="..">Projects</Link><h1>Crew</h1><span className="small muted">Employees for timesheets and certified payroll</span></div>
-        {canWrite(myRole) && <button className="btn primary" onClick={() => setEdit('new')}>Add employee</button>}
+        <div className="row"><Link className="btn" to="../training">Training &amp; certifications</Link>
+        {canWrite(myRole) && <button className="btn primary" onClick={() => setEdit('new')}>Add employee</button>}</div>
       </header>
       {!crew ? <p className="muted">Loading…</p> : crew.emps.length === 0 ? <div className="card center"><p className="muted">No employees yet.</p></div> : (
         <div className="pm-table card"><table>
