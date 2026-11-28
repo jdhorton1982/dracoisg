@@ -2,9 +2,10 @@
 // found in each, tick what to keep, and add it to the estimate. Nothing is added
 // until the estimator presses the button, and nothing is saved until they Save.
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { errorText } from '../lib/supabase';
 import type { Estimate } from '../lib/estimate';
-import { ACCEPT, KIND_LABEL, canRead, fileToDocumentControl, loadImports, mergeIntoEstimate, readDocument, readerConfigured,
+import { ACCEPT, KIND_LABEL, canRead, fileToDocumentControl, loadImports, mergeIntoEstimate, readExisting, readUploaded, readerConfigured, uploadDocument,
   type FoundAssumption, type FoundLine, type ImportRow, type Picked } from '../lib/estimateImport';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   est: Estimate;
   apply: (patch: Partial<Estimate>) => void;
 }
-interface Job { name: string; state: 'reading' | 'done' | 'failed'; error?: string }
+interface Job { name: string; state: 'uploading' | 'reading' | 'done' | 'waiting' | 'failed'; error?: string }
 const key = (imp: string, i: number) => `${imp}:${i}`;
 const numOrNull = (s: string) => { const t = s.replace(/[$,\s]/g, ''); if (!t) return null; const n = parseFloat(t); return Number.isFinite(n) && n >= 0 ? n : null; };
 const CONF: Record<FoundLine['confidence'], string> = { high: 'Stated', medium: 'Counted', low: 'Check' };
@@ -27,7 +28,8 @@ export function EstimateImport({ row, est, apply }: Props) {
   const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
   const [filing, setFiling] = useState('');
   const [over, setOver] = useState(false);
-  const busy = jobs.some((j) => j.state === 'reading');
+  const busy = jobs.some((j) => j.state === 'reading' || j.state === 'uploading');
+  const [reading, setReading] = useState('');
 
   const reload = useCallback(async () => {
     try { setRows(await loadImports(row.id)); } catch (e) { setErr(errorText(e)); setRows([]); }
@@ -49,13 +51,23 @@ export function EstimateImport({ row, est, apply }: Props) {
     setErr(''); setMsg('');
     const bad = files.filter((f) => !canRead(f.name));
     if (bad.length) { setErr(`${bad.map((f) => f.name).join(', ')}: use PDF, image, Excel, CSV, Word or text files.`); return; }
-    setJobs(files.map((f) => ({ name: f.name, state: 'reading' })));
+    setJobs(files.map((f) => ({ name: f.name, state: 'uploading' })));
+    const step = (i: number, patch: Partial<Job>) => setJobs((j) => j.map((x, k) => k === i ? { ...x, ...patch } : x));
     // One at a time: each is its own read, and a failure on one must not lose the others.
     for (const [i, f] of files.entries()) {
-      try { await readDocument(row, f); setJobs((j) => j.map((x, k) => k === i ? { ...x, state: 'done' } : x)); }
-      catch (e) { setJobs((j) => j.map((x, k) => k === i ? { ...x, state: 'failed', error: errorText(e) } : x)); }
+      try {
+        const up = await uploadDocument(row, f);
+        // With Draco's reader off the file simply waits on the estimate for the company's assistant.
+        if (configured) { step(i, { state: 'reading' }); await readUploaded(row.id, up); step(i, { state: 'done' }); }
+        else step(i, { state: 'waiting' });
+      } catch (e) { step(i, { state: 'failed', error: errorText(e) }); }
       await reload();
     }
+  }
+  async function readNow(r: ImportRow) {
+    setReading(r.id); setErr(''); setMsg('');
+    try { await readExisting(r); } catch (e) { setErr(errorText(e)); }
+    setReading(''); await reload();
   }
 
   function add(r: ImportRow) {
@@ -74,7 +86,7 @@ export function EstimateImport({ row, est, apply }: Props) {
   async function fileWon() {
     if (!row.project_id || !rows) return;
     setFiling('Sending the bid documents to Document Control…'); setErr(''); setMsg('');
-    const r = await fileToDocumentControl(row.org_id, row.project_id, row.name, rows.filter((x) => x.status === 'done'),
+    const r = await fileToDocumentControl(row.org_id, row.project_id, row.name, rows.filter((x) => x.status === 'done' || x.status === 'uploaded'),
       (d, t) => setFiling(`Sending the bid documents to Document Control… ${d} of ${t}`));
     setFiling(''); await reload();
     if (r.failed.length) setErr(`Could not file: ${r.failed.join(', ')}.`);
@@ -83,7 +95,9 @@ export function EstimateImport({ row, est, apply }: Props) {
 
   const done = (rows ?? []).filter((r) => r.status === 'done' && r.result);
   const failed = (rows ?? []).filter((r) => r.status === 'failed');
-  const unfiled = done.filter((r) => !r.document_id).length;
+  const waiting = (rows ?? []).filter((r) => r.status === 'uploaded');
+  const unfiled = new Set([...done, ...waiting].filter((r) => !r.document_id && r.file_path).map((r) => r.file_path)).size;
+  const stored = [...done, ...waiting].some((r) => r.file_path);
   const set = (r: ImportRow, i: number, patch: Partial<FoundLine>) => setEdits((e) => ({ ...e, [key(r.id, i)]: { ...e[key(r.id, i)], ...patch } }));
   const divName = (d: string) => est.divisions?.find((x) => x.div === d)?.name;
 
@@ -97,14 +111,17 @@ export function EstimateImport({ row, est, apply }: Props) {
           gives them, and prices only from quotes.
         </p>
         {configured === false && (
-          <p className="warn-text">Document reading is not switched on for Draco yet, so files cannot be read. It needs the reader key added on the server.</p>
+          <p className="small" style={{ margin: 0 }}>
+            Files you upload here are read by your own AI assistant. Connect it once under <Link to={`/org/${row.org_id}/connections`}>Connections</Link>,
+            then ask it: <i>“Read the bid documents on the estimate {row.name} in Draco and submit a takeoff.”</i> What it finds shows up below for you to review.
+          </p>
         )}
         <label className={`imp-drop ${over ? 'over' : ''}`}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy && configured !== false) take(e.dataTransfer.files); }}>
-          <b>{busy ? 'Reading…' : 'Choose files or drop them here'}</b>
+          onDrop={(e) => { e.preventDefault(); setOver(false); if (!busy && configured !== null) take(e.dataTransfer.files); }}>
+          <b>{busy ? 'Working…' : 'Choose files or drop them here'}</b>
           <span className="muted small">PDF, image, Excel, CSV, Word or text. PDFs up to 25 MB each; split larger sets by discipline.</span>
-          <input type="file" multiple accept={ACCEPT} disabled={busy || configured === false}
+          <input type="file" multiple accept={ACCEPT} disabled={busy || configured === null}
             onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
         </label>
         {jobs.length > 0 && (
@@ -112,7 +129,8 @@ export function EstimateImport({ row, est, apply }: Props) {
             {jobs.map((j, i) => (
               <li key={i} className={j.state}>
                 <span>{j.name}</span>
-                <span className="small">{j.state === 'reading' ? 'Reading… this can take a minute or two' : j.state === 'done' ? 'Read' : j.error}</span>
+                <span className="small">{j.state === 'uploading' ? 'Uploading…' : j.state === 'reading' ? 'Reading… this can take a minute or two'
+                  : j.state === 'done' ? 'Read' : j.state === 'waiting' ? 'Uploaded, waiting to be read' : j.error}</span>
               </li>
             ))}
           </ul>
@@ -120,7 +138,7 @@ export function EstimateImport({ row, est, apply }: Props) {
         {msg && <p className="info" role="status">{msg}</p>}{err && <p className="error">{err}</p>}
       </div>
 
-      {row.status === 'Won' && done.length > 0 && (
+      {row.status === 'Won' && stored && (
         <div className="card row between">
           <span>
             {unfiled === 0 ? 'This bid was won and its documents are in Document Control.'
@@ -132,7 +150,22 @@ export function EstimateImport({ row, est, apply }: Props) {
       )}
 
       {rows === null && <p className="muted">Loading…</p>}
-      {rows !== null && !done.length && !failed.length && !jobs.length && <p className="muted">No documents have been read for this estimate yet.</p>}
+      {rows !== null && !done.length && !failed.length && !waiting.length && !jobs.length && <p className="muted">No documents have been uploaded to this estimate yet.</p>}
+
+      {waiting.length > 0 && (
+        <div className="card stack">
+          <div className="row between">
+            <h4 className="imp-h" style={{ margin: 0 }}>Waiting to be read</h4>
+            <button className="btn sm" onClick={reload}>Check for new readings</button>
+          </div>
+          <ul className="imp-jobs">{waiting.map((r) => (
+            <li key={r.id}>
+              <span>{r.file_name} <span className="muted small">· uploaded {new Date(r.created_at).toLocaleDateString()}</span></span>
+              {configured ? <button className="btn sm" disabled={!!reading || busy} onClick={() => readNow(r)}>{reading === r.id ? 'Reading…' : 'Read now'}</button>
+                : <span className="small muted">For your assistant</span>}
+            </li>))}</ul>
+        </div>
+      )}
 
       {done.map((r, idx) => {
         const res = r.result!; const n = res.lines.filter((_, i) => isChecked(r, i)).length;
@@ -144,11 +177,13 @@ export function EstimateImport({ row, est, apply }: Props) {
             <summary>
               <b>{r.file_name}</b>
               <span className="dr-badge">{KIND_LABEL[res.doc_kind]}</span>
+              {r.source === 'assistant' && <span className="dr-badge dr-badge--pilot">Read by your assistant</span>}
               {r.document_id && <span className="dr-badge dr-badge--pick">In Document Control</span>}
               <span className="muted small">{res.lines.length} line{res.lines.length === 1 ? '' : 's'} found{already ? ` · ${already} on the estimate` : ''} · read {new Date(r.created_at).toLocaleDateString()}</span>
             </summary>
             <div className="stack">
               <p style={{ margin: 0 }}>{res.summary}{res.vendor ? ` From ${res.vendor}.` : ''}</p>
+              {!r.file_path && <p className="muted small" style={{ margin: 0 }}>This file was given to your assistant directly, so the file itself is not stored in Draco. Upload it here if it should go to Document Control when the bid is won.</p>}
               {res.truncated && <p className="warn-text small">This document was too long to list in full. Lines near the end may be missing: split the file and read the rest.</p>}
               {(p.duration_days || p.gsf || p.bid_due || p.owner || p.location) && (
                 <div className="imp-facts small">

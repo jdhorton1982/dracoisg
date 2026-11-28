@@ -40,6 +40,7 @@ const ACTION: Record<string, string> = {
   'integration.export': 'Sent to connected app',
   'mcp.call': 'Assistant tool used',
   'estimate.document_read': 'Bid document read',
+  'estimate.takeoff_submitted': 'Takeoff sent by assistant',
 };
 
 // Record tables written by the shared trigger arrive as "<table>.insert|update|delete".

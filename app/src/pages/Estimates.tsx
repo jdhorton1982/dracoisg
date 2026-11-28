@@ -118,7 +118,7 @@ export function EstimatePage({ orgId, myRole }: { orgId: string; myRole: OrgRole
     // A bid that has just been won: its documents move into the project's Document Control.
     if (status === 'Won' && row!.status !== 'Won') {
       try {
-        const docs = (await loadImports(row!.id)).filter((x) => x.status === 'done' && !x.document_id);
+        const docs = (await loadImports(row!.id)).filter((x) => (x.status === 'done' || x.status === 'uploaded') && !x.document_id && x.file_path);
         if (docs.length && !row!.project_id) note = 'Saved. Put this estimate on a project to send its bid documents to Document Control.';
         else if (docs.length) {
           setBusy('Sending the bid documents to Document Control…');

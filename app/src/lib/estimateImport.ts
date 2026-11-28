@@ -19,7 +19,9 @@ export interface ImportResult {
 }
 export interface ImportRow {
   id: string; estimate_id: string; file_name: string; file_path: string; mime_type: string; size_bytes: number;
-  status: 'reading' | 'done' | 'failed'; result: ImportResult | null; error: string | null;
+  status: 'uploaded' | 'reading' | 'done' | 'failed'; result: ImportResult | null; error: string | null;
+  /** Who read it: Draco's own reader, or the company's AI assistant through the connector. */
+  source: 'draco' | 'assistant';
   document_id: string | null; created_at: string;
 }
 
@@ -85,6 +87,29 @@ export async function docxToText(buf: ArrayBuffer): Promise<string> {
   return text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** The words in a PDF, page by page, as far as it has any (a scan or a drawing has few or none). Never throws. */
+export async function pdfToText(buf: ArrayBuffer, maxChars = 400_000): Promise<string> {
+  try {
+    const pdfjs = await import('pdfjs-dist');
+    const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+    pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const out: string[] = []; let used = 0;
+    for (let n = 1; n <= pdf.numPages && used < maxChars; n++) {
+      const tc = await (await pdf.getPage(n)).getTextContent();
+      let line = ''; const lines: string[] = [];
+      for (const it of tc.items as { str?: string; hasEOL?: boolean }[]) {
+        line += it.str ?? ''; if (it.hasEOL) { lines.push(line.trim()); line = ''; } else if (it.str) line += ' ';
+      }
+      if (line.trim()) lines.push(line.trim());
+      const text = lines.filter(Boolean).join('\n');
+      if (text) { out.push(`## Page ${n}\n${text}`); used += text.length; }
+    }
+    await pdf.destroy();
+    return out.join('\n\n').slice(0, maxChars);
+  } catch { return ''; }
+}
+
 /** Text for the files the reader takes as text; null for PDFs and images, which it reads as they are. */
 export async function fileText(f: File): Promise<string | null> {
   const e = ext(f.name);
@@ -110,8 +135,11 @@ export async function readerConfigured(): Promise<boolean> {
 
 const safe = (s: string) => s.normalize('NFKD').replace(/[^\w.-]+/g, '_').replace(/^[._]+/, '').slice(-100) || 'file';
 
-/** Upload one file onto the estimate and have it read. */
-export async function readDocument(est: { id: string; org_id: string }, f: File): Promise<{ import_id: string; result: ImportResult }> {
+/**
+ * Put one file on the estimate. It is kept there whether or not anything reads it:
+ * the company's assistant can pick it up later, and a won bid files it in Document Control.
+ */
+export async function uploadDocument(est: { id: string; org_id: string }, f: File) {
   if (!canRead(f.name)) throw new Error(`${f.name}: use PDF, image, Excel, CSV, Word or text files.`);
   if (f.size > MAX_FILE) throw new Error(`${f.name} is over 60 MB.`);
   const text = await fileText(f);
@@ -119,16 +147,69 @@ export async function readDocument(est: { id: string; org_id: string }, f: File)
   const path = `${est.org_id}/${est.id}/${crypto.randomUUID()}-${safe(f.name)}`;
   const up = await supabase.storage.from('estimate-imports').upload(path, f, { contentType: type, upsert: false });
   if (up.error) throw new Error(`${f.name} could not be uploaded: ${up.error.message}`);
-  const r = await call({ estimate_id: est.id, file: { name: f.name, path, type, size: f.size }, ...(text ? { text } : {}) });
-  return { import_id: String(r.import_id), result: r.result as ImportResult };
+  // Text for an assistant to read without downloading the file. For a PDF it is a convenience, not the reading.
+  const forAssistant = text ?? (type === 'application/pdf' ? await pdfToText(await f.arrayBuffer()) : '');
+  const { error } = await supabase.rpc('register_estimate_upload',
+    { p_estimate: est.id, p_name: f.name, p_path: path, p_mime: type, p_size: f.size, p_text: forAssistant.slice(0, 400_000) || null });
+  if (error) throw new Error(`${f.name} could not be added to the estimate: ${error.message}`);
+  return { name: f.name, path, type, size: f.size, text };
+}
+
+/** Have Draco's own reader read a file that is on the estimate. `text` is for spreadsheets, Word and text files. */
+export async function readUploaded(estimateId: string, f: { name: string; path: string; type: string; size: number; text?: string | null }) {
+  const r = await call({ estimate_id: estimateId, file: { name: f.name, path: f.path, type: f.type, size: f.size }, ...(f.text ? { text: f.text } : {}) });
+  return { import_id: String(r.import_id), result: normalizeResult(r.result) };
+}
+
+/** Read a file uploaded earlier (while the reader was off, say). */
+export async function readExisting(row: ImportRow) {
+  let text: string | null = null;
+  if (!/^(application\/pdf|image\/)/.test(row.mime_type)) {
+    const { data } = await supabase.from('estimate_imports').select('extracted_text').eq('id', row.id).maybeSingle();
+    text = (data?.extracted_text as string | null) ?? null;
+    if (!text) throw new Error(`${row.file_name} has no text to read. Upload it again.`);
+  }
+  return readUploaded(row.estimate_id, { name: row.file_name, path: row.file_path, type: row.mime_type, size: row.size_bytes, text });
+}
+
+const S = (v: unknown, max = 800) => (typeof v === 'string' ? v.slice(0, max) : '');
+const Nn = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+/**
+ * Whatever is stored, in the shape the review screen draws. A reading can come from an
+ * assistant through the connector, so nothing about its shape is taken on trust here.
+ */
+export function normalizeResult(raw: unknown): ImportResult {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const p = (r.project && typeof r.project === 'object' ? r.project : {}) as Record<string, unknown>;
+  const kind = String(r.doc_kind);
+  return {
+    doc_kind: (kind in KIND_LABEL ? kind : 'other') as ImportResult['doc_kind'], summary: S(r.summary), vendor: S(r.vendor, 120),
+    project: { name: S(p.name, 160), owner: S(p.owner, 160), location: S(p.location, 160), bid_due: S(p.bid_due, 10), duration_days: Nn(p.duration_days), gsf: Nn(p.gsf) },
+    lines: (Array.isArray(r.lines) ? r.lines : []).slice(0, 400).map((l) => {
+      const x = (l && typeof l === 'object' ? l : {}) as Record<string, unknown>;
+      return { div: S(x.div, 6), div_name: S(x.div_name, 80), desc: S(x.desc, 400), qty: Nn(x.qty), unit: S(x.unit, 12) || 'EA',
+        mat_unit: Nn(x.mat_unit), sub_unit: Nn(x.sub_unit), perform: x.perform === 'Sub' ? 'Sub' as const : 'Self' as const,
+        source: S(x.source, 120), quote: S(x.quote, 200), note: S(x.note, 300),
+        confidence: (x.confidence === 'high' || x.confidence === 'medium' ? x.confidence : 'low') as Confidence };
+    }).filter((l) => l.desc),
+    assumptions: (Array.isArray(r.assumptions) ? r.assumptions : []).slice(0, 60).map((a) => {
+      const x = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>;
+      return { type: (x.type === 'Exclusion' || x.type === 'Clarification' ? x.type : 'Assumption') as FoundAssumption['type'], topic: S(x.topic, 80), text: S(x.text, 500) };
+    }).filter((a) => a.text),
+    questions: (Array.isArray(r.questions) ? r.questions : []).slice(0, 40).map((q) => S(q, 300)).filter(Boolean),
+    truncated: r.truncated === true,
+  };
 }
 
 export async function loadImports(estimateId: string): Promise<ImportRow[]> {
   const { data, error } = await supabase.from('estimate_imports')
-    .select('id,estimate_id,file_name,file_path,mime_type,size_bytes,status,result,error,document_id,created_at')
+    .select('id,estimate_id,file_name,file_path,mime_type,size_bytes,status,result,error,source,document_id,created_at')
     .eq('estimate_id', estimateId).order('created_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as ImportRow[];
+  const rows = ((data ?? []) as ImportRow[]).map((r) => ({ ...r, result: r.status === 'done' ? normalizeResult(r.result) : null }));
+  // A file waiting to be read drops off the waiting list once a reading of the same file exists.
+  const read = new Set(rows.filter((r) => r.status !== 'uploaded' && r.file_path).map((r) => r.file_path));
+  return rows.filter((r) => r.status !== 'uploaded' || !read.has(r.file_path));
 }
 
 /** A found line the estimator has ticked, possibly after editing it. */
@@ -176,7 +257,8 @@ export function mergeIntoEstimate(est: Estimate, picked: Picked[], notes: (Found
  */
 export async function fileToDocumentControl(orgId: string, projectId: string, estimateName: string, rows: ImportRow[],
   onStep?: (done: number, total: number) => void): Promise<{ filed: number; failed: string[] }> {
-  const todo = rows.filter((r) => !r.document_id);
+  // A reading of a file the assistant was handed directly has no file in Draco to send.
+  const todo = rows.filter((r) => !r.document_id && r.file_path);
   // The same file may have been read more than once; file it once.
   const seen = new Set<string>(); const unique = todo.filter((r) => (seen.has(r.file_path) ? false : (seen.add(r.file_path), true)));
   let filed = 0; const failed: string[] = [];
