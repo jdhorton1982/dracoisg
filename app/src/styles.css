@@ -589,3 +589,16 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .biz-card { text-align: left; display: flex; flex-direction: column; gap: 3px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface, #fff); cursor: pointer; font: inherit; color: var(--ink); }
 .biz-card:hover { border-color: var(--primary, #4f46e5); }
 @media (max-width: 900px) { .biz-board { grid-template-columns: repeat(5, 220px); } }
+
+/* Audit log: details wrap inside the card instead of pushing the table past its edge. */
+.audit-table { table-layout: fixed; }
+.audit-table th:nth-child(1) { width: 170px; }
+.audit-table th:nth-child(2) { width: 22%; }
+.audit-table th:nth-child(3) { width: 20%; }
+.audit-table th:nth-child(5) { width: 52px; }
+.audit-table td { overflow-wrap: anywhere; }
+.audit-details > div + div { margin-top: 4px; }
+@media (max-width: 720px) {
+  .audit-table th:nth-child(1) { width: 96px; }
+  .audit-table td.nowrap { white-space: normal; }
+}

@@ -1,4 +1,5 @@
 import { RollupPage } from './Rollup';
+import { actionLabel, detailLines, type Names } from '../lib/auditText';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { LabResults } from './LabResults';
 import { NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
@@ -395,12 +396,23 @@ function Settings({ org, onSaved }: { org: Org; onSaved: () => void }) {
 function Audit({ org }: { org: Org }) {
   const [rows, setRows] = useState<AuditRow[]>([]);
   const [people, setPeople] = useState<Record<string, string>>({});
+  const [names, setNames] = useState<Names>({});
   useEffect(() => {
     supabase.from('audit_log').select('id,created_at,action,actor_id,target_type,target_id,details,aal')
       .eq('org_id', org.id).order('created_at', { ascending: false }).limit(200)
       .then(({ data }) => setRows(data ?? []));
     supabase.from('profiles').select('id,email').then(({ data }) =>
       setPeople(Object.fromEntries((data ?? []).map((p) => [p.id, p.email]))));
+    // Names for the keys and ids that turn up in details, so the log reads in plain words.
+    Promise.all([
+      supabase.from('modules').select('key,name'),
+      supabase.from('industries').select('key,name'),
+      supabase.from('projects').select('id,name').eq('org_id', org.id),
+    ]).then(([m, i, p]) => setNames(Object.fromEntries([
+      ...(i.data ?? []).map((x) => [x.key, x.name]),
+      ...(m.data ?? []).map((x) => [x.key, x.name]),
+      ...(p.data ?? []).map((x) => [x.id, x.name]),
+    ])));
   }, [org.id]);
 
   function exportCsv() {
@@ -419,15 +431,19 @@ function Audit({ org }: { org: Org }) {
   return (
     <section className="card stack">
       <div className="row between"><h2>Audit log</h2><button className="btn" onClick={exportCsv}>Export CSV</button></div>
-      <table>
+      <table className="audit-table">
         <thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Details</th><th>MFA</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="nowrap">{new Date(r.created_at).toLocaleString()}</td>
               <td>{people[r.actor_id ?? ''] ?? '—'}</td>
-              <td><code>{r.action}</code></td>
-              <td className="small">{Object.keys(r.details ?? {}).length ? JSON.stringify(r.details) : ''}</td>
+              <td title={r.action}>{actionLabel(r.action)}</td>
+              <td className="small audit-details">
+                {detailLines(r.details, { ...names, ...people }).map((d) => (
+                  <div key={d.label}><span className="muted">{d.label}:</span> {d.text}</div>
+                ))}
+              </td>
               <td>{r.aal === 'aal2' ? '✓' : ''}</td>
             </tr>
           ))}
