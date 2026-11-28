@@ -75,16 +75,56 @@ const optionsOf = (f: FormField): { v: string; label: string }[] =>
   : f.type === 'yesno' ? [{ v: 'yes', label: 'Yes' }, { v: 'no', label: 'No' }]
   : (f.options ?? []).map((o) => ({ v: o, label: o }));
 
-export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabel: string | null; logo?: ArrayBuffer | null; logoMime?: string | null;
-  names: Map<string, string>; blank?: boolean; subtitle?: string }): Promise<Uint8Array<ArrayBuffer>> {
-  const { rec } = o; const blank = !!o.blank;
+type PdfOpts = { rec: FormRecord; orgName: string; projectLabel: string | null; logo?: ArrayBuffer | null; logoMime?: string | null;
+  names: Map<string, string>; blank?: boolean; subtitle?: string };
+interface Grow { rows: number; lines: number; notes: number; xr?: number; xl?: number }   // xr / xl: this many grids / areas get one row more
+
+/**
+ * The form as a full sheet. It is laid out once to see how much of the last page is
+ * left, then again with that room given to the grids and writing areas, so the sign-off
+ * sits at the foot of the page instead of half way down an empty one.
+ */
+export async function formPdf(o: PdfOpts): Promise<Uint8Array<ArrayBuffer>> {
+  let base = await build(o, { rows: 0, lines: 0, notes: 0 });
+  const off = { rows: 0, lines: 0 };
+  // Only the sign-off spilled onto a new page: take a few blank rows out so it stays with the form.
+  if (base.sigOnly && o.blank && base.grids + base.areas > 0) {
+    for (const cut of [1, 2, 3]) {
+      const r = await build(o, { rows: -cut, lines: -Math.min(cut, 2), notes: 0 });
+      if (r.pages < base.pages) { base = r; off.rows = -cut; off.lines = -Math.min(cut, 2); break; }
+    }
+  }
+  if (base.free < 18 || base.sigOnly) return base.bytes;
+  const unit = (o.blank ? base.grids * 18 : 0) + base.areas * 15;
+  if (!unit) {
+    if (!o.blank || base.free < 70) return base.bytes;
+    const r = await build(o, { rows: 0, lines: 0, notes: base.free - 6 });
+    return r.pages === base.pages && !r.sigOnly ? r.bytes : base.bytes;
+  }
+  // whole rows for every grid and writing area, then one more each for as many as still fit
+  let best = base, g: Grow = { rows: off.rows, lines: off.lines, notes: 0 };
+  for (const f of [1, 0.9, 0.75, 0.5]) {
+    const k = Math.floor((base.free * f) / unit); if (!k) break;
+    const t: Grow = { rows: off.rows + (o.blank ? k : 0), lines: off.lines + (o.blank ? k : Math.min(k, 6)), notes: 0 };
+    const r = await build(o, t);
+    if (r.pages === base.pages && !r.sigOnly) { best = r; g = t; break; }   // growing must never push the form onto another page
+  }
+  if (o.blank && best.free >= 15) {
+    let room = best.free - 2; const xr = Math.min(base.grids, Math.floor(room / 18)); room -= xr * 18; const xl = Math.min(base.areas, Math.floor(room / 15));
+    if (xr || xl) { const r = await build(o, { ...g, xr, xl }); if (r.pages === base.pages && !r.sigOnly) best = r; }
+  }
+  return best.bytes;
+}
+
+async function build(o: PdfOpts, grow: Grow): Promise<{ bytes: Uint8Array<ArrayBuffer>; pages: number; free: number; grids: number; areas: number; sigOnly: boolean }> {
+  const { rec } = o; const blank = !!o.blank; let nGrids = 0, nAreas = 0;
   const subtitle = o.subtitle ?? (rec.template_source === 'library' ? libraryForm(rec.template_key)?.description : undefined);
   const pdf = await PDFDocument.create();
   pdf.setTitle(blank ? `${rec.template_name} (blank form)` : `${rec.template_name} ${rec.number}`); pdf.setProducer('Draco Industrial Software'); pdf.setCreator('Draco form engine');
   const font = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold), italic = await pdf.embedFont(StandardFonts.HelveticaOblique);
   let logo: PDFImage | null = null;
   if (o.logo) try { logo = o.logoMime?.includes('png') ? await pdf.embedPng(o.logo) : await pdf.embedJpg(o.logo); } catch { logo = null; }
-  const W = 612, H = 792, M = 34, CW = W - 2 * M, PAD = 7, FOOT = 46;
+  const W = 612, H = 792, M = 34, CW = W - 2 * M, PAD = 7, FOOT = 50;
   let page: PDFPage = pdf.addPage([W, H]); let y = H - M;
   const ev = blank ? { result: 'n/a' as const, fails: [] as string[], missing: [] as string[] } : evaluate(rec.schema.fields, rec.data);
   const prefix = rec.schema.prefix || rec.number.split('-')[0] || 'FORM';
@@ -135,7 +175,7 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
       cx += cw; }
     y -= bh + 12;
   };
-  let pageNo = 1;
+  let pageNo = 1, pageTop = 0;
   const footer = () => {
     page.drawLine({ start: { x: M, y: 34 }, end: { x: W - M, y: 34 }, thickness: 0.5, color: LINE });
     page.drawText(safe(`${prefix}  |  Form v${rec.template_version}  |  Page ${pageNo}`), { x: M, y: 23, size: 7, font, color: GREY });
@@ -156,7 +196,7 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
   const need = (h: number) => {
     if (y - h >= FOOT) return;
     const was = box; if (was) { page.drawRectangle({ x: M, y: y + 2, width: CW, height: was.top - y - 2, borderColor: INK, borderWidth: 0.8 }); box = null; }
-    footer(); page = pdf.addPage([W, H]); pageNo++; y = H - M; header(false);
+    footer(); page = pdf.addPage([W, H]); pageNo++; y = H - M; header(false); pageTop = y;
     if (was) { box = { top: y }; y -= 9; }
   };
   header(true);
@@ -216,7 +256,7 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
   const area = (f: FormField) => {
     const v = blank ? '' : String(rec.data[f.id] ?? '');
     const lines = v ? wrap(v, font, 9.5, CW - 2 * PAD - 2) : [];
-    const n = Math.max(lines.length, blank ? 4 : 2);
+    const n = Math.max(lines.length, 2, (blank ? 4 : 2) + grow.lines + (nAreas < (grow.xl ?? 0) ? 1 : 0)); nAreas++;
     closeBox(); need(15 + Math.min(n, 4) * 15 + 12);
     box = { top: y }; bar(f.label); y -= 15;
     for (let i = 0; i < n; i++) { need(15); y -= 15; if (lines[i]) page.drawText(lines[i]!, { x: M + PAD + 1, y: y + 3.5, size: 9.5, font, color: INK });
@@ -226,8 +266,8 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
   const grid = (f: FormField) => {
     const cols = f.type === 'people' ? ['Name', 'Company / craft', 'Signature'] : (f.columns ?? ['Item']);
     const data = blank ? [] : ((rec.data[f.id] as string[][] | undefined) ?? []).filter((r) => r.some((c) => c));
-    const rows = [...data, ...Array.from({ length: Math.max(0, (blank ? (f.type === 'people' ? 8 : 6) : 1) - data.length) }, () => cols.map(() => ''))];
-    const x0 = X(), tw = IW(), cw = tw / cols.length;
+    const rows = [...data, ...Array.from({ length: Math.max(0, (blank ? Math.max(3, (f.type === 'people' ? 8 : 6) + grow.rows + (nGrids < (grow.xr ?? 0) ? 1 : 0)) : 1) - data.length) }, () => cols.map(() => ''))];
+    const x0 = X(), tw = IW(), cw = tw / cols.length; nGrids++;
     need(34 + 16); cap(fitCap(f.label, tw), x0, y - 6); y -= 11;
     const headLines = cols.map((c) => wrap(c.toUpperCase(), bold, 6.4, cw - 8)); const hh = Math.max(...headLines.map((l) => l.length)) * 8 + 8;
     const drawHead = () => { page.drawRectangle({ x: x0, y: y - hh, width: tw, height: hh, color: BAR, borderColor: INK, borderWidth: 0.8 });
@@ -319,25 +359,37 @@ export async function formPdf(o: { rec: FormRecord; orgName: string; projectLabe
     y -= 8;
   }
 
-  // Signature strip: three to a row, a heavy line to sign on with who and when underneath
+  // Signature strip: three to a row, a heavy line to sign on with who and when underneath.
+  // It sits at the foot of the sheet; whatever is left above it is what the grids and writing areas grow into.
   const sigs = fields.filter((f) => f.type === 'signature' || f.type === 'hold_point');
   const gap = 14, sw = (CW - 2 * gap) / 3;
+  const sigH = Math.ceil(sigs.length / 3) * 60, foot = FOOT + sigH + 2;
+  if (grow.notes >= 60 && y - grow.notes >= foot) {
+    box = { top: y }; bar('Notes'); y -= 15;
+    for (let n = Math.floor((grow.notes - 30) / 16); n > 0; n--) { y -= 16; page.drawLine({ start: { x: M + PAD, y }, end: { x: W - M - PAD, y }, thickness: 0.4, color: LINE }); }
+    y -= 6; closeBox();
+  }
+  const free = y - foot;
+  if (free > 0) y = foot;
+  // true when the sign-off is the only thing on the last page
+  const emptyPage = pageNo > 1 && sigs.length > 0 && pageTop - (free + foot) < 2;
+  let sigOnly = false;
   for (let i = 0; i < sigs.length; i += 3) {
-    need(58); y -= 30;
+    { const before = pageNo; need(58); if (pageNo > before && i === 0) sigOnly = true; } y -= 30;
     sigs.slice(i, i + 3).forEach((f, k) => {
       const x = M + k * (sw + gap); const s = blank ? undefined : rec.signatures.find((z) => z.field === f.id);
       if (s) { let nm = safe(s.name); while (nm.length > 4 && italic.widthOfTextAtSize(nm, 12) > sw - 4) nm = nm.slice(0, -2); page.drawText(nm, { x: x + 2, y: y + 4, size: 12, font: italic, color: INK }); }
       page.drawLine({ start: { x, y }, end: { x: x + sw, y }, thickness: 1.3, color: INK });
-      cap(fitCap(`${f.label}${f.type === 'hold_point' ? ' (hold point)' : ''} / date`, sw), x, y - 9);
+      const sl = capWrap(`${f.label}${f.type === 'hold_point' ? ' (hold point)' : ''} / date`, sw).slice(0, 2); sl.forEach((ln, j) => cap(ln, x, y - 9 - j * 8)); const so = (sl.length - 1) * 8;
       if (s) { const who = o.names.get(s.user_id);
         wrap(`Signed electronically ${s.at.slice(0, 16).replace('T', ' ')} UTC${s.role ? ' - ' + s.role : ''}${s.aal === 'aal2' ? ' - MFA verified' : ''}${who ? ' - ' + who : ''}`, font, 6.5, sw).slice(0, 2)
-          .forEach((ln, j) => page.drawText(ln, { x, y: y - 18 - j * 8, size: 6.5, font, color: GREY })); }
-      else if (!blank) page.drawText('Not signed', { x, y: y - 18, size: 6.5, font, color: GREY });
+          .forEach((ln, j) => page.drawText(ln, { x, y: y - 18 - so - j * 8, size: 6.5, font, color: GREY })); }
+      else if (!blank) page.drawText('Not signed', { x, y: y - 18 - so, size: 6.5, font, color: GREY });
     });
     y -= 30;
   }
   footer();
-  return (await pdf.save()) as Uint8Array<ArrayBuffer>;
+  return { bytes: (await pdf.save()) as Uint8Array<ArrayBuffer>, pages: pageNo, free: Math.max(0, free), grids: nGrids, areas: nAreas, sigOnly: sigOnly || emptyPage };
 }
 
 /** The form with nothing filled in, to print and complete by hand. */
