@@ -7,6 +7,7 @@ const COMPANY_PAGE: Record<string, string> = { scheduling: 'schedule', document_
 import { useOrg } from '../lib/org';
 import PipingDrawings from './PipingDrawings';
 import QcModule from './QcModule';
+import QualityProgram from './QualityProgram';
 import { QC_MODULES } from '../lib/qc';
 
 // Stage 1 module mount: the module's own web app runs in a frame inside the
@@ -25,6 +26,7 @@ export default function ModuleFrame() {
   if (mod.module_key === 'piping_drawings') return <PipingDrawings />;
   // QC modules on Draco's data, laid out from their source apps' tab lists.
   if (QC_MODULES[mod.module_key]) return <QcModule key={mod.module_key} moduleKey={mod.module_key} />;
+  if (mod.module_key === 'quality_program') return <QualityProgram />;
   if (!mod.url && mod.module_key === 'safety') return <Navigate to="../../forms?m=safety" relative="path" replace />;
   if (!mod.url && COMPANY_PAGE[mod.module_key]) return <Navigate to={`../../projects/${COMPANY_PAGE[mod.module_key]}`} relative="path" replace />;
   if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
