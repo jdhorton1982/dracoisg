@@ -7,6 +7,13 @@ import { COMPANY_AREAS } from '../lib/industries';
 import { getTheme, setTheme, nextTheme, THEMES, type Theme } from '../lib/theme';
 
 /** Draco AppShell (design system: AppShell) — Control Rail, top bar, work area. */
+/** A plain rail link. Its two-letter badge only shows when the rail is collapsed to icons. */
+function Item({ to, end, label }: { to: string; end?: boolean; label: string }) {
+  const w = label.split(/[\s&]+/).filter(Boolean);
+  const short = (w.length > 1 ? w[0]![0]! + w[1]![0]! : label.slice(0, 2)).toUpperCase();
+  return <NavLink to={to} end={end} className="dr-side__item" title={label}><span className="dr-appicon rail-ic" aria-hidden="true">{short}</span><span className="rail-text">{label}</span></NavLink>;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { session, currentLevel, signOut } = useAuth();
   const { orgs, current, modules, platformAdmin, setCurrent } = useOrg();
@@ -48,11 +55,16 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className={`dr-root dr-app ${railHidden ? 'dr-app--norail' : ''}`}>
+    <div className={`dr-root dr-app ${railHidden ? 'dr-app--mini' : ''}`}>
       <aside className="dr-app__rail" id="app-rail">
         <div className="dr-app__brand">
           <img src="/draco-dragon-mark.png" alt="" />
           <span>Draco Suite<small>{current?.org_name ?? 'Industrial Software Group'}</small></span>
+          <button type="button" className="rail-mini" aria-controls="app-rail" aria-expanded={!railHidden} onClick={toggleRail}
+            title={railHidden ? 'Expand the menu' : 'Collapse the menu to icons'}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={railHidden ? 'M6 3l5 5-5 5' : 'M10 3L5 8l5 5'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="sr-only">{railHidden ? 'Expand the menu' : 'Collapse the menu'}</span>
+          </button>
           {current && (
             <button type="button" className="rail-toggle" aria-expanded={menuOpen} aria-controls="rail-nav"
               onClick={() => setMenuOpen((o) => !o)}>{menuOpen ? 'Close' : 'Menu'}</button>
@@ -61,12 +73,12 @@ export function Shell({ children }: { children: ReactNode }) {
 
         {current && (
           <nav id="rail-nav" className={`rail-nav ${menuOpen ? 'open' : ''}`} aria-label="Your modules">
-            <NavLink to="/" end className="dr-side__item">Dashboard</NavLink>
-            <NavLink to={`${base}/rollup`} className="dr-side__item">Daily roll-up</NavLink>
-            <NavLink to={`${base}/projects`} className="dr-side__item">Projects</NavLink>
-            <NavLink to={`${base}/forms?m=safety`} className="dr-side__item">Safety</NavLink>
-            <NavLink to={`${base}/forms`} end className="dr-side__item">Forms</NavLink>
-            <NavLink to={`${base}/lab`} className="dr-side__item">Lab results</NavLink>
+            <Item to="/" end label="Dashboard" />
+            <Item to={`${base}/rollup`} label="Daily roll-up" />
+            <Item to={`${base}/projects`} label="Projects" />
+            <Item to={`${base}/forms?m=safety`} label="Safety" />
+            <Item to={`${base}/forms`} end label="Forms" />
+            <Item to={`${base}/lab`} label="Lab results" />
 
             {/* The left rail is the company's own modules: only what it signed up for. */}
             {groups.map((g) => (
@@ -75,8 +87,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 {g.items.map((m) => {
                   const ic = appIcon(m.module_key);
                   return (
-                    <NavLink key={m.module_key} to={`${base}/m/${m.module_key}`} className="dr-side__item">
-                      <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span>{m.name}
+                    <NavLink key={m.module_key} to={`${base}/m/${m.module_key}`} className="dr-side__item" title={m.name}>
+                      <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span><span className="rail-text">{m.name}</span>
                     </NavLink>
                   );
                 })}
@@ -91,17 +103,17 @@ export function Shell({ children }: { children: ReactNode }) {
 
             <div className="rail-group">
               <div className="dr-side__label">Company</div>
-              <NavLink to={`${base}/modules`} className="dr-side__item">{isAdmin ? 'Plan & modules' : 'Modules'}</NavLink>
-              <NavLink to={`${base}/connections`} className="dr-side__item">Connections</NavLink>
-              <NavLink to={`${base}/creator`} className="dr-side__item">Creator</NavLink>
-              <NavLink to={`${base}/members`} className="dr-side__item">Members</NavLink>
-              {isAdmin && <NavLink to={`${base}/settings`} className="dr-side__item">Security settings</NavLink>}
-              {isAdmin && <NavLink to={`${base}/audit`} className="dr-side__item">Audit log</NavLink>}
+              <Item to={`${base}/modules`} label={isAdmin ? 'Plan & modules' : 'Modules'} />
+              <Item to={`${base}/connections`} label="Connections" />
+              <Item to={`${base}/creator`} label="Creator" />
+              <Item to={`${base}/members`} label="Members" />
+              {isAdmin && <Item to={`${base}/settings`} label="Security settings" />}
+              {isAdmin && <Item to={`${base}/audit`} label="Audit log" />}
             </div>
             {platformAdmin !== 'no' && (
               <div className="rail-group">
                 <div className="dr-side__label">Draco staff</div>
-                <NavLink to="/admin" className="dr-side__item">Platform admin</NavLink>
+                <Item to="/admin" label="Platform admin" />
               </div>
             )}
           </nav>
@@ -118,9 +130,9 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <header className="dr-app__top">
         <button type="button" className="rail-collapse" aria-controls="app-rail" aria-expanded={!railHidden} onClick={toggleRail}
-          title={railHidden ? 'Show the menu' : 'Hide the menu for more room'}>
+          title={railHidden ? 'Expand the menu' : 'Collapse the menu to icons'}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M6.5 3v12" stroke="currentColor" strokeWidth="1.5" />{railHidden && <rect x="2.5" y="3.5" width="3.5" height="11" fill="currentColor" opacity=".35" />}</svg>
-          <span className="sr-only">{railHidden ? 'Show the menu' : 'Hide the menu'}</span>
+          <span className="sr-only">{railHidden ? 'Expand the menu' : 'Collapse the menu'}</span>
         </button>
         <span className="dr-app__crumbs">{current?.org_name ?? 'Draco'} / <b>{crumb}</b></span>
         <span className="dr-app__spacer" />
