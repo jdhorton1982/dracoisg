@@ -37,6 +37,8 @@ const ACTION: Record<string, string> = {
   'creator.published': 'Form template published',
   'integration.connect_started': 'Connection started',
   'integration.disconnected': 'Connection removed',
+  'integration.connected': 'Connection made',
+  'integration.settings_changed': 'Connection settings changed',
   'integration.export': 'Sent to connected app',
   'mcp.call': 'Assistant tool used',
   'estimate.document_read': 'Bid document read',

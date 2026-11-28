@@ -30,6 +30,9 @@ import { CompanyDocuments, CompanySchedule, CompanySubmittals } from './CompanyV
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
 
+/** Accounting systems a pay application can be sent to as an invoice. */
+const BOOKS: Record<string, { name: string; path: string }> = { xero: { name: 'Xero', path: 'xero' }, sage_intacct: { name: 'Sage Intacct', path: 'intacct' }, netsuite: { name: 'NetSuite', path: 'netsuite' } };
+
 export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: string; myRole: OrgRole | null }) {
   return (
     <Routes>
@@ -712,9 +715,10 @@ function PayAppPage({ p, recs, myRole }: Area) {
   const [draft, setDraft] = useState<PayApp | null>(null);
   const [qbo, setQbo] = useState('');
   const [qboOn, setQboOn] = useState(false);
+  const [books, setBooks] = useState<string[]>([]);
   useEffect(() => {
-    supabase.from('integration_connections').select('status').eq('org_id', p.org_id).eq('provider_key', 'quickbooks_online').maybeSingle()
-      .then(({ data }) => setQboOn(data?.status === 'connected'));
+    supabase.from('integration_connections').select('provider_key,status').eq('org_id', p.org_id).eq('status', 'connected')
+      .then(({ data }) => { const on = (data ?? []).map((c) => c.provider_key as string); setQboOn(on.includes('quickbooks_online')); setBooks(on.filter((k) => k in BOOKS)); });
   }, [p.org_id]);
   const a = apps?.find((x) => x.id === aid) ?? null;
   useEffect(() => { if (a) setDraft(a); }, [a]);
@@ -732,6 +736,15 @@ function PayAppPage({ p, recs, myRole }: Area) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setQbo(''); setErr(j.error ?? 'QuickBooks did not accept the invoice.'); return; }
     setQbo(j.already ? 'This pay application is already in QuickBooks.' : `QuickBooks invoice ${j.doc_number} created for ${money(j.total, 2)}.`);
+  }
+  async function toBooks(key: string) {
+    const b = BOOKS[key]!; setErr(''); setQbo(`Sending to ${b.name}…`);
+    const { data: s } = await supabase.auth.getSession();
+    const r = await fetch(`${functionsUrl('integrations')}/${b.path}/invoice`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session?.access_token ?? ''}` }, body: JSON.stringify({ pay_app_id: a!.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { setQbo(''); setErr(j.error ?? `${b.name} did not accept the invoice.`); return; }
+    setQbo(j.already ? `This pay application is already in ${b.name}.` : `${b.name} invoice ${j.doc_number} created for ${money(j.total, 2)}. It is a draft there until your bookkeeper approves it.`);
   }
   function toIif() {
     const f = iifInvoice(p, a!, sov!, { ar: 'Accounts Receivable', income: 'Construction Income', retainage: 'Retainage Receivable', item: 'Progress Billing' });
@@ -770,6 +783,7 @@ function PayAppPage({ p, recs, myRole }: Area) {
         {a.status === 'Submitted' && <button className="btn" onClick={() => setStatus('Approved')}>Mark approved</button>}
         {a.status === 'Approved' && <button className="btn" onClick={() => setStatus('Paid')}>Mark paid</button>}
         {a.status !== 'Draft' && qboOn && <button className="btn" onClick={toQuickBooks}>Send to QuickBooks</button>}
+        {a.status !== 'Draft' && books.map((k) => <button key={k} className="btn" onClick={() => toBooks(k)}>Send to {BOOKS[k]!.name}</button>)}
         {a.status !== 'Draft' && <button className="btn" onClick={toIif} title="Import file for QuickBooks Desktop / Enterprise">IIF file</button>}
         <button className="btn" onClick={() => window.print()}>Print</button>
       </ProjectHeader>
