@@ -377,7 +377,11 @@ a.pm-log:hover { border-color: var(--primary); box-shadow: var(--shadow-lift); }
 
 /* ---------- Forms ---------- */
 .frm-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.frm-pick__item { text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; margin: 0; padding: 14px; font: inherit; color: var(--ink); }
+.frm-pick__item { text-align: left; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px; font: inherit; color: var(--ink); }
+.frm-pick__go { all: unset; display: flex; flex-direction: column; gap: 4px; cursor: pointer; flex: 1; }
+.frm-pick__go:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.frm-pick__go:hover strong { color: var(--primary); }
+.frm-pick__blank { align-self: flex-start; }
 .frm-pick__item:hover { border-color: var(--primary); }
 .frm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 .frm-f { grid-column: span 2; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }

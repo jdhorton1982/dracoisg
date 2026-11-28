@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import type { FormField } from '../lib/formLibrary';
-import { availableForms, evaluate, formPdf, type AvailableForm, type FormRecord } from '../lib/forms';
+import { availableForms, evaluate, formPdf, blankFormPdf, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
 import { QC_MODULES } from '../lib/qc';
 import { Photos } from '../components/Photos';
@@ -79,12 +79,12 @@ export function FormsPage({ orgId, orgName, projectId, projectLabel, myRole, hea
               <td><Status s={r.status === 'submitted' ? 'Waiting for sign-off' : r.status === 'locked' ? 'Locked' : r.status === 'void' ? 'Void' : 'Draft'} /></td>
               <td>{r.result ? <span className={`pm-status pm-status--${r.result === 'pass' ? 'good' : r.result === 'fail' ? 'bad' : 'open'}`}>{r.result.toUpperCase()}</span> : '—'}</td></tr>))}</tbody>
         </table></div>)}
-      {picking && <PickForm forms={forms} projects={projectId ? null : projects} onClose={() => setPicking(false)} onPick={create} />}
+      {picking && <PickForm forms={forms} orgId={orgId} orgName={orgName} projectLabel={projectLabel ?? null} projects={projectId ? null : projects} onClose={() => setPicking(false)} onPick={create} />}
     </div>
   );
 }
 
-function PickForm({ forms, projects, onClose, onPick }: { forms: AvailableForm[]; projects: { id: string; number: string | null; name: string }[] | null;
+function PickForm({ forms, orgId, orgName, projectLabel, projects, onClose, onPick }: { forms: AvailableForm[]; orgId: string; orgName: string; projectLabel: string | null; projects: { id: string; number: string | null; name: string }[] | null;
   onClose: () => void; onPick: (f: AvailableForm, pid: string | null) => void }) {
   const [pid, setPid] = useState<string>('');
   const groups = useMemo(() => {
@@ -92,15 +92,33 @@ function PickForm({ forms, projects, onClose, onPick }: { forms: AvailableForm[]
     for (const f of forms) { const k = f.source === 'creator' ? 'Your company forms' : MOD_LABEL[f.module ?? ''] ?? 'Forms'; g.set(k, [...(g.get(k) ?? []), f]); }
     return [...g.entries()];
   }, [forms]);
+  const [busy, setBusy] = useState(''); const [err, setErr] = useState('');
+  /** The form with nothing filled in, on the company's letterhead, to print and complete by hand. */
+  async function blank(f: AvailableForm) {
+    setBusy(f.key); setErr('');
+    try {
+      const { data: org } = await supabase.from('organizations').select('name,logo_path').eq('id', orgId).single();
+      let logo: ArrayBuffer | null = null, logoMime: string | null = null;
+      if (org?.logo_path) { const d = await supabase.storage.from('branding').download(org.logo_path); if (d.data) { logo = await d.data.arrayBuffer(); logoMime = d.data.type; } }
+      const pr = projects?.find((p) => p.id === pid);
+      const bytes = await blankFormPdf(f, { orgId, orgName: orgName || org?.name || '', projectLabel: pr ? `${pr.number ?? ''} ${pr.name}`.trim() : projectLabel, logo, logoMime });
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { setErr(errorText(e)); }
+    setBusy('');
+  }
   return (
     <Modal title="New form" onClose={onClose} wide>
+      {err && <p className="error">{err}</p>}
       {projects && <label className="small" style={{ marginBottom: 12 }}>Project<select value={pid} onChange={(e) => setPid(e.target.value)}>
         <option value="">Company-wide (no project)</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.number} {p.name}</option>)}</select></label>}
       {groups.map(([g, list]) => (
         <div key={g} style={{ marginBottom: 14 }}><h3 style={{ margin: '0 0 8px' }}>{g}</h3>
           <div className="frm-pick">{list.map((f) => (
-            <button key={`${f.source}:${f.key}`} className="card frm-pick__item" onClick={() => onPick(f, pid || null)}>
-              <strong>{f.name}</strong><span className="small muted">{f.description ?? `${f.fields.length} fields`}</span></button>))}</div></div>))}
+            <div key={`${f.source}:${f.key}`} className="card frm-pick__item">
+              <button type="button" className="frm-pick__go" onClick={() => onPick(f, pid || null)}>
+                <strong>{f.name}</strong><span className="small muted">{f.description ?? `${f.fields.length} fields`}</span></button>
+              <button type="button" className="btn sm frm-pick__blank" disabled={busy === f.key} onClick={() => blank(f)}>{busy === f.key ? 'Building…' : 'Print blank'}</button>
+            </div>))}</div></div>))}
     </Modal>
   );
 }
