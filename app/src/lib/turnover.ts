@@ -33,8 +33,8 @@ export interface Book {
 export const DOC_TYPE_LABEL: Record<string, string> = { drawing: 'Drawings', specification: 'Specifications', procedure: 'Procedures', form: 'Forms',
   report: 'Reports / lab results', submittal: 'Submittals', certificate: 'Certificates', correspondence: 'Correspondence', photo: 'Photos', template: 'Templates', other: 'Other' };
 export const BOOK_STATUSES = ['approved', 'issued', 'as_built'];
-const OPEN_TABS = new Set(['ncrs', 'punchList', 'auditorPunch', 'observations', 'cxIssues', 'warranty']);
-const CLOSED = /^(closed|complete|completed|resolved|accepted|void|n\/?a|all complete)/i;
+export const OPEN_TABS = new Set(['ncrs', 'punchList', 'auditorPunch', 'observations', 'cxIssues', 'warranty']);
+export const CLOSED = /^(closed|complete|completed|resolved|accepted|void|n\/?a|all complete)/i;
 export const newSectionId = () => Math.random().toString(36).slice(2, 10);
 export const BOOK_PREFIX = 'TOB-';
 

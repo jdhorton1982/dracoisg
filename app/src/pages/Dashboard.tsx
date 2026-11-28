@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useOrg } from '../lib/org';
 import { supabase } from '../lib/supabase';
+import { QcDashboard } from '../components/QcDashboard';
 
 interface Tpl { id: string; name: string; status: string; has_unpublished: boolean; current_version: number }
 interface Inv { id: string; email: string }
@@ -102,6 +103,8 @@ export function Dashboard() {
             {!hasVerifiedFactor && <em className="warn-text">Turn it on</em>}</div>
         </div>
       </section>
+
+      {orgId && <QcDashboard orgId={orgId} role={current.role} me={session?.user.id ?? ''} />}
 
       <div className="dash-row">
         <section className="card dash-chart">

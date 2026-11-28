@@ -537,3 +537,24 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .gal-item--on .ph-thumb { outline: 3px solid var(--primary, #4f46e5); outline-offset: 1px; }
 .gal-check { position: absolute; top: 6px; left: 6px; background: rgba(255,255,255,.9); border-radius: 6px; padding: 2px 4px; line-height: 0; }
 .gal-cap { font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roll-bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.roll-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.roll-day { margin: 14px 0 0; font: 600 18px var(--font-head, inherit); color: var(--ink); }
+.roll-person { margin-top: 14px; }
+.roll-proj h4 { margin: 14px 0 4px; font: 600 13px var(--font-body); color: var(--muted); text-transform: none; }
+.roll-table { width: 100%; }
+.roll-table td { vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line-subtle); }
+.roll-fail td { background: color-mix(in srgb, var(--dot-critical, #c4320a) 7%, transparent); }
+.roll-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-subtle); color: var(--muted); }
+.roll-tag--pass { background: color-mix(in srgb, var(--dot-ok, #12805c) 14%, transparent); color: var(--dot-ok, #12805c); }
+.roll-tag--fail { background: color-mix(in srgb, var(--dot-critical, #c4320a) 14%, transparent); color: var(--dot-critical, #c4320a); }
+.roll-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--line); color: var(--muted); }
+.roll-chip--ok { border-style: solid; border-color: transparent; background: color-mix(in srgb, var(--dot-ok, #12805c) 12%, transparent); color: var(--dot-ok, #12805c); }
+.roll-notes { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-subtle); display: flex; flex-direction: column; gap: 3px; }
+.roll-review { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.roll-mini { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
+.roll-mini > div { display: flex; flex-direction: column; }
+.roll-mini b { font-size: 24px; line-height: 1.1; color: var(--ink); }
+.roll-mini span { font-size: 12px; color: var(--muted); }
+.dash-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .dash-row2 { grid-template-columns: 1fr; } }

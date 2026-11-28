@@ -1,3 +1,4 @@
+import { RollupPage } from './Rollup';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { LabResults } from './LabResults';
 import { NavLink, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
@@ -60,6 +61,9 @@ export function OrgPage() {
   }
   if (/^\/org\/[^/]+\/lab(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="lab" element={<LabResults orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
+  }
+  if (/^\/org\/[^/]+\/rollup(\/|$)/.test(location.pathname)) {
+    return <div className="page page--module"><Routes><Route path="rollup" element={<RollupPage orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;
   }
   if (/\/projects(\/|$)/.test(location.pathname)) {
     return <div className="page page--module"><Routes><Route path="projects/*" element={<Projects orgId={org.id} orgName={org.name} myRole={myRole} />} /></Routes></div>;

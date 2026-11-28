@@ -7,6 +7,7 @@ import { PDFDocument, type PDFImage, type PDFPage } from 'pdf-lib';
 import { supabase } from './supabase';
 import { display, formGroups, formCols, recordTitle, tableCols, type QcFile, type QcRecord, type QcTab } from './qc';
 import { asPhotos, photoBytes, type Photo } from './photos';
+import type { Review, RollItem } from './rollup';
 import { loadLetterhead } from './proposal';
 import { clean, dracoFonts, embedLogo, eyebrow, gradientBand, logoChip, roundRect, themed, wrap, type Fonts } from './pdfTheme';
 
@@ -251,6 +252,59 @@ export async function photoReportPdf(o: { orgId: string; project: { number: stri
   if (skipped.length) { if (y < 80) [p, y] = cont(); p.drawText(clean(`Could not read ${skipped.length} photo(s): ${skipped.join(', ')}`).slice(0, 120), { x: M, y, size: 8, font: x.f.body, color: x.C.muted }); }
   finish(x);
   return { bytes: await x.pdf.save(), fileName: `${o.project.number ?? 'project'}-photo-report.pdf`.replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '-') };
+}
+
+/** The daily roll-up as a PDF: one section per person, their entries by time, and who confirmed and reviewed the day. */
+export async function rollupPdf(o: { orgId: string; orgName: string; day: string; filter: string; projectName: (id: string | null) => string; names: Map<string, string>;
+  people: { name: string; items: RollItem[]; self?: Review; admin?: Review }[] }) {
+  const label = new Date(`${o.day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const x = await startPdf(o.orgId, `Daily roll-up ${o.day}`, `Daily roll-up · ${label}`);
+  let p = page(x);
+  let y = band(x, p, `Daily roll-up: ${label}`, o.filter || 'All people and projects', true);
+  const cont = (): [PDFPage, number] => { p = page(x); return [p, band(x, p, `Daily roll-up: ${label} (continued)`, o.filter || 'All people and projects')]; };
+  const all = o.people.flatMap((q) => q.items);
+  const fails = all.filter((i) => i.outcome === 'fail').length;
+  p.drawText(clean(`${o.people.length} people · ${all.filter((i) => i.kind !== 'photo' && i.kind !== 'sign').length} entries · ${((n) => `${n} photo${n === 1 ? '' : 's'}`)(all.filter((i) => i.kind === 'photo').reduce((n, i) => n + i.count, 0))} · ${fails} failed result${fails === 1 ? '' : 's'}`),
+    { x: M, y, size: 9, font: x.f.body, color: x.C.muted });
+  y -= 22;
+  const cols = [44, 120, 70, 196, 50]; const heads = ['TIME', 'PROJECT', 'ENTRY', 'RECORD', 'RESULT'];
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  for (const q of o.people) {
+    if (y < 150) [p, y] = cont();
+    p.drawText(clean(q.name), { x: M, y, size: 12, font: x.f.headBold, color: x.C.ink });
+    const rv = [q.self ? `Confirmed by ${q.name} ${time(q.self.updated_at)}` : 'Not confirmed by the person',
+      q.admin ? `Reviewed by ${o.names.get(q.admin.reviewer_id) ?? 'manager'} ${time(q.admin.updated_at)}` : 'Not reviewed'].join('  ·  ');
+    const rw = x.f.body.widthOfTextAtSize(clean(rv), 7.5);
+    p.drawText(clean(rv), { x: W - M - rw, y: y + 1, size: 7.5, font: x.f.body, color: q.admin ? x.C.primary : x.C.muted });
+    y -= 16;
+    for (const nt of [q.self?.note && `${q.name}: ${q.self.note}`, q.admin?.note && `${o.names.get(q.admin.reviewer_id) ?? 'Manager'}: ${q.admin.note}`].filter(Boolean) as string[]) {
+      for (const ln of wrap(nt, x.f.body, 8, W - 2 * M).slice(0, 3)) { p.drawText(ln, { x: M, y, size: 8, font: x.f.body, color: x.C.ink }); y -= 10; }
+      y -= 4;
+    }
+    const head = () => { roundRect(p, M, y - 5, W - 2 * M, 15, 3, { fill: x.C.headRow }); let cx = M + 4;
+      heads.forEach((h, i) => { p.drawText(h, { x: cx, y: y, size: 6.8, font: x.f.semi, color: x.C.muted }); cx += cols[i]!; }); y -= 16; };
+    head();
+    for (const i of q.items) {
+      const rec = wrap(`${i.title || '(untitled)'}${i.detail ? ` — ${i.detail}` : ''}`, x.f.body, 8, cols[3]! - 6).slice(0, 3);
+      const proj = wrap(o.projectName(i.project_id), x.f.body, 7.5, cols[1]! - 6).slice(0, 2);
+      const ent = wrap(`${i.area}: ${i.count > 1 && i.kind !== 'photo' ? (i.action === 'Logged' ? 'Logged, then edited' : `${i.action} x${i.count}`) : i.action}`, x.f.body, 7.5, cols[2]! - 6).slice(0, 3);
+      const h = Math.max(rec.length, proj.length, ent.length) * 10 + 4;
+      if (y - h < 50) { [p, y] = cont(); head(); }
+      let cx = M + 4;
+      p.drawText(time(i.at), { x: cx, y, size: 7.5, font: x.f.body, color: x.C.muted }); cx += cols[0]!;
+      proj.forEach((ln, j) => p.drawText(ln, { x: cx, y: y - j * 10, size: 7.5, font: x.f.body, color: x.C.ink })); cx += cols[1]!;
+      ent.forEach((ln, j) => p.drawText(ln, { x: cx, y: y - j * 10, size: 7.5, font: x.f.body, color: x.C.ink })); cx += cols[2]!;
+      rec.forEach((ln, j) => p.drawText(ln, { x: cx, y: y - j * 10, size: 8, font: j ? x.f.body : x.f.semi, color: x.C.ink })); cx += cols[3]!;
+      if (i.outcome) p.drawText(i.outcome === 'pass' ? 'Pass' : i.outcome === 'fail' ? 'FAIL' : 'Pending', { x: cx, y, size: 8, font: x.f.semi, color: i.outcome === 'fail' ? x.C.bad : x.C.muted });
+      y -= h; p.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, thickness: 0.3, color: x.C.line });
+    }
+    y -= 14;
+  }
+  if (y < 110) [p, y] = cont();
+  y -= 20;
+  for (const lbl of ['Reviewed by', 'Date']) { p.drawLine({ start: { x: M, y }, end: { x: M + 220, y }, thickness: 0.6, color: x.C.ink }); p.drawText(lbl, { x: M, y: y - 10, size: 7.5, font: x.f.body, color: x.C.muted }); y -= 34; }
+  finish(x);
+  return { bytes: await x.pdf.save(), fileName: `daily-rollup-${o.day}.pdf` };
 }
 
 /** Hand the PDF to the browser to open (new tab) or download. */
