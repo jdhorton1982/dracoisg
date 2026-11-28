@@ -1,7 +1,9 @@
 import { Navigate, useParams } from 'react-router-dom';
 
 // Company-wide modules that now run on Draco's own project screens.
-const ON_PROJECTS = ['project_management', 'submittals', 'document_control', 'job_cost', 'contracts', 'scheduling', 'materials'];
+const ON_PROJECTS = ['project_management', 'job_cost', 'contracts', 'materials'];
+// Modules with a company-wide page of their own: every project's records of that kind in one place.
+const COMPANY_PAGE: Record<string, string> = { scheduling: 'schedule', document_control: 'documents', submittals: 'submittals' };
 import { useOrg } from '../lib/org';
 import PipingDrawings from './PipingDrawings';
 import QcModule from './QcModule';
@@ -24,6 +26,7 @@ export default function ModuleFrame() {
   // QC modules on Draco's data, laid out from their source apps' tab lists.
   if (QC_MODULES[mod.module_key]) return <QcModule key={mod.module_key} moduleKey={mod.module_key} />;
   if (!mod.url && mod.module_key === 'safety') return <Navigate to="../../forms?m=safety" relative="path" replace />;
+  if (!mod.url && COMPANY_PAGE[mod.module_key]) return <Navigate to={`../../projects/${COMPANY_PAGE[mod.module_key]}`} relative="path" replace />;
   if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
   // Modules whose first part already runs on Draco's screens open there.
   if (!mod.url && mod.module_key === 'estimating') return <Navigate to="../../projects/estimates" relative="path" replace />;

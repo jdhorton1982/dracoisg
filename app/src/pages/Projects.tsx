@@ -25,6 +25,7 @@ import { ProposalPage, ProposalsList } from './Proposals';
 import { RecordFiles } from '../components/RecordFiles';
 import { useAuth } from '../lib/auth';
 import { Portfolio } from './Portfolio';
+import { CompanyDocuments, CompanySchedule, CompanySubmittals } from './CompanyViews';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
 
@@ -40,6 +41,9 @@ export function Projects({ orgId, orgName, myRole }: { orgId: string; orgName: s
       <Route path="equipment" element={<EquipmentPage orgId={orgId} myRole={myRole} />} />
       <Route path="clients" element={<BizDevPage orgId={orgId} myRole={myRole} />} />
       <Route path="dashboard" element={<Portfolio orgId={orgId} orgName={orgName} myRole={myRole} />} />
+      <Route path="schedule" element={<CompanySchedule orgId={orgId} orgName={orgName} />} />
+      <Route path="documents" element={<CompanyDocuments orgId={orgId} orgName={orgName} />} />
+      <Route path="submittals" element={<CompanySubmittals orgId={orgId} orgName={orgName} />} />
       <Route path=":pid/*" element={<ProjectArea myRole={myRole} />} />
       <Route path="*" element={<Navigate to="." replace />} />
     </Routes>

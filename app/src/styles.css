@@ -650,3 +650,13 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .imp-notes li label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; }
 .imp-questions { list-style: disc; padding-left: 18px; line-height: 1.6; }
 .imp-notes input[type="checkbox"] { flex: none; width: auto; margin-top: 3px; }
+
+/* ---------- Company-wide schedule / documents / submittals ---------- */
+.cv-h { margin: 18px 0 8px; font-size: 15px; }
+.cv-bar { display: inline-block; width: 110px; height: 8px; border-radius: 999px; background: var(--line-subtle); overflow: hidden; vertical-align: middle; margin-right: 8px; }
+.cv-bar span { display: block; height: 100%; background: var(--primary); }
+.cv-doc { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-subtle); color: var(--text-muted); white-space: nowrap; }
+.cv-doc--in_review { background: rgba(247, 144, 9, .16); color: var(--status-warning-fg); }
+.cv-doc--approved, .cv-doc--issued, .cv-doc--as_built { background: rgba(18, 183, 106, .14); color: var(--status-success-fg); }
+.cv-doc--void, .cv-doc--superseded { text-decoration: line-through; }
+.pm-table td.mono { white-space: nowrap; }
