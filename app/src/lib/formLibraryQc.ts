@@ -504,6 +504,83 @@ const cx: FormDef[] = [
   ]),
 ];
 
+// ====================================================== RIGHT-OF-WAY PROGRESS
+// Pipeline spread forms. Depth of cover, coating thickness, holiday voltage and test
+// pressures come from the project specification and the operator's procedures, so each
+// is entered as "required" beside the reading instead of being fixed here.
+const row: FormDef[] = [
+  F('row_progress', 'daily', 'Right-of-Way Daily Inspection Report', 'RDR', 'One inspector, one day: crew, stations worked, progress and problems.', [
+    t('spread', 'Spread / segment', { required: true }), pick('discipline', 'Discipline', ['Chief', 'Welding', 'Coating', 'Ditch / lowering', 'Backfill', 'HDD / bore', 'Environmental', 'Utility']),
+    t('weather', 'Weather'), t('contractor', 'Contractor / crew'), t('sta_from', 'Station from', { required: true }), t('sta_to', 'Station to', { required: true }),
+    tbl('progress', 'Progress today', ['Activity', 'Station from', 'Station to', 'Footage / qty', 'Notes'], { required: true }),
+    tbl('crew', 'Crew and equipment on site', ['Craft / equipment', 'Number', 'Hours']),
+    area('work', 'Work performed', { required: true }), area('issues', 'Problems, delays and nonconformances'),
+    { id: 'safety_ok', type: 'yesno', label: 'Tailgate safety meeting held', width: 'half' }, { id: 'visitors', type: 'text', label: 'Visitors / agency contacts', width: 'half' },
+    photo(), sig('sig_by', 'Inspector'), sig('sig_chief', 'Chief inspector review'), wit('sig_client', 'Company representative'),
+  ]),
+  F('row_progress', 'pipe_tally', 'Pipe Stringing Tally', 'PTL', 'Joint-by-joint tally as pipe is strung: heat, length and running station.', [
+    t('spread', 'Spread / segment', { required: true }), t('sta_start', 'Starting station', { required: true }),
+    t('size', 'Pipe size / wall / grade', { required: true }), t('coating', 'Coating type'),
+    tbl('joints', 'Joints strung', ['Joint no.', 'Heat no.', 'Pipe no.', 'Length (ft)', 'Wall', 'Coating OK', 'Station'], { required: true }),
+    n('total', 'Total footage this sheet', 'ft'), pf('damage', 'No dents, gouges or coating damage found (or tagged for repair)'),
+    remarks(), sig('sig_by', 'Tallied by'), sig('sig_qc', 'Inspector'),
+  ]),
+  F('row_progress', 'bending', 'Field Bend Record', 'FB', 'Cold field bends: location, angle and checks against the bending procedure.', [
+    t('spread', 'Spread / segment', { required: true }), t('machine', 'Bending machine / mandrel'), t('size', 'Pipe size / wall / grade', { required: true }), t('proc', 'Bending procedure no.'),
+    tbl('bends', 'Bends made', ['Joint no.', 'Station', 'Type (sag / over / side)', 'Angle (deg)', 'Tangent ends (ft)', 'Ovality OK', 'Coating OK'], { required: true }),
+    pf('seam', 'Longitudinal seam on the neutral axis'), pf('wrinkle', 'No wrinkles, buckles or flat spots'), pf('limit', 'Degrees per diameter within the procedure limit'),
+    remarks(), ...signoff('Bending foreman'),
+  ]),
+  F('row_progress', 'lowering', 'Ditch & Lowering-In Inspection', 'LWR', 'Ditch condition, padding, holiday test and depth of cover before the pipe goes in.', [
+    t('spread', 'Spread / segment', { required: true }), t('sta_from', 'Station from', { required: true }), t('sta_to', 'Station to', { required: true }), n('footage', 'Footage lowered', 'ft'),
+    sec('s_ditch', 'Ditch'), n('cover_req', 'Required depth of cover', 'in', { required: true }), n('cover_min', 'Least cover measured', 'in', { required: true }),
+    n('width', 'Ditch bottom width', 'in'), pick('bottom', 'Ditch bottom', ['Native, free of rock', 'Padded', 'Sandbags / benches', 'Rock shield']),
+    ...checks('d', ['Ditch bottom free of rock, skids and debris', 'Water pumped out or pipe weighted as specified', 'Foreign line crossings exposed with required clearance']),
+    sec('s_pipe', 'Pipe going in'), n('jeep_v', 'Holiday detector voltage', 'V', { required: true }), t('jeep_sn', 'Holiday detector serial / calibration'),
+    n('holidays', 'Holidays found and repaired', 'ea'),
+    ...checks('p', ['Full circumference jeeped immediately before lowering', 'All holidays repaired and re-tested', 'Slings and cradles non-abrasive, pipe not dragged', 'Pipe rests on the ditch bottom with slack for contraction']),
+    tbl('crossings', 'Crossings and tie-ins in this section', ['Station', 'Crossing / feature', 'Clearance (in)', 'Notes']),
+    remarks(), photo(), ...signoff(),
+  ]),
+  F('row_progress', 'field_joint', 'Field Joint Coating Inspection', 'FJC', 'Girth weld coating: surface prep, weather, application, thickness and holiday test.', [
+    t('spread', 'Spread / segment', { required: true }), t('coating', 'Coating system / product', { required: true }), t('batch', 'Batch / lot nos.'), t('applicator', 'Applicator / crew'),
+    sec('s_cond', 'Conditions'), n('air', 'Air temperature', 'F'), n('steel', 'Steel temperature', 'F', { required: true }), n('rh', 'Relative humidity', '%'), n('dew', 'Dew point', 'F', { required: true }),
+    pf('dew_ok', 'Steel temperature at least 5 F above the dew point'),
+    sec('s_prep', 'Surface preparation'), t('prep', 'Method / standard (e.g. SSPC-SP 10)'), n('profile_req', 'Required anchor profile', 'mils'), n('profile', 'Measured anchor profile', 'mils'),
+    sec('s_joints', 'Joints coated'),
+    tbl('joints', 'Welds coated', ['Weld no.', 'Station', 'DFT 1', 'DFT 2', 'DFT 3', 'DFT 4', 'Holiday test', 'Repairs'], { required: true }),
+    n('dft_min', 'Required DFT minimum', 'mils', { required: true }), n('dft_max', 'Required DFT maximum', 'mils'), n('jeep_v', 'Holiday detector voltage', 'V', { required: true }), t('gauge', 'DFT gauge serial / calibration'),
+    pf('dft_ok', 'Every reading within the required thickness range'), pf('overlap', 'Overlap onto the mill coating as specified'),
+    remarks(), ...signoff('Coating inspector'),
+  ]),
+  F('row_progress', 'backfill', 'Backfill & Cleanup Inspection', 'BKF', 'Padding, backfill, compaction, markers and right-of-way restoration.', [
+    t('spread', 'Spread / segment', { required: true }), t('sta_from', 'Station from', { required: true }), t('sta_to', 'Station to', { required: true }), n('footage', 'Footage backfilled', 'ft'),
+    ...checks('b', ['Padding material free of rock, to the specified depth over the pipe', 'Rock shield or select fill placed where required', 'Backfill placed without dropping rock on the pipe',
+      'Compaction at road, rail and foreign line crossings as specified', 'Trench breakers / water bars installed where required', 'Warning tape and line markers installed',
+      'Cathodic protection test leads brought to grade and tagged', 'Crown left over the ditch or grade restored as specified', 'Topsoil replaced, fences and drainage restored', 'Erosion controls in place']),
+    tbl('items', 'Items installed in this section', ['Station', 'Item (marker, test station, breaker...)', 'Notes']),
+    remarks(), photo(), ...signoff(), wit('sig_land', 'Landowner / agency (where required)'),
+  ]),
+  F('row_progress', 'hdd', 'HDD / Bore Log', 'HDD', 'Horizontal directional drill or road bore: pilot, ream passes, pullback and returns.', [
+    t('crossing', 'Crossing name / no.', { required: true }), t('contractor', 'Drilling contractor'), t('entry', 'Entry station', { required: true }), t('exit', 'Exit station', { required: true }),
+    n('length_d', 'Design length', 'ft'), n('length_a', 'Actual length', 'ft'), n('depth_d', 'Design depth below feature', 'ft'), n('depth_a', 'Least actual depth', 'ft'),
+    t('size', 'Product pipe size / wall / grade'), t('coating', 'Coating / abrasion-resistant overlay'),
+    tbl('passes', 'Passes', ['Date', 'Pass (pilot / ream / swab / pull)', 'Tool size (in)', 'Footage', 'Mud pressure (psi)', 'Returns', 'Pull force (lb)']),
+    ...checks('h', ['Pilot hole within the permitted alignment and depth tolerance', 'No inadvertent returns (or reported and contained)', 'Pre-test of the pull section accepted before pullback',
+      'Product pipe coating inspected and jeeped before and after pullback', 'Maximum allowable pull force not exceeded']),
+    remarks(), photo(), ...signoff('Bore inspector'),
+  ]),
+  F('row_progress', 'environmental', 'Environmental & Erosion Control Inspection', 'ENV', 'Routine or post-rain inspection of erosion controls, crossings and housekeeping.', [
+    t('spread', 'Spread / segment', { required: true }), pick('reason', 'Reason for inspection', ['Routine', 'Rain event', 'Post-storm', 'Complaint / agency']),
+    t('sta_from', 'Station from'), t('sta_to', 'Station to'), n('rain', 'Rainfall since last inspection', 'in'), t('permit', 'Permit / plan reference'),
+    ...checks('e', ['Silt fence, wattles and other controls in place and working', 'Stabilized construction entrances maintained, no tracking onto roads', 'Wetland and waterbody crossings as permitted',
+      'Topsoil segregated and stockpiles protected', 'Fuel, oil and chemicals stored with containment, spill kits on site', 'Trash and debris collected, concrete washout contained',
+      'Work kept inside the staked right-of-way and approved access', 'Dust controlled']),
+    tbl('actions', 'Corrective actions', ['Station', 'Deficiency', 'Action', 'Due date', 'Closed']),
+    remarks(), photo(), sig('sig_by', 'Environmental inspector'), sig('sig_chief', 'Chief inspector review'),
+  ]),
+];
+
 export const QC_FORM_LIBRARY: FormDef[] = [
-  ...welding, ...electrical, ...mechanical, ...turnaround, ...shop, ...civil, ...building, ...residential, ...hvac, ...utilityTd, ...gasDist, ...cx,
+  ...welding, ...electrical, ...mechanical, ...turnaround, ...shop, ...civil, ...building, ...residential, ...hvac, ...utilityTd, ...gasDist, ...cx, ...row,
 ];
