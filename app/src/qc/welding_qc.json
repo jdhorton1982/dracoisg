@@ -1,0 +1,5546 @@
+{
+ "module": "welding_qc",
+ "source": "Hot Pass QC",
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "contract_no",
+     "label": "Contract No."
+    },
+    {
+     "key": "company_name",
+     "label": "Party 1 (Company Name)"
+    },
+    {
+     "key": "company_name_2",
+     "label": "Party 2 (Company Name)"
+    },
+    {
+     "key": "company_address",
+     "label": "Company Address"
+    },
+    {
+     "key": "company_phone",
+     "label": "Company Phone"
+    },
+    {
+     "key": "afe_number",
+     "label": "AFE Number"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "parent_contract_id",
+     "label": "Parent Contract",
+     "type": "hidden"
+    },
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "tags": {
+   "label": "Tags",
+   "icon": "ic-tag",
+   "cols": [
+    {
+     "key": "tag_no",
+     "label": "Tag No."
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "spec",
+     "label": "Spec"
+    },
+    {
+     "key": "size",
+     "label": "Size/Schedule"
+    },
+    {
+     "key": "area",
+     "label": "Area"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Inspected",
+      "Complete"
+     ]
+    },
+    {
+     "key": "linked_records",
+     "label": "Linked Records",
+     "type": "linkPicker"
+    }
+   ]
+  },
+  "documents": {
+   "label": "Client Specs & Procedures",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "doc_name",
+     "label": "Document"
+    },
+    {
+     "key": "doc_type",
+     "label": "Type"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    }
+   ]
+  },
+  "weldingProcedures": {
+   "label": "Welding Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "wps_no",
+     "label": "WPS No."
+    },
+    {
+     "key": "process",
+     "label": "Process"
+    },
+    {
+     "key": "position",
+     "label": "Position"
+    },
+    {
+     "key": "base_material",
+     "label": "Base Material"
+    },
+    {
+     "key": "filler_metal",
+     "label": "Filler Metal"
+    },
+    {
+     "key": "joint_type",
+     "label": "Joint Type"
+    },
+    {
+     "key": "preheat",
+     "label": "Preheat"
+    },
+    {
+     "key": "pqr_ref",
+     "label": "PQR Ref"
+    },
+    {
+     "key": "company",
+     "label": "Company",
+     "hideInTable": true
+    },
+    {
+     "key": "revision",
+     "label": "Revision",
+     "hideInTable": true
+    },
+    {
+     "key": "wps_date",
+     "label": "Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "governing_code",
+     "label": "Governing Code / Spec",
+     "hideInTable": true
+    },
+    {
+     "key": "weld_type",
+     "label": "Type (manual / semi-auto / machine)",
+     "hideInTable": true
+    },
+    {
+     "key": "backing",
+     "label": "Backing (yes / no)",
+     "hideInTable": true
+    },
+    {
+     "key": "backing_material",
+     "label": "Backing Material",
+     "hideInTable": true
+    },
+    {
+     "key": "groove_angle",
+     "label": "Groove Angle",
+     "hideInTable": true
+    },
+    {
+     "key": "root_opening",
+     "label": "Root Opening",
+     "hideInTable": true
+    },
+    {
+     "key": "root_face",
+     "label": "Root Face",
+     "hideInTable": true
+    },
+    {
+     "key": "retainers",
+     "label": "Retainers",
+     "hideInTable": true
+    },
+    {
+     "key": "p_no_from",
+     "label": "P-No. / Group No.",
+     "hideInTable": true
+    },
+    {
+     "key": "p_no_to",
+     "label": "to P-No. / Group No.",
+     "hideInTable": true
+    },
+    {
+     "key": "base_material_to",
+     "label": "to Spec / Type / Grade",
+     "hideInTable": true
+    },
+    {
+     "key": "thk_range_groove",
+     "label": "Thickness Range - Groove",
+     "hideInTable": true
+    },
+    {
+     "key": "thk_range_fillet",
+     "label": "Thickness Range - Fillet",
+     "hideInTable": true
+    },
+    {
+     "key": "pipe_dia_range",
+     "label": "Pipe Dia. Range",
+     "hideInTable": true
+    },
+    {
+     "key": "sfa_spec",
+     "label": "SFA Spec",
+     "hideInTable": true
+    },
+    {
+     "key": "f_no",
+     "label": "F-No.",
+     "hideInTable": true
+    },
+    {
+     "key": "a_no",
+     "label": "A-No.",
+     "hideInTable": true
+    },
+    {
+     "key": "filler_sizes",
+     "label": "Filler Size(s)",
+     "hideInTable": true
+    },
+    {
+     "key": "product_form",
+     "label": "Product Form",
+     "hideInTable": true
+    },
+    {
+     "key": "consumable_insert",
+     "label": "Consumable Insert",
+     "hideInTable": true
+    },
+    {
+     "key": "flux_trade",
+     "label": "Flux / Trade Name",
+     "hideInTable": true
+    },
+    {
+     "key": "deposited_thk_groove",
+     "label": "Deposited Thk. - Groove",
+     "hideInTable": true
+    },
+    {
+     "key": "deposited_thk_fillet",
+     "label": "Deposited Thk. - Fillet",
+     "hideInTable": true
+    },
+    {
+     "key": "position_fillet",
+     "label": "Position - Fillet",
+     "hideInTable": true
+    },
+    {
+     "key": "progression",
+     "label": "Progression (up / down)",
+     "hideInTable": true
+    },
+    {
+     "key": "interpass_max",
+     "label": "Interpass Temp. Max.",
+     "hideInTable": true
+    },
+    {
+     "key": "preheat_maintenance",
+     "label": "Preheat Maintenance",
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_temp",
+     "label": "PWHT Temperature Range",
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_time",
+     "label": "PWHT Time Range",
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_rate",
+     "label": "PWHT Heating / Cooling Rate",
+     "hideInTable": true
+    },
+    {
+     "key": "shielding_gas",
+     "label": "Shielding - Gas / Mix",
+     "hideInTable": true
+    },
+    {
+     "key": "gas_composition",
+     "label": "Gas Composition %",
+     "hideInTable": true
+    },
+    {
+     "key": "gas_flow",
+     "label": "Gas Flow Rate",
+     "hideInTable": true
+    },
+    {
+     "key": "backing_gas",
+     "label": "Backing Gas",
+     "hideInTable": true
+    },
+    {
+     "key": "backing_flow",
+     "label": "Backing Flow",
+     "hideInTable": true
+    },
+    {
+     "key": "trailing_gas",
+     "label": "Trailing Gas",
+     "hideInTable": true
+    },
+    {
+     "key": "current_polarity",
+     "label": "Current / Polarity",
+     "hideInTable": true
+    },
+    {
+     "key": "transfer_mode",
+     "label": "Transfer Mode",
+     "hideInTable": true
+    },
+    {
+     "key": "amps_range",
+     "label": "Amps Range",
+     "hideInTable": true
+    },
+    {
+     "key": "volts_range",
+     "label": "Volts Range",
+     "hideInTable": true
+    },
+    {
+     "key": "travel_speed_range",
+     "label": "Travel Speed Range",
+     "hideInTable": true
+    },
+    {
+     "key": "max_heat_input",
+     "label": "Max. Heat Input",
+     "hideInTable": true
+    },
+    {
+     "key": "tungsten_type",
+     "label": "Tungsten Type / Size",
+     "hideInTable": true
+    },
+    {
+     "key": "wire_feed_speed",
+     "label": "Wire Feed Speed",
+     "hideInTable": true
+    },
+    {
+     "key": "bead_type",
+     "label": "String / Weave Bead",
+     "hideInTable": true
+    },
+    {
+     "key": "orifice_size",
+     "label": "Orifice / Gas Cup Size",
+     "hideInTable": true
+    },
+    {
+     "key": "cleaning_method",
+     "label": "Initial / Interpass Cleaning",
+     "hideInTable": true
+    },
+    {
+     "key": "back_gouging",
+     "label": "Method of Back Gouging",
+     "hideInTable": true
+    },
+    {
+     "key": "oscillation",
+     "label": "Oscillation",
+     "hideInTable": true
+    },
+    {
+     "key": "ctwd",
+     "label": "Contact Tube to Work Distance",
+     "hideInTable": true
+    },
+    {
+     "key": "pass_count",
+     "label": "Multiple / Single Pass",
+     "hideInTable": true
+    },
+    {
+     "key": "electrode_count",
+     "label": "Multiple / Single Electrode",
+     "hideInTable": true
+    },
+    {
+     "key": "peening",
+     "label": "Peening",
+     "hideInTable": true
+    },
+    {
+     "key": "other_technique",
+     "label": "Other",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_thickness_tested",
+     "label": "PQR Thickness Tested",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_diameter_tested",
+     "label": "PQR Diameter Tested",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_position_tested",
+     "label": "PQR Position Tested",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_tensile",
+     "label": "PQR Tensile Result",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_bend",
+     "label": "PQR Bend / Fracture Result",
+     "hideInTable": true
+    },
+    {
+     "key": "pqr_date",
+     "label": "PQR Date Qualified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "bevel_method",
+     "label": "Bevel / End Prep Method",
+     "hideInTable": true
+    },
+    {
+     "key": "precleaning",
+     "label": "Cleaning Before Welding",
+     "hideInTable": true
+    },
+    {
+     "key": "tack_welds",
+     "label": "Tack Welds",
+     "hideInTable": true
+    },
+    {
+     "key": "hi_lo_tolerance",
+     "label": "Alignment / Hi-Lo Tolerance",
+     "hideInTable": true
+    },
+    {
+     "key": "lineup_clamp",
+     "label": "Line-Up Clamp",
+     "hideInTable": true
+    },
+    {
+     "key": "clamp_removal",
+     "label": "Clamp Removal",
+     "hideInTable": true
+    },
+    {
+     "key": "oven_temp",
+     "label": "Oven / Storage Temp.",
+     "hideInTable": true
+    },
+    {
+     "key": "holding_temp",
+     "label": "Holding Oven Temp.",
+     "hideInTable": true
+    },
+    {
+     "key": "max_exposure",
+     "label": "Max. Atmospheric Exposure",
+     "hideInTable": true
+    },
+    {
+     "key": "redry",
+     "label": "Re-dry Permitted / Conditions",
+     "hideInTable": true
+    },
+    {
+     "key": "repair_procedure",
+     "label": "Repair Procedure Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "max_repairs",
+     "label": "Max. Repair Attempts",
+     "hideInTable": true
+    },
+    {
+     "key": "repair_preheat",
+     "label": "Preheat for Repair",
+     "hideInTable": true
+    },
+    {
+     "key": "repair_nde",
+     "label": "NDE After Repair",
+     "hideInTable": true
+    },
+    {
+     "key": "wps_file",
+     "label": "WPS Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "DWG Files",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "dwg_no",
+     "label": "Dwg No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "pdf_file",
+     "label": "Drawing PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "Fasteners",
+      "Gaskets",
+      "Flanges",
+      "45 Degree Ell",
+      "90 Degree Ell",
+      "TEE",
+      "Reducers",
+      "Olet",
+      "Nipples",
+      "Valves",
+      "Plugs",
+      "Closure",
+      "Seamless Pipe",
+      "Line Pipe",
+      "Misc",
+      "Packing Slips",
+      "Bill of Lading",
+      "Equipment"
+     ]
+    },
+    {
+     "key": "heat_number",
+     "label": "Heat Number"
+    },
+    {
+     "key": "mtr_ref",
+     "label": "MTR Ref"
+    },
+    {
+     "key": "asbuilt_ref",
+     "label": "Drawing / Iso / Asbuilt",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "material_type",
+     "label": "Material Type"
+    },
+    {
+     "key": "grade",
+     "label": "Grade"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "transfer_from",
+     "label": "Transfer From"
+    },
+    {
+     "key": "transfer_to",
+     "label": "Transfer To"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "swppp": {
+   "label": "SWPPP",
+   "icon": "ic-droplet",
+   "cols": [
+    {
+     "key": "section",
+     "label": "Section",
+     "type": "select",
+     "options": [
+      "",
+      "Site Description",
+      "Site Map",
+      "Receiving Waters",
+      "Soil / Slope",
+      "Sequence of Work",
+      "BMP Narrative",
+      "Spill Response",
+      "Inspection Procedure",
+      "Amendment"
+     ]
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "content",
+     "label": "Detail",
+     "type": "textarea"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "revision_date",
+     "label": "Revision Date",
+     "type": "date"
+    },
+    {
+     "key": "reason",
+     "label": "Reason for Change",
+     "hideInTable": true
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "bmps": {
+   "label": "BMPs",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "bmp_type",
+     "label": "Control",
+     "type": "select",
+     "options": [
+      "",
+      "Silt Fence",
+      "Sediment Basin",
+      "Rock Construction Entrance",
+      "Concrete Washout",
+      "Inlet Protection",
+      "Check Dam",
+      "Erosion Blanket",
+      "Hydroseed / Mulch",
+      "Diversion Berm",
+      "Dewatering Filter",
+      "Other"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "installed_date",
+     "label": "Installed",
+     "type": "date"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity / Length"
+    },
+    {
+     "key": "condition",
+     "label": "Condition",
+     "type": "select",
+     "options": [
+      "",
+      "Effective",
+      "Needs Maintenance",
+      "Failed",
+      "Removed"
+     ]
+    },
+    {
+     "key": "last_inspected",
+     "label": "Last Inspected",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "envInspections": {
+   "label": "Env Inspections",
+   "icon": "ic-search",
+   "cols": [
+    {
+     "key": "inspection_no",
+     "label": "Inspection #",
+     "readonly": true
+    },
+    {
+     "key": "inspection_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "inspector",
+     "label": "Inspector"
+    },
+    {
+     "key": "trigger",
+     "label": "Trigger",
+     "type": "select",
+     "options": [
+      "",
+      "Routine",
+      "Rain Event",
+      "Post-Storm",
+      "Pre-Storm",
+      "Final Stabilisation"
+     ]
+    },
+    {
+     "key": "rainfall_in",
+     "label": "Rainfall (in)",
+     "type": "number",
+     "step": "0.01"
+    },
+    {
+     "key": "findings",
+     "label": "Findings",
+     "type": "textarea"
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "Corrected",
+      "Closed"
+     ]
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "envControls": {
+   "label": "Air & Waste",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "control_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "Dust — Water Truck",
+      "Dust — Covered Load",
+      "Dust — Stabilised Surface",
+      "Emissions — Equipment Check",
+      "Waste — General",
+      "Waste — Recycling",
+      "Waste — Hazardous Storage",
+      "Waste — Manifest",
+      "Spill Response",
+      "Other"
+     ]
+    },
+    {
+     "key": "control_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "area",
+     "label": "Area / Equipment"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity"
+    },
+    {
+     "key": "hauler",
+     "label": "Hauler / Facility",
+     "hideInTable": true
+    },
+    {
+     "key": "manifest_no",
+     "label": "Manifest / Ticket No.",
+     "hideInTable": true
+    },
+    {
+     "key": "performed_by",
+     "label": "Performed By"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "reclamation": {
+   "label": "Reclamation",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "stage",
+     "label": "Stage",
+     "type": "select",
+     "options": [
+      "",
+      "Site Assessment",
+      "Remediation",
+      "Reshaping / Stabilisation",
+      "Revegetation",
+      "Monitoring",
+      "Released"
+     ]
+    },
+    {
+     "key": "area",
+     "label": "Area"
+    },
+    {
+     "key": "start_date",
+     "label": "Started",
+     "type": "date"
+    },
+    {
+     "key": "completed_date",
+     "label": "Completed",
+     "type": "date"
+    },
+    {
+     "key": "method",
+     "label": "Method / Material"
+    },
+    {
+     "key": "result",
+     "label": "Result / Test Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Planned",
+      "In Progress",
+      "Complete",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "envPermits": {
+   "label": "Env Permits",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "permit_number",
+     "label": "Permit / Auth. No."
+    },
+    {
+     "key": "permit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "CGP / NOI",
+      "Individual NPDES",
+      "Section 404 / Dredge & Fill",
+      "Section 401 Water Quality",
+      "Air Quality",
+      "Waste / Disposal",
+      "Endangered Species / ESA",
+      "Cultural / Historic",
+      "Other"
+     ]
+    },
+    {
+     "key": "sensitivity",
+     "label": "Priority",
+     "type": "select",
+     "options": [
+      "",
+      "High Priority",
+      "ESA / Protected Species",
+      "Area to Watch",
+      "Standard"
+     ]
+    },
+    {
+     "key": "issuing_agency",
+     "label": "Issuing Agency"
+    },
+    {
+     "key": "area",
+     "label": "Area / Location"
+    },
+    {
+     "key": "effective_date",
+     "label": "Effective",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expires",
+     "type": "date"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions / Restrictions",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "contact",
+     "label": "Agency Contact",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Applied For",
+      "Issued",
+      "Active",
+      "Expired",
+      "Closed"
+     ]
+    },
+    {
+     "key": "permit_file",
+     "label": "Permit Document",
+     "type": "file",
+     "storeIn": "bucket",
+     "hideInTable": true
+    }
+   ]
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "raised_date",
+     "label": "Raised",
+     "type": "date"
+    },
+    {
+     "key": "target_tab",
+     "label": "Tab / Section",
+     "type": "select",
+     "optionsFrom": {
+      "tabs": true
+     }
+    },
+    {
+     "key": "reference",
+     "label": "Record / Reference"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Blocking",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "finding",
+     "label": "Finding",
+     "type": "textarea"
+    },
+    {
+     "key": "required_action",
+     "label": "Action Required",
+     "type": "textarea"
+    },
+    {
+     "key": "due_date",
+     "label": "Due",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "In Progress",
+      "Corrected",
+      "Verified",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "corrected_by",
+     "label": "Corrected By",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_date",
+     "label": "Verified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evidence_file",
+     "label": "Evidence",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "testPlans": {
+   "label": "Test Plans",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "plan_no",
+     "label": "Plan No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "piping_type",
+     "label": "Piping Type / System",
+     "type": "select",
+     "options": [
+      "",
+      "Process Piping",
+      "Utility Piping",
+      "Steam",
+      "Water / Fire",
+      "Instrument Air",
+      "Fuel Gas",
+      "Flare / Relief",
+      "Gathering Line",
+      "Transmission Line",
+      "Station Piping",
+      "Tank / Vessel",
+      "Other"
+     ]
+    },
+    {
+     "key": "material_type",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "",
+      "Carbon Steel",
+      "Stainless Steel",
+      "Chrome / Alloy",
+      "Duplex",
+      "HDPE",
+      "Fiberglass / FRP",
+      "PVC / CPVC",
+      "Copper",
+      "Aluminium",
+      "Other"
+     ]
+    },
+    {
+     "key": "medium",
+     "label": "Test Medium",
+     "type": "select",
+     "options": [
+      "",
+      "Hydrostatic",
+      "Pneumatic",
+      "Nitrogen",
+      "Air",
+      "Other"
+     ]
+    },
+    {
+     "key": "procedure_ref",
+     "label": "Procedure No.",
+     "type": "select",
+     "optionsFrom": {
+      "module": "pressureTestProcedures",
+      "valueKey": "procedure_no"
+     }
+    },
+    {
+     "key": "drawing_refs",
+     "label": "Drawings Covered",
+     "type": "linkPicker"
+    },
+    {
+     "key": "test_pressure",
+     "label": "Test Pressure"
+    },
+    {
+     "key": "hold_time",
+     "label": "Hold Time"
+    },
+    {
+     "key": "elevation",
+     "label": "Elevation",
+     "hideInTable": true
+    },
+    {
+     "key": "design_pressure",
+     "label": "Design Pressure",
+     "hideInTable": true
+    },
+    {
+     "key": "temperature",
+     "label": "Test Temperature",
+     "hideInTable": true
+    },
+    {
+     "key": "gauge_range",
+     "label": "Gauge Range / Cal.",
+     "hideInTable": true
+    },
+    {
+     "key": "acceptance",
+     "label": "Acceptance Criteria",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "specifications",
+     "label": "Specifications",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_protocols",
+     "label": "Safety Protocols",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "exclusions",
+     "label": "Exclusions / Isolation",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "revision_date",
+     "label": "Rev Date",
+     "type": "date"
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By",
+     "hideInTable": true
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Draft",
+      "Issued",
+      "Superseded"
+     ]
+    },
+    {
+     "key": "plan_file",
+     "label": "Signed Plan",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "dailyReports": {
+   "label": "Daily Reports",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "report_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "General / Daily",
+      "Welding",
+      "Mechanical",
+      "Millwright",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil",
+      "Pipeline / Right-of-Way",
+      "NDE",
+      "Safety",
+      "Environmental",
+      "Survey",
+      "Other"
+     ]
+    },
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "shift",
+     "label": "Shift",
+     "type": "select",
+     "options": [
+      "",
+      "Day",
+      "Night"
+     ]
+    },
+    {
+     "key": "crew_size",
+     "label": "Crew Size",
+     "type": "number"
+    },
+    {
+     "key": "hours_worked",
+     "label": "Man-Hours"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "area",
+     "label": "Area / Station"
+    },
+    {
+     "key": "work_performed",
+     "label": "Work Performed",
+     "type": "textarea"
+    },
+    {
+     "key": "equipment_on_site",
+     "label": "Equipment On Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "delays",
+     "label": "Delays / Downtime",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_notes",
+     "label": "Safety Notes / Incidents",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "visitors",
+     "label": "Visitors",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Signed Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "contacts": {
+   "label": "Contact List",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company",
+     "label": "Company"
+    },
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "select",
+     "options": [
+      "",
+      "Client Rep",
+      "Company Rep",
+      "Inspector",
+      "Surveyor",
+      "NDE Service",
+      "Coating Service",
+      "Hydro/Test Service",
+      "Environmental",
+      "Welding Service",
+      "Equipment/Rental",
+      "Trucking",
+      "Emergency",
+      "Other"
+     ]
+    },
+    {
+     "key": "contact_name",
+     "label": "Name"
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "phone",
+     "label": "Phone"
+    },
+    {
+     "key": "email",
+     "label": "Email"
+    },
+    {
+     "key": "scope",
+     "label": "Scope / Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "after_hours",
+     "label": "After-Hours Contact",
+     "hideInTable": true
+    }
+   ]
+  },
+  "isometrics": {
+   "label": "Isometrics",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "iso_no",
+     "label": "Iso No."
+    },
+    {
+     "key": "title",
+     "label": "Title / Line"
+    },
+    {
+     "key": "line_number",
+     "label": "Line Number"
+    },
+    {
+     "key": "system",
+     "label": "System / Area"
+    },
+    {
+     "key": "spec",
+     "label": "Piping Spec"
+    },
+    {
+     "key": "service",
+     "label": "Service",
+     "type": "select",
+     "options": [
+      "",
+      "Process",
+      "Utility",
+      "Steam",
+      "Water",
+      "Instrument Air",
+      "Fuel Gas",
+      "Flare/Relief",
+      "Drain",
+      "Other"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "IFC",
+      "IFR",
+      "Preliminary",
+      "As-Built",
+      "Void"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "iso_file",
+     "label": "Isometric PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "isoTakeoff": {
+   "label": "Iso Takeoff",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "iso_no",
+     "label": "Iso No."
+    },
+    {
+     "key": "line_number",
+     "label": "Line Number"
+    },
+    {
+     "key": "item_no",
+     "label": "Item / Mark"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "",
+      "Pipe",
+      "Elbow 90",
+      "Elbow 45",
+      "Elbow",
+      "Bend",
+      "Tee",
+      "Tee (Reducing)",
+      "Reducer (Conc)",
+      "Reducer (Ecc)",
+      "Reducer",
+      "Flange",
+      "Blind Flange",
+      "Gasket",
+      "Bolt Set",
+      "Valve",
+      "Cap",
+      "Coupling",
+      "Union",
+      "Nipple",
+      "Swage",
+      "Olet",
+      "Spec Blind",
+      "Strainer",
+      "Instrument",
+      "Support",
+      "Spool",
+      "Field Weld",
+      "Shop Weld",
+      "Other"
+     ]
+    },
+    {
+     "key": "nps",
+     "label": "Size (NPS)"
+    },
+    {
+     "key": "nps2",
+     "label": "Size 2"
+    },
+    {
+     "key": "qty",
+     "label": "Qty"
+    },
+    {
+     "key": "uom",
+     "label": "UOM",
+     "type": "select",
+     "options": [
+      "",
+      "EA",
+      "FT",
+      "IN",
+      "M",
+      "MM",
+      "LB",
+      "KG"
+     ]
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "material",
+     "label": "Material / Spec",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule",
+     "label": "Sch / Wall",
+     "hideInTable": true
+    },
+    {
+     "key": "item_code",
+     "label": "Item Code",
+     "hideInTable": true
+    },
+    {
+     "key": "weight",
+     "label": "Weight",
+     "hideInTable": true
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "type": "select",
+     "options": [
+      "",
+      "Extracted",
+      "AI Read",
+      "Corrected",
+      "Manual"
+     ]
+    },
+    {
+     "key": "sheet",
+     "label": "Sheet",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "pids": {
+   "label": "P&IDs",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "pid_no",
+     "label": "P&ID No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "system",
+     "label": "System / Unit"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "IFC",
+      "IFR",
+      "Preliminary",
+      "As-Built",
+      "Void"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "pid_file",
+     "label": "P&ID PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "pressureTestProcedures": {
+   "label": "Test Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "procedure_no",
+     "label": "Procedure No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "test_medium",
+     "label": "Medium",
+     "type": "select",
+     "options": [
+      "",
+      "Hydrostatic",
+      "Pneumatic",
+      "Nitrogen",
+      "Air",
+      "Other"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "scope",
+     "label": "Scope / Applicability",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_notes",
+     "label": "Safety Protocols",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "procedure_file",
+     "label": "Procedure",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "fabShopPackage": {
+   "label": "Fab Shop Package",
+   "icon": "ic-spool",
+   "cols": [
+    {
+     "key": "package_no",
+     "label": "Package No."
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "shop",
+     "label": "Fabricator / Shop"
+    },
+    {
+     "key": "spool_count",
+     "label": "Spools"
+    },
+    {
+     "key": "issued_date",
+     "label": "Issued",
+     "type": "date"
+    },
+    {
+     "key": "received_date",
+     "label": "Received",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Issued",
+      "In Fabrication",
+      "Complete",
+      "Shipped",
+      "Received",
+      "Rejected"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "package_file",
+     "label": "Package",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ndeReaderSheets": {
+   "label": "Reader Sheets",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "",
+      "RT",
+      "UT",
+      "MT",
+      "PT",
+      "VT",
+      "PAUT",
+      "Other"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "technician",
+     "label": "Technician"
+    },
+    {
+     "key": "welds_covered",
+     "label": "Welds Covered",
+     "type": "linkPicker"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Accept",
+      "Reject",
+      "Repair",
+      "Re-shoot"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "reader_sheet_file",
+     "label": "Reader Sheet",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "civil": {
+   "label": "Civil",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "record_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Concrete Pour",
+      "Concrete Test",
+      "Mix Design",
+      "Soil Test",
+      "Soil Compaction Report",
+      "Soil Report",
+      "Water Test",
+      "Load Ticket",
+      "Materials"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity"
+    },
+    {
+     "key": "test_result",
+     "label": "Test Result"
+    },
+    {
+     "key": "chlorides_ppm",
+     "label": "Chlorides (ppm)",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "ph",
+     "label": "pH",
+     "type": "number",
+     "step": "any"
+    },
+    {
+     "key": "water_result",
+     "label": "Water Test Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "consumables": {
+   "label": "Consumables",
+   "icon": "ic-spool",
+   "cols": [
+    {
+     "key": "batch_lot",
+     "label": "Batch/Lot"
+    },
+    {
+     "key": "consumable_type",
+     "label": "Type"
+    },
+    {
+     "key": "manufacturer_name",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "class_spec",
+     "label": "Class/Spec"
+    },
+    {
+     "key": "qty_issued",
+     "label": "Qty Issued",
+     "type": "number"
+    },
+    {
+     "key": "welder",
+     "label": "Welder"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In-Service",
+      "Out of Service"
+     ]
+    }
+   ]
+  },
+  "welds": {
+   "label": "Welds",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "weld_id_number",
+     "label": "Weld ID Number"
+    },
+    {
+     "key": "welder",
+     "label": "Welder"
+    },
+    {
+     "key": "wps",
+     "label": "WPS",
+     "type": "select",
+     "optionsFrom": {
+      "module": "weldingProcedures",
+      "valueKey": "wps_no"
+     }
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "line_number",
+     "label": "Line Number"
+    },
+    {
+     "key": "weld_type",
+     "label": "Weld Type",
+     "type": "select",
+     "options": [
+      "",
+      "Butt",
+      "Socket",
+      "Fillet",
+      "Branch / Stub-on",
+      "Olet",
+      "Flange",
+      "Seal",
+      "Tack",
+      "Repair",
+      "HDPE Butt Fusion",
+      "HDPE Electrofusion",
+      "Other"
+     ]
+    },
+    {
+     "key": "material_type",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "",
+      "Carbon Steel",
+      "Stainless Steel",
+      "Chrome / Alloy",
+      "Duplex",
+      "HDPE",
+      "Fiberglass / FRP",
+      "PVC / CPVC",
+      "Copper",
+      "Aluminium",
+      "Other"
+     ]
+    },
+    {
+     "key": "material_grade",
+     "label": "Grade"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Repaired",
+      "Cutout",
+      "Pending"
+     ]
+    },
+    {
+     "key": "pipe_size",
+     "label": "Size (NPS)",
+     "type": "select",
+     "options": [
+      "",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8",
+      "10",
+      "12",
+      "14",
+      "16",
+      "18",
+      "20",
+      "22",
+      "24",
+      "26",
+      "28",
+      "30",
+      "32",
+      "34",
+      "36",
+      "38",
+      "40",
+      "42",
+      "44",
+      "46",
+      "48",
+      "1/8",
+      "1/4",
+      "3/8",
+      "1/2",
+      "3/4",
+      "1-1/4",
+      "1-1/2",
+      "2-1/2",
+      "3-1/2"
+     ],
+     "group": "Where and what"
+    },
+    {
+     "key": "pipe_schedule",
+     "label": "Schedule",
+     "type": "select",
+     "options": [
+      "",
+      "5",
+      "10",
+      "20",
+      "30",
+      "40",
+      "STD",
+      "60",
+      "80",
+      "XS",
+      "100",
+      "120",
+      "140",
+      "160",
+      "XXS"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "spool_no",
+     "label": "Spool Number",
+     "hideInTable": true
+    },
+    {
+     "key": "area",
+     "label": "Area / Priority",
+     "hideInTable": true
+    },
+    {
+     "key": "service",
+     "label": "Service",
+     "hideInTable": true
+    },
+    {
+     "key": "piping_class",
+     "label": "Piping Class",
+     "hideInTable": true
+    },
+    {
+     "key": "shop_field",
+     "label": "Shop or Field",
+     "type": "select",
+     "options": [
+      "",
+      "Shop",
+      "Field"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "od_in",
+     "label": "Pipe OD (in)",
+     "type": "number",
+     "step": "any",
+     "hideInTable": true
+    },
+    {
+     "key": "wall_in",
+     "label": "Wall Thickness (in)",
+     "type": "number",
+     "step": "any",
+     "hideInTable": true
+    },
+    {
+     "key": "dia_in",
+     "label": "Diameter-Inches",
+     "type": "number",
+     "step": "any",
+     "hideInTable": true
+    },
+    {
+     "key": "weld_inches",
+     "label": "Weld Inches",
+     "type": "number",
+     "step": "any",
+     "hideInTable": true
+    },
+    {
+     "key": "nde_pct",
+     "label": "NDE Required",
+     "type": "select",
+     "options": [
+      "",
+      "0%",
+      "5%",
+      "10%",
+      "20%",
+      "25%",
+      "50%",
+      "100%"
+     ],
+     "hideInTable": true,
+     "group": "What it needs"
+    },
+    {
+     "key": "nde_method",
+     "label": "NDE Method (blank = by joint)",
+     "type": "select",
+     "options": [
+      "",
+      "RT",
+      "UT",
+      "RT or UT",
+      "MT",
+      "PT",
+      "MT or PT",
+      "VT only"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_required",
+     "label": "PWHT Required",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "welder_2",
+     "label": "Welder 2 (Stencil)",
+     "hideInTable": true,
+     "group": "Welders"
+    },
+    {
+     "key": "welder_3",
+     "label": "Welder 3 (Stencil)",
+     "hideInTable": true
+    },
+    {
+     "key": "welder_4",
+     "label": "Welder 4 (Stencil)",
+     "hideInTable": true
+    },
+    {
+     "key": "vt_by",
+     "label": "VT By",
+     "hideInTable": true,
+     "group": "Inspection and NDE"
+    },
+    {
+     "key": "vt_date",
+     "label": "VT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "vt_result",
+     "label": "VT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "rt_date",
+     "label": "RT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "rt_result",
+     "label": "RT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "ut_date",
+     "label": "UT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "ut_result",
+     "label": "UT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "mt_date",
+     "label": "MT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "mt_result",
+     "label": "MT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "pt_date",
+     "label": "PT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "pt_result",
+     "label": "PT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "nde_report",
+     "label": "NDE Report",
+     "type": "select",
+     "optionsFrom": {
+      "module": "nde",
+      "valueKey": "report_ref"
+     },
+     "hideInTable": true
+    },
+    {
+     "key": "reject_reason",
+     "label": "Reason for Reject",
+     "hideInTable": true,
+     "group": "Repairs"
+    },
+    {
+     "key": "charged_welder",
+     "label": "Reject Charged To (Stencil)",
+     "hideInTable": true
+    },
+    {
+     "key": "repair_welder",
+     "label": "Repair Welder (Stencil)",
+     "hideInTable": true
+    },
+    {
+     "key": "tracer_for",
+     "label": "Tracer For Weld #",
+     "hideInTable": true
+    },
+    {
+     "key": "r1_date",
+     "label": "Repair 1 RT/UT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "r1_result",
+     "label": "Repair 1 Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "r2_date",
+     "label": "Repair 2 RT/UT Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "r2_result",
+     "label": "Repair 2 Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_ref",
+     "label": "PWHT Record",
+     "type": "select",
+     "optionsFrom": {
+      "module": "heatTreatments",
+      "valueKey": "ht_id"
+     },
+     "hideInTable": true,
+     "group": "PWHT"
+    },
+    {
+     "key": "pwht_date",
+     "label": "PWHT Report Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_chart",
+     "label": "PWHT Chart / Cook No.",
+     "hideInTable": true
+    },
+    {
+     "key": "pwht_result",
+     "label": "PWHT Result",
+     "type": "select",
+     "options": [
+      "",
+      "ACC",
+      "REJ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "comments",
+     "label": "Comments",
+     "type": "textarea",
+     "hideInTable": true,
+     "group": "Notes"
+    }
+   ],
+   "importKey": "weld_id_number"
+  },
+  "weldingParameters": {
+   "label": "Welding Parameters",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "weld_id",
+     "label": "Weld / Joint No.",
+     "type": "select",
+     "optionsFrom": {
+      "module": "welds",
+      "valueKey": "weld_id_number"
+     }
+    },
+    {
+     "key": "wps_no",
+     "label": "WPS",
+     "type": "select",
+     "optionsFrom": {
+      "module": "weldingProcedures",
+      "valueKey": "wps_no"
+     }
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "pass",
+     "label": "Pass",
+     "type": "select",
+     "options": [
+      "",
+      "Root",
+      "Hot",
+      "Fill",
+      "Cap",
+      "Repair"
+     ]
+    },
+    {
+     "key": "process",
+     "label": "Process",
+     "type": "select",
+     "options": [
+      "",
+      "SMAW",
+      "GTAW",
+      "GMAW",
+      "GMAW-S (STT/RMD)",
+      "FCAW",
+      "FCAW-G",
+      "FCAW-S",
+      "SAW",
+      "MIG/MAG",
+      "Mechanised GMAW",
+      "Other"
+     ]
+    },
+    {
+     "key": "welder",
+     "label": "Welder"
+    },
+    {
+     "key": "amperage",
+     "label": "Amps"
+    },
+    {
+     "key": "voltage",
+     "label": "Volts"
+    },
+    {
+     "key": "travel_speed",
+     "label": "Travel Speed"
+    },
+    {
+     "key": "heat_input",
+     "label": "Heat Input"
+    },
+    {
+     "key": "heat_input_units",
+     "label": "Heat Input Units",
+     "type": "select",
+     "options": [
+      "",
+      "kJ/in",
+      "kJ/mm"
+     ]
+    },
+    {
+     "key": "within_wps",
+     "label": "Within WPS Range",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "polarity",
+     "label": "Polarity",
+     "type": "select",
+     "options": [
+      "",
+      "DCEN",
+      "DCEP",
+      "AC"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "filler_class",
+     "label": "Filler Class / Dia",
+     "hideInTable": true
+    },
+    {
+     "key": "preheat_measured",
+     "label": "Preheat Measured",
+     "hideInTable": true
+    },
+    {
+     "key": "interpass_measured",
+     "label": "Interpass Measured",
+     "hideInTable": true
+    },
+    {
+     "key": "shielding_gas",
+     "label": "Shielding Gas / Flow",
+     "hideInTable": true
+    },
+    {
+     "key": "purge_o2",
+     "label": "Purge Oxygen (%)",
+     "hideInTable": true
+    },
+    {
+     "key": "machine_id",
+     "label": "Welding Machine ID",
+     "hideInTable": true
+    },
+    {
+     "key": "meter_cal",
+     "label": "Meter Cal. Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "deviation",
+     "label": "Deviation / NCR Reference",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "parameter_file",
+     "label": "Signed Record",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "certifications": {
+   "label": "Welder Certification",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "welder",
+     "label": "Welder"
+    },
+    {
+     "key": "cert_type",
+     "label": "Cert Type"
+    },
+    {
+     "key": "process",
+     "label": "Process"
+    },
+    {
+     "key": "issued",
+     "label": "Issued",
+     "type": "date"
+    },
+    {
+     "key": "expires",
+     "label": "Expires",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "welder_id",
+     "label": "Welder ID / Stamp",
+     "hideInTable": true
+    },
+    {
+     "key": "employer",
+     "label": "Employer",
+     "hideInTable": true
+    },
+    {
+     "key": "cert_no",
+     "label": "WPQ / Cert No.",
+     "hideInTable": true
+    },
+    {
+     "key": "wps_followed",
+     "label": "WPS Followed",
+     "hideInTable": true
+    },
+    {
+     "key": "governing_code",
+     "label": "Governing Code",
+     "hideInTable": true
+    },
+    {
+     "key": "test_location",
+     "label": "Test Conducted At",
+     "hideInTable": true
+    },
+    {
+     "key": "weld_type",
+     "label": "Type (manual / semi-auto)",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_base_metal",
+     "label": "Coupon Base Metal Spec / P-No.",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_thickness",
+     "label": "Coupon Thickness",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_diameter",
+     "label": "Coupon Pipe Diameter",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_position",
+     "label": "Coupon Position",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_progression",
+     "label": "Coupon Progression",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_backing",
+     "label": "Coupon Backing",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_filler",
+     "label": "Coupon Filler SFA / Class",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_f_no",
+     "label": "Coupon F-No.",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_deposited_thk",
+     "label": "Coupon Deposited Thickness",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_process",
+     "label": "Qualified Process / Type",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_p_no_range",
+     "label": "Qualified Base Metal P-No. Range",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_thickness_range",
+     "label": "Qualified Thickness Range",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_diameter_range",
+     "label": "Qualified Diameter Range",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_positions",
+     "label": "Positions Qualified",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_progression",
+     "label": "Qualified Progression",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_f_no_range",
+     "label": "Qualified Filler F-No. Range",
+     "hideInTable": true
+    },
+    {
+     "key": "qual_backing",
+     "label": "Qualified Backing",
+     "hideInTable": true
+    },
+    {
+     "key": "supervised_by",
+     "label": "Test Supervised By",
+     "hideInTable": true
+    },
+    {
+     "key": "supervised_date",
+     "label": "Supervised Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evaluated_by",
+     "label": "Evaluated By / Lab",
+     "hideInTable": true
+    },
+    {
+     "key": "evaluated_date",
+     "label": "Evaluated Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "vision_date",
+     "label": "Vision Exam Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "vision_by",
+     "label": "Vision Examined By",
+     "hideInTable": true
+    },
+    {
+     "key": "vision_result",
+     "label": "Vision Result / Acuity",
+     "hideInTable": true
+    },
+    {
+     "key": "vision_next_due",
+     "label": "Vision Next Due",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq1_no",
+     "label": "Other WPQ No. (1)",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq1_process",
+     "label": "Other WPQ Process (1)",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq1_positions",
+     "label": "Other WPQ Positions (1)",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq2_no",
+     "label": "Other WPQ No. (2)",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq2_process",
+     "label": "Other WPQ Process (2)",
+     "hideInTable": true
+    },
+    {
+     "key": "other_wpq2_positions",
+     "label": "Other WPQ Positions (2)",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_id",
+     "label": "Coupon Identification",
+     "hideInTable": true
+    },
+    {
+     "key": "coupon_retained_until",
+     "label": "Coupon Retained Until",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "lab_report_no",
+     "label": "Lab Report No.",
+     "hideInTable": true
+    },
+    {
+     "key": "radiograph_ref",
+     "label": "Radiograph File Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "revoked_date",
+     "label": "Date Revoked or Lapsed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "revoked_reason",
+     "label": "Reason Revoked",
+     "hideInTable": true
+    },
+    {
+     "key": "requalified_on",
+     "label": "Requalified On",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "new_wpq_no",
+     "label": "New WPQ No.",
+     "hideInTable": true
+    },
+    {
+     "key": "continuity_reviewed_by",
+     "label": "Continuity Reviewed By",
+     "hideInTable": true
+    },
+    {
+     "key": "continuity_review_date",
+     "label": "Continuity Review Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "continuity_next_review",
+     "label": "Continuity Next Review Due",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "cert_file",
+     "label": "Certification File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "operatorQuals": {
+   "label": "Operator Qualifications",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "personnel_name",
+     "label": "Personnel Name"
+    },
+    {
+     "key": "oq_number",
+     "label": "OQ Number"
+    },
+    {
+     "key": "qualification_type",
+     "label": "Qualification Type"
+    },
+    {
+     "key": "date_qualified",
+     "label": "Date Qualified",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Qualified",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "oq_file",
+     "label": "OQ Form",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR #"
+    },
+    {
+     "key": "ncr_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Material",
+      "Procedure",
+      "Documentation",
+      "Coating",
+      "Other"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "root_cause",
+     "label": "Root Cause",
+     "type": "textarea"
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea"
+    },
+    {
+     "key": "opened",
+     "label": "Opened",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Review",
+      "Closed"
+     ]
+    },
+    {
+     "key": "originated_by",
+     "label": "Originated By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Spec Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "item_no",
+     "label": "Weld / Item No.",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "hideInTable": true,
+     "options": [
+      "",
+      "Use As Is",
+      "Repair",
+      "Rework",
+      "Reject / Replace"
+     ]
+    },
+    {
+     "key": "date_closed",
+     "label": "Date Closed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_by",
+     "label": "Verified By",
+     "hideInTable": true
+    },
+    {
+     "key": "quantity_affected",
+     "label": "Quantity Affected",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_clause",
+     "label": "Spec / Clause Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "cost_impact",
+     "label": "Cost Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "preventive_action",
+     "label": "Preventive Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "client_notified",
+     "label": "Client Notified / Date",
+     "hideInTable": true
+    },
+    {
+     "key": "reinspection_ref",
+     "label": "Re-inspection / NDE Ref.",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "attachment",
+     "label": "Photo/Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "nde": {
+   "label": "NDE Documentation",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "report_ref",
+     "label": "Report Ref"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "RT",
+      "UT",
+      "MT",
+      "PT"
+     ]
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "technician",
+     "label": "Technician"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "nde_file",
+     "label": "Report File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ndeTechCerts": {
+   "label": "Technician Certification",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "technician_name",
+     "label": "Technician Name"
+    },
+    {
+     "key": "nde_company",
+     "label": "NDE Company"
+    },
+    {
+     "key": "cert_date",
+     "label": "Cert Date",
+     "type": "date"
+    },
+    {
+     "key": "cert_expiry",
+     "label": "Cert Expiry",
+     "type": "date"
+    },
+    {
+     "key": "cert_file",
+     "label": "Certification File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "ndeProcedures": {
+   "label": "Quality Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "nde_company",
+     "label": "NDE Company"
+    },
+    {
+     "key": "procedure_number",
+     "label": "Procedure Number"
+    },
+    {
+     "key": "nde_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "RT",
+      "UT",
+      "MT",
+      "PT"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    },
+    {
+     "key": "procedure_file",
+     "label": "Procedure File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "pressureTests": {
+   "label": "Pressure Testing",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "plan_ref",
+     "label": "Test Plan",
+     "type": "select",
+     "optionsFrom": {
+      "module": "testPlans",
+      "valueKey": "plan_no"
+     }
+    },
+    {
+     "key": "system_line",
+     "label": "System/Line"
+    },
+    {
+     "key": "material_type",
+     "label": "Material Type"
+    },
+    {
+     "key": "size",
+     "label": "Size"
+    },
+    {
+     "key": "medium",
+     "label": "Test Medium"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "elevation",
+     "label": "Elevation"
+    },
+    {
+     "key": "length",
+     "label": "Length"
+    },
+    {
+     "key": "test_type",
+     "label": "Test Type",
+     "type": "select",
+     "options": [
+      "Single",
+      "Double",
+      "Multiple"
+     ]
+    },
+    {
+     "key": "pressure_min",
+     "label": "Pressure Min"
+    },
+    {
+     "key": "pressure_max",
+     "label": "Pressure Max"
+    },
+    {
+     "key": "duration",
+     "label": "Duration"
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pending"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "ambient_temp",
+     "label": "Ambient Temp",
+     "hideInTable": true
+    },
+    {
+     "key": "gauge_serial",
+     "label": "Gauge Serial No.",
+     "hideInTable": true
+    },
+    {
+     "key": "gauge_cal_due",
+     "label": "Gauge Calibration Due",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "chart_recorder_serial",
+     "label": "Chart Recorder Serial",
+     "hideInTable": true
+    },
+    {
+     "key": "start_time",
+     "label": "Start Time",
+     "hideInTable": true
+    },
+    {
+     "key": "end_time",
+     "label": "End Time",
+     "hideInTable": true
+    },
+    {
+     "key": "isolation_boundaries",
+     "label": "Isolation & Boundaries",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "remarks",
+     "label": "Remarks / Deviations",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "procedure_file",
+     "label": "Procedure",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "heatTreatments": {
+   "label": "Heat Treatment",
+   "icon": "ic-therm",
+   "cols": [
+    {
+     "key": "ht_id",
+     "label": "HT ID"
+    },
+    {
+     "key": "joint_spool",
+     "label": "Joint/Spool"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "procedure",
+     "label": "Procedure"
+    },
+    {
+     "key": "chart_ref",
+     "label": "Chart Ref"
+    },
+    {
+     "key": "soak_temp",
+     "label": "Soak Temp"
+    },
+    {
+     "key": "soak_time",
+     "label": "Soak Time"
+    },
+    {
+     "key": "technician",
+     "label": "Technician"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "ht_file",
+     "label": "Chart/Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "coating": {
+   "label": "Coating",
+   "icon": "ic-droplet",
+   "cols": [
+    {
+     "key": "date_coated",
+     "label": "Date Coated",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "coating_thickness",
+     "label": "Coating Thickness"
+    },
+    {
+     "key": "coating_type",
+     "label": "Coating Type"
+    },
+    {
+     "key": "coating_manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "batch_number",
+     "label": "Batch Number"
+    },
+    {
+     "key": "ambient_temp",
+     "label": "Ambient Temp"
+    },
+    {
+     "key": "pipe_temp",
+     "label": "Pipe Temp"
+    },
+    {
+     "key": "coating_report_file",
+     "label": "Field Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info",
+   "cols": [
+    {
+     "key": "log_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "obs_time",
+     "label": "Observation Time"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "type": "select",
+     "options": [
+      "Measured on site",
+      "NWS station",
+      "Manual entry"
+     ]
+    },
+    {
+     "key": "station",
+     "label": "Station / Instrument"
+    },
+    {
+     "key": "air_temp_f",
+     "label": "Air Temp (F)"
+    },
+    {
+     "key": "surface_temp_f",
+     "label": "Surface Temp (F)"
+    },
+    {
+     "key": "dew_point_f",
+     "label": "Dew Point (F)"
+    },
+    {
+     "key": "dp_spread_f",
+     "label": "Surface Above Dew Point (F)"
+    },
+    {
+     "key": "humidity_pct",
+     "label": "Relative Humidity (%)"
+    },
+    {
+     "key": "wind_mph",
+     "label": "Wind (mph)"
+    },
+    {
+     "key": "wind_dir",
+     "label": "Wind Direction"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions"
+    },
+    {
+     "key": "precip_in",
+     "label": "Precipitation (in)"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "affected_work",
+     "label": "Work Affected",
+     "type": "select",
+     "options": [
+      "None",
+      "Coating",
+      "Welding",
+      "NDE",
+      "Pressure testing",
+      "Multiple disciplines"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  },
+  "oneCalls": {
+   "label": "One-Calls",
+   "icon": "ic-phone",
+   "cols": [
+    {
+     "key": "one_call_number",
+     "label": "One-Call Number"
+    },
+    {
+     "key": "start_date",
+     "label": "Start Date",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Report",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "permit_number",
+     "label": "Permit Number"
+    },
+    {
+     "key": "permit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Local",
+      "County",
+      "State",
+      "Federal"
+     ]
+    },
+    {
+     "key": "issuing_agency",
+     "label": "Issuing Agency"
+    },
+    {
+     "key": "restrictions",
+     "label": "Restrictions"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "permit_file",
+     "label": "Permit File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "electrical": {
+   "label": "Electrical",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "circuit_ref",
+     "label": "Circuit/Panel Ref"
+    },
+    {
+     "key": "voltage",
+     "label": "Voltage"
+    },
+    {
+     "key": "wire_size",
+     "label": "Wire Type/Size"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Inspected",
+      "Complete"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "electrical_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "instrumentation": {
+   "label": "Instrumentation",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "tag_number",
+     "label": "Tag Number"
+    },
+    {
+     "key": "instrument_type",
+     "label": "Instrument Type"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "calibration_date",
+     "label": "Calibration Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Calibrated",
+      "Complete"
+     ]
+    },
+    {
+     "key": "instrumentation_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Installed",
+      "Commissioned"
+     ]
+    },
+    {
+     "key": "date_received",
+     "label": "Date Received",
+     "type": "date"
+    },
+    {
+     "key": "bill_of_lading",
+     "label": "Bill of Lading",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "boreProfiles": {
+   "label": "Bore Profiles",
+   "icon": "ic-map",
+   "cols": [
+    {
+     "key": "bore_id",
+     "label": "Bore ID"
+    },
+    {
+     "key": "location_desc",
+     "label": "Location"
+    },
+    {
+     "key": "depth",
+     "label": "Depth"
+    },
+    {
+     "key": "diameter",
+     "label": "Diameter"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes"
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contact_name",
+     "label": "Contact Name"
+    },
+    {
+     "key": "contact_phone",
+     "label": "Contact Phone"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Complete",
+      "On Hold"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "insurance_file",
+     "label": "Insurance Cert",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weldMap": {
+   "label": "Weld Map",
+   "icon": "ic-map",
+   "cols": [
+    {
+     "key": "joint_number",
+     "label": "Joint Number"
+    },
+    {
+     "key": "heat_number",
+     "label": "Heat Number"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "line_number",
+     "label": "Line Number"
+    },
+    {
+     "key": "material_type",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "",
+      "Carbon Steel",
+      "Stainless Steel",
+      "Chrome / Alloy",
+      "Duplex",
+      "HDPE",
+      "Fiberglass / FRP",
+      "PVC / CPVC",
+      "Copper",
+      "Aluminium",
+      "Other"
+     ]
+    },
+    {
+     "key": "weld_xray",
+     "label": "Weld X-Ray",
+     "type": "select",
+     "options": [
+      "",
+      "Accept",
+      "Reject",
+      "Pending"
+     ]
+    },
+    {
+     "key": "welders_stencils",
+     "label": "Welder's Stencil"
+    },
+    {
+     "key": "station_number",
+     "label": "Station Number"
+    },
+    {
+     "key": "bends",
+     "label": "Bends"
+    }
+   ]
+  },
+  "flangeMap": {
+   "label": "Flange Map",
+   "icon": "ic-map",
+   "cols": [
+    {
+     "key": "flange_no",
+     "label": "Flange No."
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Iso",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      },
+      {
+       "module": "isometrics",
+       "valueKey": "iso_no"
+      },
+      {
+       "module": "pids",
+       "valueKey": "pid_no"
+      },
+      {
+       "module": "surveyAlignmentSheets",
+       "valueKey": "sheet_name"
+      },
+      {
+       "module": "surveyAsbuilts",
+       "valueKey": "sheet_no"
+      },
+      {
+       "module": "boreProfiles",
+       "valueKey": "bore_id"
+      }
+     ]
+    },
+    {
+     "key": "line_number",
+     "label": "Line Number"
+    },
+    {
+     "key": "size",
+     "label": "Size"
+    },
+    {
+     "key": "class",
+     "label": "Class"
+    },
+    {
+     "key": "grade",
+     "label": "Grade"
+    },
+    {
+     "key": "gasket_type",
+     "label": "Gasket Type"
+    },
+    {
+     "key": "bolt_size",
+     "label": "Bolt Size"
+    },
+    {
+     "key": "bolt_quantity",
+     "label": "Bolt Quantity",
+     "type": "number"
+    },
+    {
+     "key": "bolt_grade",
+     "label": "Bolt Grade"
+    },
+    {
+     "key": "torque_min",
+     "label": "Torque Min"
+    },
+    {
+     "key": "torque_max",
+     "label": "Torque Max"
+    },
+    {
+     "key": "torque_complete",
+     "label": "Torque Complete",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial"
+    },
+    {
+     "key": "date_issued",
+     "label": "Date Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature"
+    },
+    {
+     "key": "cal_file",
+     "label": "Calibration Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "coatingMaterials": {
+   "label": "Coating Materials",
+   "icon": "ic-droplet",
+   "cols": [
+    {
+     "key": "material_name",
+     "label": "Material Name"
+    },
+    {
+     "key": "coating_manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "batch_number",
+     "label": "Batch Number"
+    },
+    {
+     "key": "sds_file",
+     "label": "SDS",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "paperwork_file",
+     "label": "Material Paperwork",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "record_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "",
+      "JSA",
+      "Hot Work Permit",
+      "Confined Space Entry Permit",
+      "Critical Lift Plan",
+      "Bell Hole Report",
+      "Toolbox Talk",
+      "Stand Down",
+      "Near Miss",
+      "Incident",
+      "Daily Report",
+      "Other"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "safety_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certifications",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "personnel_name",
+     "label": "Employee Name"
+    },
+    {
+     "key": "job_title",
+     "label": "Job Title",
+     "type": "select",
+     "options": [
+      "Superintendent",
+      "Foreman",
+      "Lead",
+      "Labor",
+      "Pipefitter",
+      "Helper",
+      "Welder",
+      "Operator",
+      "Driver",
+      "QA/QC",
+      "Timekeeper",
+      "Office Manager",
+      "Document Control",
+      "Boilermaker",
+      "Scaffolding",
+      "Other"
+     ]
+    },
+    {
+     "key": "equipment_type",
+     "label": "Equipment",
+     "type": "select",
+     "options": [
+      "Forklift",
+      "Man Lift / Aerial Lift",
+      "Heavy Equipment",
+      "Small Equipment",
+      "Other"
+     ]
+    },
+    {
+     "key": "cert_number",
+     "label": "Cert Number"
+    },
+    {
+     "key": "date_certified",
+     "label": "Date Certified",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "certified_by",
+     "label": "Certified By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Supporting Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "surveyAlignmentSheets": {
+   "label": "Alignments",
+   "icon": "ic-map",
+   "cols": [
+    {
+     "key": "sheet_name",
+     "label": "Sheet Name"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "sheet_file",
+     "label": "Alignment Sheet PDF",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "surveyAsbuilts": {
+   "label": "Asbuilts",
+   "icon": "ic-map",
+   "cols": [
+    {
+     "key": "sheet_no",
+     "label": "Sheet No."
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "csv_file",
+     "label": "Asbuilt CSV",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-search",
+   "cols": [
+    {
+     "key": "observation_no",
+     "label": "Observation #",
+     "readonly": true
+    },
+    {
+     "key": "obs_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "observer",
+     "label": "Observed By"
+    },
+    {
+     "key": "area",
+     "label": "Area / Location"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Welding",
+      "Coating",
+      "Civil/Structural",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Materials",
+      "Safety",
+      "Housekeeping",
+      "Documentation",
+      "Other"
+     ]
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "",
+      "Positive Observation",
+      "Improvement Opportunity",
+      "Concern"
+     ]
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "textarea"
+    },
+    {
+     "key": "action",
+     "label": "Action Required",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Monitor",
+      "Corrective Action Requested"
+     ]
+    },
+    {
+     "key": "related_record",
+     "label": "Related Record",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo / Attachment",
+     "type": "file",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "Closed"
+     ]
+    }
+   ]
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "item_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Welding",
+      "Coating",
+      "Electrical",
+      "Instrumentation",
+      "Civil/Structural",
+      "Documentation",
+      "Safety",
+      "Other"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "date_identified",
+     "label": "Date Identified",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "In-Service",
+      "Completed",
+      "Information Needed",
+      "Signed Off"
+     ]
+    },
+    {
+     "key": "completed_by",
+     "label": "Completed By"
+    },
+    {
+     "key": "completed_date",
+     "label": "Completed Date",
+     "type": "date"
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI #",
+     "readonly": true
+    },
+    {
+     "key": "contractor_sending",
+     "label": "Contractor Sending RFI"
+    },
+    {
+     "key": "rfi_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "rfi_time",
+     "label": "Time"
+    },
+    {
+     "key": "contractor_pm",
+     "label": "Contractor Project Manager"
+    },
+    {
+     "key": "rfi_to",
+     "label": "To"
+    },
+    {
+     "key": "rfi_from",
+     "label": "From"
+    },
+    {
+     "key": "subject",
+     "label": "Request for Information",
+     "type": "select",
+     "options": [
+      "Civil",
+      "Mechanical",
+      "Electrical",
+      "Instrumentation",
+      "Survey",
+      "Safety"
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Description of RFI",
+     "type": "textarea"
+    },
+    {
+     "key": "doc_ref_number",
+     "label": "Document Reference Number"
+    },
+    {
+     "key": "page_number",
+     "label": "Page Number"
+    },
+    {
+     "key": "scheduling_conflict",
+     "label": "Scheduling Conflict?",
+     "type": "checkbox"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "response_required_by",
+     "label": "Response Required By",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule / Cost Impact",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "response",
+     "label": "Response",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "answer_file",
+     "label": "Answer/Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  }
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info",
+    "contracts",
+    "documents",
+    "contacts",
+    "oneCalls",
+    "permits",
+    "subcontractors"
+   ]
+  },
+  {
+   "label": "Drawings & Project Files",
+   "tabs": [
+    "drawings",
+    "isometrics",
+    "isoTakeoff",
+    "pids",
+    "tags",
+    "surveyAlignmentSheets",
+    "surveyAsbuilts",
+    "boreProfiles"
+   ]
+  },
+  {
+   "label": "Quality Assurance",
+   "tabs": [
+    "weldingProcedures",
+    "certifications",
+    "operatorQuals",
+    "welds",
+    "weldingParameters",
+    "materials",
+    "consumables",
+    "heatTreatments",
+    "coating",
+    "civil",
+    "calibrations"
+   ]
+  },
+  {
+   "label": "Quality Control",
+   "tabs": [
+    "nde",
+    "ncrs",
+    "rfi"
+   ]
+  },
+  {
+   "label": "Testing",
+   "tabs": [
+    "pressureTestProcedures",
+    "testPlans",
+    "pressureTests"
+   ]
+  },
+  {
+   "label": "Systems",
+   "tabs": [
+    "electrical",
+    "instrumentation",
+    "fabShopPackage",
+    "equipment"
+   ]
+  },
+  {
+   "label": "Safety",
+   "tabs": [
+    "safety",
+    "equipmentCerts"
+   ]
+  },
+  {
+   "label": "Field Data",
+   "tabs": [
+    "weldMap",
+    "flangeMap",
+    "weather"
+   ]
+  },
+  {
+   "label": "Environmental",
+   "tabs": [
+    "swppp",
+    "bmps",
+    "envPermits",
+    "envCalendar",
+    "envInspections",
+    "envControls",
+    "reclamation"
+   ]
+  },
+  {
+   "label": "Reporting",
+   "tabs": [
+    "dailyReports",
+    "reports",
+    "forms"
+   ]
+  },
+  {
+   "label": "Audit",
+   "tabs": [
+    "audit",
+    "auditorPunch",
+    "observations"
+   ]
+  },
+  {
+   "label": "Turnover",
+   "tabs": [
+    "punchList",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "info": {
+   "label": "Project Information",
+   "icon": "ic-info"
+  },
+  "reports": {
+   "label": "Reports",
+   "icon": "ic-chart"
+  },
+  "turnover": {
+   "label": "Project Turnover",
+   "icon": "ic-book"
+  },
+  "audit": {
+   "label": "Audit",
+   "icon": "ic-shield"
+  },
+  "creator": {
+   "label": "Creator",
+   "icon": "ic-pen"
+  },
+  "forms": {
+   "label": "Blank Forms",
+   "icon": "ic-doc"
+  },
+  "survey": {
+   "label": "Survey",
+   "icon": "ic-map"
+  },
+  "envCalendar": {
+   "label": "Calendar",
+   "icon": "ic-doc"
+  },
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract"
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract"
+  },
+  "tags": {
+   "label": "Tags",
+   "icon": "ic-tag"
+  },
+  "documents": {
+   "label": "Client Specs & Procedures",
+   "icon": "ic-doc"
+  },
+  "weldingProcedures": {
+   "label": "Welding Procedures",
+   "icon": "ic-proc"
+  },
+  "drawings": {
+   "label": "DWG Files",
+   "icon": "ic-drawing"
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box"
+  },
+  "swppp": {
+   "label": "SWPPP",
+   "icon": "ic-droplet"
+  },
+  "bmps": {
+   "label": "BMPs",
+   "icon": "ic-shield"
+  },
+  "envInspections": {
+   "label": "Env Inspections",
+   "icon": "ic-search"
+  },
+  "envControls": {
+   "label": "Air & Waste",
+   "icon": "ic-wave"
+  },
+  "reclamation": {
+   "label": "Reclamation",
+   "icon": "ic-box"
+  },
+  "envPermits": {
+   "label": "Env Permits",
+   "icon": "ic-shield"
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert"
+  },
+  "testPlans": {
+   "label": "Test Plans",
+   "icon": "ic-gauge"
+  },
+  "dailyReports": {
+   "label": "Daily Reports",
+   "icon": "ic-doc"
+  },
+  "contacts": {
+   "label": "Contact List",
+   "icon": "ic-people"
+  },
+  "isometrics": {
+   "label": "Isometrics",
+   "icon": "ic-drawing"
+  },
+  "isoTakeoff": {
+   "label": "Iso Takeoff",
+   "icon": "ic-drawing"
+  },
+  "pids": {
+   "label": "P&IDs",
+   "icon": "ic-drawing"
+  },
+  "pressureTestProcedures": {
+   "label": "Test Procedures",
+   "icon": "ic-proc"
+  },
+  "fabShopPackage": {
+   "label": "Fab Shop Package",
+   "icon": "ic-spool"
+  },
+  "ndeReaderSheets": {
+   "label": "Reader Sheets",
+   "icon": "ic-wave"
+  },
+  "civil": {
+   "label": "Civil",
+   "icon": "ic-box"
+  },
+  "consumables": {
+   "label": "Consumables",
+   "icon": "ic-spool"
+  },
+  "welds": {
+   "label": "Welds",
+   "icon": "ic-log"
+  },
+  "weldingParameters": {
+   "label": "Welding Parameters",
+   "icon": "ic-bolt"
+  },
+  "certifications": {
+   "label": "Welder Certification",
+   "icon": "ic-cert"
+  },
+  "operatorQuals": {
+   "label": "Operator Qualifications",
+   "icon": "ic-people"
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert"
+  },
+  "nde": {
+   "label": "NDE Documentation",
+   "icon": "ic-wave"
+  },
+  "ndeTechCerts": {
+   "label": "Technician Certification",
+   "icon": "ic-cert"
+  },
+  "ndeProcedures": {
+   "label": "Quality Procedures",
+   "icon": "ic-proc"
+  },
+  "pressureTests": {
+   "label": "Pressure Testing",
+   "icon": "ic-gauge"
+  },
+  "heatTreatments": {
+   "label": "Heat Treatment",
+   "icon": "ic-therm"
+  },
+  "coating": {
+   "label": "Coating",
+   "icon": "ic-droplet"
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info"
+  },
+  "oneCalls": {
+   "label": "One-Calls",
+   "icon": "ic-phone"
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-shield"
+  },
+  "electrical": {
+   "label": "Electrical",
+   "icon": "ic-bolt"
+  },
+  "instrumentation": {
+   "label": "Instrumentation",
+   "icon": "ic-gauge"
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-tank"
+  },
+  "boreProfiles": {
+   "label": "Bore Profiles",
+   "icon": "ic-map"
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people"
+  },
+  "weldMap": {
+   "label": "Weld Map",
+   "icon": "ic-map"
+  },
+  "flangeMap": {
+   "label": "Flange Map",
+   "icon": "ic-map"
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge"
+  },
+  "coatingMaterials": {
+   "label": "Coating Materials",
+   "icon": "ic-droplet"
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield"
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certifications",
+   "icon": "ic-cert"
+  },
+  "surveyAlignmentSheets": {
+   "label": "Alignments",
+   "icon": "ic-map"
+  },
+  "surveyAsbuilts": {
+   "label": "Asbuilts",
+   "icon": "ic-map"
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-search"
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-log"
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-doc"
+  }
+ },
+ "TAB_DESCRIPTIONS": {
+  "info": "Job details, scope, project company profile, team access, and the records Trash",
+  "drawings": "Drawing register — open any sheet to redline it",
+  "documents": "Procedures, PQRs, and other paperwork on file",
+  "consumables": "Electrode and filler wire issue log",
+  "certifications": "Welder qualification status for this project",
+  "nde": "Non-destructive examination results by joint",
+  "heatTreatments": "Post-weld heat treatment (PWHT) records",
+  "instrumentation": "Instrument tags, ranges, and calibration status",
+  "tags": "Component and joint tag register",
+  "permits": "Local, county, state, and federal permits on file",
+  "forms": "Print blank NCR, RFI, weld map, punch list, pressure test and isometric sheets, pre-filled with this job and your company header",
+  "weather": "Daily site conditions for coating and welding windows - pulled from the nearest NWS station or typed in from your own instruments",
+  "reports": "Compliance rollup — open NCRs and certifications needing attention",
+  "audit": "Independent readiness check — every gap that would fail a turnover review",
+  "turnover": "Turnover status, printable job book, and timestamped project snapshots",
+  "contracts": "Contract, AFE, and company info — admin access only",
+  "weldingProcedures": "Create and manage WPS records for this project",
+  "boreProfiles": "Bore locations, depth/diameter data, and site photos on a map",
+  "materials": "Heat number and mill test report traceability, by material category",
+  "civil": "Concrete testing, mix designs, soil testing and compaction reports, water tests, load tickets, and materials for civil work",
+  "welds": "Every joint logged against welder, procedure, and material",
+  "weldingParameters": "What was actually set at the machine, one row per pass - amps, volts, travel speed and heat input against the range the WPS qualified",
+  "operatorQuals": "Operator Qualification (OQ) records for personnel on site",
+  "ncrs": "Defects, root cause, and corrective action",
+  "pressureTests": "Pressure test plan and log by system or line",
+  "coating": "Coating and lining records for buried or coated piping — product SDS and paperwork live under Coating Materials",
+  "electrical": "Electrical scope tracked per circuit or panel",
+  "equipment": "Major equipment — vessels, compressors, tanks — with bill of lading and photos",
+  "oneCalls": "811/One-Call tickets with start and expiration tracking",
+  "subcontractors": "Subcontractor documentation for this project",
+  "weldMap": "Joint field data plus GPS-mapped weld location photos",
+  "flangeMap": "Flange bolt-up data — size, class, gasket, bolting, and torque completion, by flange",
+  "calibrations": "Calibration records for test and measurement equipment used on this project",
+  "coatingMaterials": "SDS and material paperwork for coating products used on this project",
+  "safety": "JSAs, hot work, confined space and critical lift permits, bell hole reports, stand downs, near misses, and daily safety reports for this project",
+  "equipmentCerts": "Employee equipment-operation certifications, with a printable company certificate per entry",
+  "ndeTechCerts": "NDE technician certifications on file for this project",
+  "ndeProcedures": "NDE procedures on file for this project",
+  "subcontracts": "Subcontracts tied to a specific contract",
+  "survey": "Survey company information for this project",
+  "surveyAlignmentSheets": "Alignment sheet PDFs on file for this project",
+  "surveyAsbuilts": "Asbuilt survey CSV files — weld coordinates and joint data",
+  "punchList": "Outstanding punch list items by type, location, and status",
+  "rfi": "Requests for information logged, printed, and tracked to a response",
+  "swppp": "The stormwater plan itself - sections, revisions, and why each change was made",
+  "bmps": "Erosion and sediment controls on the ground, where they are and what condition they are in",
+  "envInspections": "Site inspections, including the rain events that triggered them",
+  "envControls": "Dust suppression, emissions checks, waste handling and spill response",
+  "testPlans": "One plan per piping type or system, compiled into an issued document with its procedure and drawings",
+  "auditorPunch": "What the reviewer found missing or wrong, worked by the crew and signed off by the reviewer",
+  "dailyReports": "One report per crew per day, filed by discipline - welding, coating, electrical and the rest",
+  "contacts": "Client reps, inspectors and service companies on this job, with after-hours numbers",
+  "isometrics": "Isometric drawings by line and system, with revision and IFC/as-built status",
+  "isoTakeoff": "Material read off the isometrics, line by line, rolled into one sheet for purchasing",
+  "pids": "Piping and instrumentation diagrams by unit, tracked by revision",
+  "pressureTestProcedures": "The written test procedures a test plan references",
+  "fabShopPackage": "Shop fabrication packages out and back, spool counts and status",
+  "ndeReaderSheets": "Reader sheets from the technician, behind each NDE result",
+  "envPermits": "Environmental permits and authorisations, graded High Priority, ESA, or Area to Watch",
+  "envCalendar": "Renewals, inspections, meetings and deadlines, with email reminders before each one",
+  "reclamation": "Assessment through revegetation, area by area",
+  "observations": "General QC walk-down notes — what was seen, where, and whether it needs chasing"
+ },
+ "NESTED_TABS": {
+  "contracts": [
+   "subcontracts"
+  ],
+  "contacts": [
+   "survey"
+  ],
+  "nde": [
+   "ndeReaderSheets",
+   "ndeProcedures",
+   "ndeTechCerts"
+  ],
+  "coating": [
+   "coatingMaterials"
+  ]
+ },
+ "JB_SECTION_ORDER": [
+  [
+   "documents",
+   "Client Specs & Procedures"
+  ],
+  [
+   "contacts",
+   "Contact List"
+  ],
+  [
+   "oneCalls",
+   "One-Calls"
+  ],
+  [
+   "permits",
+   "Permits"
+  ],
+  [
+   "subcontractors",
+   "Subcontractors"
+  ],
+  [
+   "drawings",
+   "DWG Files"
+  ],
+  [
+   "isometrics",
+   "Isometrics"
+  ],
+  [
+   "isoTakeoff",
+   "Iso Takeoff"
+  ],
+  [
+   "pids",
+   "P&IDs"
+  ],
+  [
+   "tags",
+   "Tags"
+  ],
+  [
+   "surveyAlignmentSheets",
+   "Alignments"
+  ],
+  [
+   "surveyAsbuilts",
+   "Asbuilts"
+  ],
+  [
+   "boreProfiles",
+   "Bore Profiles"
+  ],
+  [
+   "weldingProcedures",
+   "Welding Procedures"
+  ],
+  [
+   "certifications",
+   "Welder Certification"
+  ],
+  [
+   "operatorQuals",
+   "Operator Qualifications"
+  ],
+  [
+   "welds",
+   "Welds"
+  ],
+  [
+   "weldingParameters",
+   "Welding Parameters"
+  ],
+  [
+   "materials",
+   "Materials"
+  ],
+  [
+   "consumables",
+   "Consumables"
+  ],
+  [
+   "heatTreatments",
+   "Heat Treatment"
+  ],
+  [
+   "coating",
+   "Coating"
+  ],
+  [
+   "coatingMaterials",
+   "Coating Materials"
+  ],
+  [
+   "civil",
+   "Civil"
+  ],
+  [
+   "calibrations",
+   "Calibrations"
+  ],
+  [
+   "nde",
+   "NDE Reports"
+  ],
+  [
+   "ndeReaderSheets",
+   "Reader Sheets"
+  ],
+  [
+   "ndeProcedures",
+   "Quality Procedures"
+  ],
+  [
+   "ndeTechCerts",
+   "Technician Certification"
+  ],
+  [
+   "ncrs",
+   "Non-Conformance Reports"
+  ],
+  [
+   "rfi",
+   "RFI"
+  ],
+  [
+   "pressureTestProcedures",
+   "Test Procedures"
+  ],
+  [
+   "testPlans",
+   "Test Plans"
+  ],
+  [
+   "pressureTests",
+   "Pressure Testing"
+  ],
+  [
+   "electrical",
+   "Electrical"
+  ],
+  [
+   "instrumentation",
+   "Instrumentation"
+  ],
+  [
+   "fabShopPackage",
+   "Fab Shop Package"
+  ],
+  [
+   "equipment",
+   "Equipment"
+  ],
+  [
+   "safety",
+   "Safety"
+  ],
+  [
+   "equipmentCerts",
+   "Equipment Certifications"
+  ],
+  [
+   "weldMap",
+   "Weld Map"
+  ],
+  [
+   "flangeMap",
+   "Flange Map"
+  ],
+  [
+   "weather",
+   "Weather"
+  ],
+  [
+   "swppp",
+   "SWPPP"
+  ],
+  [
+   "bmps",
+   "BMPs"
+  ],
+  [
+   "envPermits",
+   "Env Permits"
+  ],
+  [
+   "envInspections",
+   "Env Inspections"
+  ],
+  [
+   "envControls",
+   "Air & Waste"
+  ],
+  [
+   "reclamation",
+   "Reclamation"
+  ],
+  [
+   "dailyReports",
+   "Daily Reports"
+  ],
+  [
+   "auditorPunch",
+   "Auditor Punch List"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "punchList",
+   "Punch List"
+  ]
+ ]
+}

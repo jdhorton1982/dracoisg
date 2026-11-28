@@ -1,0 +1,5756 @@
+{
+ "module": "electrical_qc",
+ "source": "Sparky QC",
+ "synced_at": "2026-11-28",
+ "MODULE_CONFIG": {
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "contract_no",
+     "label": "Contract No."
+    },
+    {
+     "key": "company_name",
+     "label": "Party 1 (Company Name)"
+    },
+    {
+     "key": "company_name_2",
+     "label": "Party 2 (Company Name)"
+    },
+    {
+     "key": "company_address",
+     "label": "Company Address"
+    },
+    {
+     "key": "company_phone",
+     "label": "Company Phone"
+    },
+    {
+     "key": "afe_number",
+     "label": "AFE Number"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract",
+   "adminOnly": true,
+   "cols": [
+    {
+     "key": "parent_contract_id",
+     "label": "Parent Contract",
+     "type": "hidden"
+    },
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contract_value",
+     "label": "Contract Value"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Active",
+      "Closed"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "documents": {
+   "label": "Documents",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "doc_name",
+     "label": "Document"
+    },
+    {
+     "key": "doc_type",
+     "label": "Type"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    }
+   ]
+  },
+  "electricalProcedures": {
+   "label": "Electrical Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "proc_no",
+     "label": "Procedure No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Installation",
+      "Testing",
+      "Commissioning",
+      "Termination",
+      "Grounding",
+      "Safety"
+     ]
+    },
+    {
+     "key": "governing_code",
+     "label": "Governing Code / Spec",
+     "type": "select",
+     "options": [
+      "NFPA 70 (NEC)",
+      "NFPA 70E",
+      "NETA ATS",
+      "NETA MTS",
+      "IEEE",
+      "IEC",
+      "API",
+      "Owner Spec",
+      "Other"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Revision"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date"
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By"
+    },
+    {
+     "key": "acceptance_criteria",
+     "label": "Acceptance Criteria",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    },
+    {
+     "key": "proc_file",
+     "label": "Procedure Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "drawings": {
+   "label": "Drawings",
+   "icon": "ic-drawing",
+   "cols": [
+    {
+     "key": "dwg_no",
+     "label": "Drawing No."
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "revision",
+     "label": "Rev"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "One-Line",
+      "Three-Line",
+      "Schematic",
+      "Panel Layout",
+      "Cable Routing",
+      "Grounding Plan",
+      "Lighting Plan",
+      "Loop Diagram",
+      "Termination Detail",
+      "Site Plan",
+      "Other"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Issued for Review",
+      "Issued for Construction",
+      "As-Built",
+      "Superseded"
+     ]
+    },
+    {
+     "key": "dwg_file",
+     "label": "Drawing File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "projectSchedule": {
+   "label": "Project Schedule",
+   "icon": "ic-chart",
+   "cols": [
+    {
+     "key": "activity_id",
+     "label": "Activity ID"
+    },
+    {
+     "key": "activity",
+     "label": "Activity"
+    },
+    {
+     "key": "wbs",
+     "label": "WBS / Phase",
+     "hideInTable": true
+    },
+    {
+     "key": "area_system",
+     "label": "Area / System"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "",
+      "Electrical",
+      "Instrumentation",
+      "Civil",
+      "Mechanical",
+      "Testing / Commissioning",
+      "Documentation",
+      "Other"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "baseline_start",
+     "label": "Baseline Start",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "baseline_finish",
+     "label": "Baseline Finish",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "planned_start",
+     "label": "Planned Start",
+     "type": "date"
+    },
+    {
+     "key": "planned_finish",
+     "label": "Planned Finish",
+     "type": "date"
+    },
+    {
+     "key": "actual_start",
+     "label": "Actual Start",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "actual_finish",
+     "label": "Actual Finish",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "duration_days",
+     "label": "Duration (days)",
+     "hideInTable": true
+    },
+    {
+     "key": "float_days",
+     "label": "Float (days)",
+     "hideInTable": true
+    },
+    {
+     "key": "critical_path",
+     "label": "Critical Path",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "predecessor",
+     "label": "Predecessor",
+     "hideInTable": true
+    },
+    {
+     "key": "percent_complete",
+     "label": "% Complete"
+    },
+    {
+     "key": "responsible",
+     "label": "Responsible"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Not Started",
+      "In Progress",
+      "Complete",
+      "On Hold",
+      "Cancelled"
+     ]
+    },
+    {
+     "key": "variance_reason",
+     "label": "Variance / Reason",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "tags": {
+   "label": "Tags",
+   "icon": "ic-tag",
+   "cols": [
+    {
+     "key": "tag_no",
+     "label": "Tag No."
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "system",
+     "label": "System"
+    },
+    {
+     "key": "voltage_class",
+     "label": "Voltage Class"
+    },
+    {
+     "key": "area",
+     "label": "Area"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Tested",
+      "Energized",
+      "Complete"
+     ]
+    },
+    {
+     "key": "linked_records",
+     "label": "Linked Records",
+     "type": "linkPicker"
+    }
+   ]
+  },
+  "cableSchedule": {
+   "label": "Cable Schedule",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "cable_no",
+     "label": "Cable No."
+    },
+    {
+     "key": "from_equip",
+     "label": "From"
+    },
+    {
+     "key": "to_equip",
+     "label": "To"
+    },
+    {
+     "key": "service",
+     "label": "Service",
+     "type": "select",
+     "options": [
+      "Power",
+      "Control",
+      "Instrument",
+      "Communication",
+      "Grounding",
+      "Lighting",
+      "Heat Trace"
+     ]
+    },
+    {
+     "key": "cable_type",
+     "label": "Cable Type"
+    },
+    {
+     "key": "conductor_size",
+     "label": "Conductor Size (AWG/kcmil)"
+    },
+    {
+     "key": "conductor_count",
+     "label": "No. of Conductors"
+    },
+    {
+     "key": "voltage_class",
+     "label": "Voltage Class",
+     "type": "select",
+     "options": [
+      "300V",
+      "480V",
+      "600V",
+      "1kV",
+      "5kV",
+      "8kV",
+      "15kV",
+      "25kV",
+      "35kV"
+     ]
+    },
+    {
+     "key": "insulation_type",
+     "label": "Insulation Type",
+     "hideInTable": true
+    },
+    {
+     "key": "shielded",
+     "label": "Shielded",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "armored",
+     "label": "Armored",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "routing_method",
+     "label": "Routing",
+     "type": "select",
+     "options": [
+      "Cable Tray",
+      "Conduit",
+      "Direct Buried",
+      "Duct Bank",
+      "Overhead",
+      "Free Air"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "raceway_ref",
+     "label": "Raceway / Tray Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)"
+    },
+    {
+     "key": "reel_no",
+     "label": "Reel No.",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Scheduled",
+      "Pulled",
+      "Terminated",
+      "Tested",
+      "Energized"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "cablePulls": {
+   "label": "Cable Pulls",
+   "icon": "ic-spool",
+   "cols": [
+    {
+     "key": "cable_no",
+     "label": "Cable No."
+    },
+    {
+     "key": "date",
+     "label": "Date Pulled",
+     "type": "date"
+    },
+    {
+     "key": "raceway_ref",
+     "label": "Raceway / Tray"
+    },
+    {
+     "key": "length_pulled",
+     "label": "Length Pulled (ft)"
+    },
+    {
+     "key": "pulling_tension",
+     "label": "Pulling Tension (lbs)",
+     "hideInTable": true
+    },
+    {
+     "key": "max_allowable_tension",
+     "label": "Max Allowable Tension (lbs)",
+     "hideInTable": true
+    },
+    {
+     "key": "bend_radius_ok",
+     "label": "Bend Radius Within Spec",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "lubricant",
+     "label": "Lubricant Used",
+     "hideInTable": true
+    },
+    {
+     "key": "crew",
+     "label": "Crew",
+     "hideInTable": true
+    },
+    {
+     "key": "damage_inspection",
+     "label": "Damage Inspection",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail"
+     ]
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "terminations": {
+   "label": "Terminations",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "cable_no",
+     "label": "Cable No."
+    },
+    {
+     "key": "cable_end",
+     "label": "End",
+     "type": "select",
+     "options": [
+      "From",
+      "To"
+     ]
+    },
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "terminal_block",
+     "label": "Terminal Block / Point"
+    },
+    {
+     "key": "conductor_id",
+     "label": "Conductor ID",
+     "hideInTable": true
+    },
+    {
+     "key": "lug_type",
+     "label": "Lug / Connector Type",
+     "hideInTable": true
+    },
+    {
+     "key": "lug_size",
+     "label": "Lug Size",
+     "hideInTable": true
+    },
+    {
+     "key": "crimp_die",
+     "label": "Crimp Die / Tool",
+     "hideInTable": true
+    },
+    {
+     "key": "torque_value",
+     "label": "Torque Applied"
+    },
+    {
+     "key": "torque_unit",
+     "label": "Units",
+     "type": "select",
+     "options": [
+      "in-lb",
+      "ft-lb",
+      "N-m"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "spec_torque",
+     "label": "Specified Torque",
+     "hideInTable": true
+    },
+    {
+     "key": "torque_wrench_id",
+     "label": "Torque Wrench ID",
+     "hideInTable": true
+    },
+    {
+     "key": "terminated_by",
+     "label": "Terminated By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Terminated",
+      "Inspected",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "conduitRaceway": {
+   "label": "Conduit & Raceway",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "run_no",
+     "label": "Run No."
+    },
+    {
+     "key": "conduit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "RMC",
+      "IMC",
+      "EMT",
+      "PVC",
+      "PVC-Coated RMC",
+      "Liquidtight Flex",
+      "Flexible Metal",
+      "Duct Bank"
+     ]
+    },
+    {
+     "key": "trade_size",
+     "label": "Trade Size"
+    },
+    {
+     "key": "from_loc",
+     "label": "From"
+    },
+    {
+     "key": "to_loc",
+     "label": "To"
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)",
+     "hideInTable": true
+    },
+    {
+     "key": "fill_percent",
+     "label": "Fill (%)",
+     "hideInTable": true
+    },
+    {
+     "key": "support_spacing",
+     "label": "Support Spacing",
+     "hideInTable": true
+    },
+    {
+     "key": "area_classification",
+     "label": "Area Classification",
+     "type": "select",
+     "options": [
+      "Unclassified",
+      "Class I Div 1",
+      "Class I Div 2",
+      "Class II Div 1",
+      "Class II Div 2",
+      "Class III",
+      "Zone 0",
+      "Zone 1",
+      "Zone 2"
+     ]
+    },
+    {
+     "key": "seals_required",
+     "label": "Seals Required",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "seals_installed",
+     "label": "Seals Installed",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Inspected",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "cableTray": {
+   "label": "Cable Tray",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "tray_no",
+     "label": "Tray No."
+    },
+    {
+     "key": "tray_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Ladder",
+      "Solid Bottom",
+      "Ventilated Trough",
+      "Wire Basket",
+      "Channel"
+     ]
+    },
+    {
+     "key": "material",
+     "label": "Material",
+     "type": "select",
+     "options": [
+      "Aluminum",
+      "Galvanized Steel",
+      "Stainless Steel",
+      "Fiberglass"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "width",
+     "label": "Width"
+    },
+    {
+     "key": "from_loc",
+     "label": "From"
+    },
+    {
+     "key": "to_loc",
+     "label": "To"
+    },
+    {
+     "key": "support_spacing",
+     "label": "Support Spacing",
+     "hideInTable": true
+    },
+    {
+     "key": "fill_percent",
+     "label": "Fill (%)",
+     "hideInTable": true
+    },
+    {
+     "key": "grounding_continuity",
+     "label": "Grounding Continuity",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Not Tested"
+     ]
+    },
+    {
+     "key": "covers_installed",
+     "label": "Covers Installed",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Inspected",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "groundingBonding": {
+   "label": "Grounding & Bonding",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "ground_id",
+     "label": "Ground ID"
+    },
+    {
+     "key": "component",
+     "label": "Component",
+     "type": "select",
+     "options": [
+      "Ground Rod",
+      "Ground Grid",
+      "Ground Ring",
+      "Bonding Jumper",
+      "Equipment Bond",
+      "Structural Bond",
+      "Riser",
+      "Ufer / Concrete-Encased"
+     ]
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "conductor_size",
+     "label": "Conductor Size"
+    },
+    {
+     "key": "connection_type",
+     "label": "Connection Type",
+     "type": "select",
+     "options": [
+      "Exothermic Weld",
+      "Compression",
+      "Bolted",
+      "Clamp",
+      "Irreversible Crimp"
+     ]
+    },
+    {
+     "key": "depth",
+     "label": "Depth / Burial",
+     "hideInTable": true
+    },
+    {
+     "key": "inspected_before_backfill",
+     "label": "Inspected Before Backfill",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Inspected",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "inspected_by",
+     "label": "Inspected By",
+     "hideInTable": true
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "telecom": {
+   "label": "Telecom & Data",
+   "icon": "ic-phone",
+   "cols": [
+    {
+     "key": "circuit_no",
+     "label": "Circuit / Cable No."
+    },
+    {
+     "key": "system",
+     "label": "System",
+     "type": "select",
+     "options": [
+      "Data Network",
+      "Telephone",
+      "Fiber Backbone",
+      "CCTV",
+      "Access Control",
+      "Paging / PA",
+      "Fire Alarm Comms",
+      "SCADA / Process Network"
+     ]
+    },
+    {
+     "key": "media_type",
+     "label": "Media Type",
+     "type": "select",
+     "options": [
+      "Cat5e",
+      "Cat6",
+      "Cat6A",
+      "Cat7",
+      "Coax RG-6",
+      "Coax RG-11",
+      "Single-Mode Fiber (OS2)",
+      "Multimode Fiber (OM3)",
+      "Multimode Fiber (OM4)",
+      "Twisted Pair (Phone)",
+      "Composite / Hybrid"
+     ]
+    },
+    {
+     "key": "pair_strand_count",
+     "label": "Pairs / Strands"
+    },
+    {
+     "key": "from_loc",
+     "label": "From"
+    },
+    {
+     "key": "to_loc",
+     "label": "To"
+    },
+    {
+     "key": "rack_panel",
+     "label": "Rack / Patch Panel",
+     "hideInTable": true
+    },
+    {
+     "key": "port_position",
+     "label": "Port / Position",
+     "hideInTable": true
+    },
+    {
+     "key": "routing_method",
+     "label": "Routing",
+     "type": "select",
+     "options": [
+      "Cable Tray",
+      "Conduit",
+      "Innerduct",
+      "J-Hook",
+      "Direct Buried",
+      "Duct Bank",
+      "Overhead",
+      "Plenum"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "separation_maintained",
+     "label": "Separation From Power Maintained",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)",
+     "hideInTable": true
+    },
+    {
+     "key": "termination_type",
+     "label": "Termination Type",
+     "type": "select",
+     "options": [
+      "RJ45 Jack",
+      "Patch Panel",
+      "110 Block",
+      "66 Block",
+      "LC",
+      "SC",
+      "ST",
+      "MTP / MPO",
+      "Fusion Splice",
+      "Mechanical Splice"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "test_type",
+     "label": "Test Performed",
+     "type": "select",
+     "options": [
+      "",
+      "Wiremap / Continuity",
+      "Cat Certification (Permanent Link)",
+      "Cat Certification (Channel)",
+      "OTDR Trace",
+      "Optical Loss (Light Source / Power Meter)",
+      "Tone & Trace"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "loss_db",
+     "label": "Measured Loss (dB)",
+     "hideInTable": true
+    },
+    {
+     "key": "loss_budget_db",
+     "label": "Loss Budget (dB)",
+     "hideInTable": true
+    },
+    {
+     "key": "test_result",
+     "label": "Test Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest",
+      "Not Tested"
+     ]
+    },
+    {
+     "key": "tester_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Scheduled",
+      "Pulled",
+      "Terminated",
+      "Tested",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report_file",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "panels": {
+   "label": "Panels & Switchgear",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "panel_tag",
+     "label": "Panel Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "panel_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Panelboard",
+      "Switchboard",
+      "Switchgear",
+      "MCC",
+      "Distribution Panel",
+      "VFD Cabinet",
+      "Junction Box",
+      "Control Panel",
+      "UPS",
+      "Battery Charger"
+     ]
+    },
+    {
+     "key": "voltage",
+     "label": "Voltage"
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "type": "select",
+     "options": [
+      "1",
+      "3"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "ampacity",
+     "label": "Bus Ampacity"
+    },
+    {
+     "key": "aic_rating",
+     "label": "AIC / Withstand Rating",
+     "hideInTable": true
+    },
+    {
+     "key": "main_breaker",
+     "label": "Main Breaker / Lugs",
+     "hideInTable": true
+    },
+    {
+     "key": "enclosure_nema",
+     "label": "Enclosure (NEMA)",
+     "type": "select",
+     "options": [
+      "1",
+      "3R",
+      "4",
+      "4X",
+      "7",
+      "9",
+      "12"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer",
+     "hideInTable": true
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "hideInTable": true
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "fed_from",
+     "label": "Fed From",
+     "hideInTable": true
+    },
+    {
+     "key": "arc_flash_label",
+     "label": "Arc Flash Label Applied",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Set",
+      "Terminated",
+      "Tested",
+      "Energized"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "panel_file",
+     "label": "Submittal / Cut Sheet",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "panelSchedules": {
+   "label": "Panel Schedules",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "panel_tag",
+     "label": "Panel Tag"
+    },
+    {
+     "key": "circuit_no",
+     "label": "Circuit No."
+    },
+    {
+     "key": "load_description",
+     "label": "Load Description"
+    },
+    {
+     "key": "breaker_size",
+     "label": "Breaker Size (A)"
+    },
+    {
+     "key": "poles",
+     "label": "Poles",
+     "type": "select",
+     "options": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "key": "wire_size",
+     "label": "Wire Size"
+    },
+    {
+     "key": "load_amps",
+     "label": "Connected Load (A)",
+     "hideInTable": true
+    },
+    {
+     "key": "phase",
+     "label": "Phase",
+     "type": "select",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "A-B",
+      "B-C",
+      "C-A",
+      "A-B-C"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Spare",
+      "Assigned",
+      "Terminated",
+      "Tested",
+      "Energized"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    }
+   ]
+  },
+  "transformers": {
+   "label": "Transformers",
+   "icon": "ic-tank",
+   "cols": [
+    {
+     "key": "transformer_tag",
+     "label": "Transformer Tag"
+    },
+    {
+     "key": "kva",
+     "label": "kVA"
+    },
+    {
+     "key": "primary_voltage",
+     "label": "Primary Voltage"
+    },
+    {
+     "key": "secondary_voltage",
+     "label": "Secondary Voltage"
+    },
+    {
+     "key": "connection",
+     "label": "Connection",
+     "type": "select",
+     "options": [
+      "Delta-Wye",
+      "Wye-Wye",
+      "Delta-Delta",
+      "Wye-Delta",
+      "Single Phase"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "impedance_pct",
+     "label": "Impedance (%)",
+     "hideInTable": true
+    },
+    {
+     "key": "cooling_class",
+     "label": "Cooling Class",
+     "hideInTable": true
+    },
+    {
+     "key": "tap_setting",
+     "label": "Tap Setting",
+     "hideInTable": true
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer",
+     "hideInTable": true
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "hideInTable": true
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "ttr_result",
+     "label": "Turns Ratio (TTR) Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Not Tested"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "insulation_result",
+     "label": "Insulation Test Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Not Tested"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Set",
+      "Terminated",
+      "Tested",
+      "Energized"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attachment",
+     "label": "Test Report / Submittal",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "motors": {
+   "label": "Motors",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "motor_tag",
+     "label": "Motor Tag"
+    },
+    {
+     "key": "driven_equipment",
+     "label": "Driven Equipment"
+    },
+    {
+     "key": "hp",
+     "label": "HP / kW"
+    },
+    {
+     "key": "voltage",
+     "label": "Voltage"
+    },
+    {
+     "key": "fla",
+     "label": "FLA"
+    },
+    {
+     "key": "rpm",
+     "label": "RPM",
+     "hideInTable": true
+    },
+    {
+     "key": "frame",
+     "label": "Frame",
+     "hideInTable": true
+    },
+    {
+     "key": "service_factor",
+     "label": "Service Factor",
+     "hideInTable": true
+    },
+    {
+     "key": "enclosure",
+     "label": "Enclosure",
+     "type": "select",
+     "options": [
+      "ODP",
+      "TEFC",
+      "TENV",
+      "XP",
+      "WPII"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer",
+     "hideInTable": true
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number",
+     "hideInTable": true
+    },
+    {
+     "key": "overload_setting",
+     "label": "Overload / Trip Setting",
+     "hideInTable": true
+    },
+    {
+     "key": "rotation_checked",
+     "label": "Rotation Checked",
+     "type": "select",
+     "options": [
+      "",
+      "CW - Correct",
+      "CCW - Correct",
+      "Corrected",
+      "Not Checked"
+     ]
+    },
+    {
+     "key": "rotation_uncoupled",
+     "label": "Checked Uncoupled",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "megger_result",
+     "label": "Insulation Test Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Not Tested"
+     ]
+    },
+    {
+     "key": "alignment_complete",
+     "label": "Alignment Complete",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Set",
+      "Terminated",
+      "Tested",
+      "Run In",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "lighting": {
+   "label": "Lighting",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "fixture_tag",
+     "label": "Fixture Tag"
+    },
+    {
+     "key": "fixture_type",
+     "label": "Fixture Type"
+    },
+    {
+     "key": "lamp_type",
+     "label": "Lamp Type",
+     "type": "select",
+     "options": [
+      "LED",
+      "Fluorescent",
+      "HPS",
+      "Metal Halide",
+      "Incandescent",
+      "Induction"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "wattage",
+     "label": "Wattage",
+     "hideInTable": true
+    },
+    {
+     "key": "circuit_ref",
+     "label": "Circuit Ref"
+    },
+    {
+     "key": "mounting_height",
+     "label": "Mounting Height",
+     "hideInTable": true
+    },
+    {
+     "key": "area_classification",
+     "label": "Area Classification",
+     "type": "select",
+     "options": [
+      "Unclassified",
+      "Class I Div 1",
+      "Class I Div 2",
+      "Class II Div 1",
+      "Class II Div 2",
+      "Zone 1",
+      "Zone 2"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "emergency_egress",
+     "label": "Emergency / Egress",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Tested",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "heatTrace": {
+   "label": "Heat Trace",
+   "icon": "ic-therm",
+   "cols": [
+    {
+     "key": "circuit_no",
+     "label": "Circuit No."
+    },
+    {
+     "key": "line_or_equipment",
+     "label": "Line / Equipment"
+    },
+    {
+     "key": "cable_type",
+     "label": "Cable Type",
+     "type": "select",
+     "options": [
+      "Self-Regulating",
+      "Constant Wattage",
+      "MI",
+      "Series Resistance"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "watts_per_ft",
+     "label": "Watts / ft",
+     "hideInTable": true
+    },
+    {
+     "key": "length_ft",
+     "label": "Length (ft)"
+    },
+    {
+     "key": "controller_tag",
+     "label": "Controller Tag",
+     "hideInTable": true
+    },
+    {
+     "key": "sensor_tag",
+     "label": "RTD / Sensor Tag",
+     "hideInTable": true
+    },
+    {
+     "key": "maintain_temp",
+     "label": "Maintain Temperature",
+     "hideInTable": true
+    },
+    {
+     "key": "insulation_type",
+     "label": "Insulation Type",
+     "hideInTable": true
+    },
+    {
+     "key": "megger_before_insulation",
+     "label": "Megger Before Insulation"
+    },
+    {
+     "key": "megger_after_insulation",
+     "label": "Megger After Insulation"
+    },
+    {
+     "key": "continuity_result",
+     "label": "Continuity Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail"
+     ]
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Tested",
+      "Energized",
+      "Accepted"
+     ]
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Received",
+      "Installed",
+      "Commissioned"
+     ]
+    },
+    {
+     "key": "date_received",
+     "label": "Date Received",
+     "type": "date"
+    },
+    {
+     "key": "bill_of_lading",
+     "label": "Bill of Lading",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "instrumentation": {
+   "label": "Instrumentation",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "tag_number",
+     "label": "Tag Number"
+    },
+    {
+     "key": "instrument_type",
+     "label": "Instrument Type"
+    },
+    {
+     "key": "range",
+     "label": "Range"
+    },
+    {
+     "key": "signal_type",
+     "label": "Signal Type",
+     "type": "select",
+     "options": [
+      "4-20 mA",
+      "4-20 mA HART",
+      "0-10 V",
+      "RTD",
+      "Thermocouple",
+      "Pulse",
+      "Discrete",
+      "Fieldbus",
+      "Profibus"
+     ]
+    },
+    {
+     "key": "calibration_date",
+     "label": "Calibration Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Installed",
+      "Calibrated",
+      "Looped",
+      "Complete"
+     ]
+    },
+    {
+     "key": "instrumentation_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "insulationResistance": {
+   "label": "Insulation Resistance",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "cable_or_equipment",
+     "label": "Cable / Equipment"
+    },
+    {
+     "key": "test_date",
+     "label": "Test Date",
+     "type": "date"
+    },
+    {
+     "key": "test_voltage",
+     "label": "Test Voltage (V)"
+    },
+    {
+     "key": "duration",
+     "label": "Duration",
+     "hideInTable": true
+    },
+    {
+     "key": "units",
+     "label": "Units",
+     "type": "select",
+     "options": [
+      "MΩ",
+      "GΩ"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "reading_a_g",
+     "label": "A - Ground"
+    },
+    {
+     "key": "reading_b_g",
+     "label": "B - Ground"
+    },
+    {
+     "key": "reading_c_g",
+     "label": "C - Ground"
+    },
+    {
+     "key": "reading_a_b",
+     "label": "A - B",
+     "hideInTable": true
+    },
+    {
+     "key": "reading_b_c",
+     "label": "B - C",
+     "hideInTable": true
+    },
+    {
+     "key": "reading_c_a",
+     "label": "C - A",
+     "hideInTable": true
+    },
+    {
+     "key": "ambient_temp_f",
+     "label": "Ambient Temp (F)",
+     "hideInTable": true
+    },
+    {
+     "key": "humidity_pct",
+     "label": "Humidity (%)",
+     "hideInTable": true
+    },
+    {
+     "key": "temp_corrected",
+     "label": "Temperature Corrected",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "dar",
+     "label": "DAR (30s/60s)",
+     "hideInTable": true
+    },
+    {
+     "key": "pi",
+     "label": "PI (1min/10min)",
+     "hideInTable": true
+    },
+    {
+     "key": "acceptance_criteria",
+     "label": "Acceptance Criteria",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "report_file",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "continuityTests": {
+   "label": "Continuity Tests",
+   "icon": "ic-check",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "cable_no",
+     "label": "Cable No."
+    },
+    {
+     "key": "conductor",
+     "label": "Conductor"
+    },
+    {
+     "key": "from_point",
+     "label": "From Point"
+    },
+    {
+     "key": "to_point",
+     "label": "To Point"
+    },
+    {
+     "key": "measured_resistance",
+     "label": "Measured Resistance"
+    },
+    {
+     "key": "acceptance_criteria",
+     "label": "Acceptance Criteria",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "groundResistanceTests": {
+   "label": "Ground Resistance Tests",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "ground_id",
+     "label": "Ground ID / Location"
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "type": "select",
+     "options": [
+      "Fall-of-Potential (3-Point)",
+      "4-Point Wenner",
+      "Clamp-On",
+      "Selective",
+      "Stakeless"
+     ]
+    },
+    {
+     "key": "electrode_config",
+     "label": "Electrode Configuration",
+     "hideInTable": true
+    },
+    {
+     "key": "reading_ohms",
+     "label": "Reading (ohms)"
+    },
+    {
+     "key": "acceptance_criteria",
+     "label": "Acceptance Criteria"
+    },
+    {
+     "key": "soil_condition",
+     "label": "Soil Condition",
+     "type": "select",
+     "options": [
+      "Dry",
+      "Damp",
+      "Wet",
+      "Frozen"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "ambient_temp_f",
+     "label": "Ambient Temp (F)",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report_file",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "loopChecks": {
+   "label": "Loop Checks",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "loop_no",
+     "label": "Loop No."
+    },
+    {
+     "key": "instrument_tag",
+     "label": "Instrument Tag"
+    },
+    {
+     "key": "service",
+     "label": "Service"
+    },
+    {
+     "key": "signal_type",
+     "label": "Signal Type",
+     "type": "select",
+     "options": [
+      "4-20 mA",
+      "4-20 mA HART",
+      "0-10 V",
+      "RTD",
+      "Thermocouple",
+      "Pulse",
+      "Discrete",
+      "Fieldbus"
+     ]
+    },
+    {
+     "key": "injected_0",
+     "label": "Injected 0%"
+    },
+    {
+     "key": "observed_0",
+     "label": "Observed 0%"
+    },
+    {
+     "key": "injected_50",
+     "label": "Injected 50%"
+    },
+    {
+     "key": "observed_50",
+     "label": "Observed 50%"
+    },
+    {
+     "key": "injected_100",
+     "label": "Injected 100%"
+    },
+    {
+     "key": "observed_100",
+     "label": "Observed 100%"
+    },
+    {
+     "key": "dcs_tag",
+     "label": "DCS / PLC Tag",
+     "hideInTable": true
+    },
+    {
+     "key": "tolerance",
+     "label": "Tolerance",
+     "hideInTable": true
+    },
+    {
+     "key": "alarm_tested",
+     "label": "Alarms Tested",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "functionalTests": {
+   "label": "Functional Tests",
+   "icon": "ic-check",
+   "cols": [
+    {
+     "key": "test_id",
+     "label": "Test ID"
+    },
+    {
+     "key": "system",
+     "label": "System"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "test_type",
+     "label": "Test Type",
+     "type": "select",
+     "options": [
+      "Point-to-Point",
+      "Functional",
+      "Interlock",
+      "Permissive",
+      "Alarm",
+      "Trip",
+      "Sequence",
+      "Failure Mode"
+     ]
+    },
+    {
+     "key": "expected_result",
+     "label": "Expected Result",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "actual_result",
+     "label": "Actual Result",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "punch_item_ref",
+     "label": "Punch Item Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report_file",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "relayTesting": {
+   "label": "Relay & Protection Testing",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "relay_tag",
+     "label": "Relay Tag"
+    },
+    {
+     "key": "relay_type",
+     "label": "Relay Type"
+    },
+    {
+     "key": "ansi_function",
+     "label": "ANSI Function(s)",
+     "hideInTable": true
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer",
+     "hideInTable": true
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "hideInTable": true
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number",
+     "hideInTable": true
+    },
+    {
+     "key": "setting_group",
+     "label": "Setting Group",
+     "hideInTable": true
+    },
+    {
+     "key": "pickup_setting",
+     "label": "Pickup Setting"
+    },
+    {
+     "key": "time_dial",
+     "label": "Time Dial",
+     "hideInTable": true
+    },
+    {
+     "key": "as_found",
+     "label": "As-Found",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "as_left",
+     "label": "As-Left",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "injection_test",
+     "label": "Injection Test",
+     "type": "select",
+     "options": [
+      "",
+      "Primary",
+      "Secondary",
+      "Both"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "trip_time",
+     "label": "Measured Trip Time"
+    },
+    {
+     "key": "trip_circuit_verified",
+     "label": "Trip Circuit Verified",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Set ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report_file",
+     "label": "Test Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "torqueRecords": {
+   "label": "Torque Records",
+   "icon": "ic-bolt",
+   "cols": [
+    {
+     "key": "record_id",
+     "label": "Record ID"
+    },
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "connection_desc",
+     "label": "Connection"
+    },
+    {
+     "key": "fastener_size",
+     "label": "Fastener Size",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_torque",
+     "label": "Specified Torque"
+    },
+    {
+     "key": "applied_torque",
+     "label": "Applied Torque"
+    },
+    {
+     "key": "torque_unit",
+     "label": "Units",
+     "type": "select",
+     "options": [
+      "in-lb",
+      "ft-lb",
+      "N-m"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "wrench_id",
+     "label": "Torque Wrench ID",
+     "hideInTable": true
+    },
+    {
+     "key": "wrench_cal_due",
+     "label": "Wrench Cal. Due",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "torqued_by",
+     "label": "Torqued By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "phaseRotation": {
+   "label": "Phase Rotation & Voltage",
+   "icon": "ic-wave",
+   "cols": [
+    {
+     "key": "check_id",
+     "label": "Check ID"
+    },
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "nominal_voltage",
+     "label": "Nominal Voltage"
+    },
+    {
+     "key": "measured_ab",
+     "label": "A-B"
+    },
+    {
+     "key": "measured_bc",
+     "label": "B-C"
+    },
+    {
+     "key": "measured_ca",
+     "label": "C-A"
+    },
+    {
+     "key": "measured_a_g",
+     "label": "A-Ground",
+     "hideInTable": true
+    },
+    {
+     "key": "measured_b_g",
+     "label": "B-Ground",
+     "hideInTable": true
+    },
+    {
+     "key": "measured_c_g",
+     "label": "C-Ground",
+     "hideInTable": true
+    },
+    {
+     "key": "rotation",
+     "label": "Rotation",
+     "type": "select",
+     "options": [
+      "",
+      "ABC",
+      "CBA"
+     ]
+    },
+    {
+     "key": "rotation_correct",
+     "label": "Rotation Correct",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "Corrected"
+     ]
+    },
+    {
+     "key": "frequency_hz",
+     "label": "Frequency (Hz)",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Retest"
+     ]
+    },
+    {
+     "key": "instrument_id",
+     "label": "Test Instrument ID",
+     "hideInTable": true
+    },
+    {
+     "key": "tested_by",
+     "label": "Tested By"
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "commissioningProcedures": {
+   "label": "Commissioning Procedures",
+   "icon": "ic-proc",
+   "cols": [
+    {
+     "key": "proc_no",
+     "label": "Procedure No."
+    },
+    {
+     "key": "system",
+     "label": "System / Subsystem"
+    },
+    {
+     "key": "title",
+     "label": "Title"
+    },
+    {
+     "key": "stage",
+     "label": "Stage",
+     "type": "select",
+     "options": [
+      "Pre-Functional",
+      "Functional",
+      "Energization",
+      "Performance",
+      "Final Acceptance"
+     ]
+    },
+    {
+     "key": "governing_code",
+     "label": "Governing Code / Spec",
+     "type": "select",
+     "options": [
+      "NFPA 70 (NEC)",
+      "NFPA 70E",
+      "NETA ATS",
+      "NETA MTS",
+      "IEEE",
+      "IEC",
+      "API",
+      "Owner Spec",
+      "Manufacturer",
+      "Other"
+     ]
+    },
+    {
+     "key": "revision",
+     "label": "Revision"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date"
+    },
+    {
+     "key": "prerequisites",
+     "label": "Prerequisites",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "acceptance_criteria",
+     "label": "Acceptance Criteria",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "client_witness_required",
+     "label": "Client Witness Required",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Approved",
+      "Superseded"
+     ]
+    },
+    {
+     "key": "proc_file",
+     "label": "Procedure Document",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "preFunctionalChecks": {
+   "label": "Pre-Functional Checks",
+   "icon": "ic-check",
+   "cols": [
+    {
+     "key": "check_no",
+     "label": "Check No."
+    },
+    {
+     "key": "system",
+     "label": "System / Subsystem"
+    },
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "hideInTable": true
+    },
+    {
+     "key": "procedure_ref",
+     "label": "Procedure Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "installation_complete",
+     "label": "Installation Complete",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "terminations_torqued",
+     "label": "Terminations Torqued",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "insulation_tested",
+     "label": "Insulation Tested",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "grounding_verified",
+     "label": "Grounding Verified",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "protection_settings_applied",
+     "label": "Protection Settings Applied",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "labels_installed",
+     "label": "Labels & Arc Flash Installed",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "temporary_leads_removed",
+     "label": "Temporary Leads Removed",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "area_clear",
+     "label": "Area Clear & Barricaded",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No",
+      "N/A"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "open_punch_items",
+     "label": "Open Punch Items",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Conditional"
+     ]
+    },
+    {
+     "key": "punch_item_ref",
+     "label": "Punch Item Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "checked_by",
+     "label": "Checked By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "check_file",
+     "label": "Signed Checksheet",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "commissioningReports": {
+   "label": "Commissioning Reports",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "system",
+     "label": "System / Subsystem"
+    },
+    {
+     "key": "equipment_tag",
+     "label": "Equipment Tag"
+    },
+    {
+     "key": "title",
+     "label": "Title / Test Performed"
+    },
+    {
+     "key": "stage",
+     "label": "Stage",
+     "type": "select",
+     "options": [
+      "Pre-Functional",
+      "Functional",
+      "Energization",
+      "Performance",
+      "Final Acceptance"
+     ]
+    },
+    {
+     "key": "procedure_ref",
+     "label": "Procedure Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "date_started",
+     "label": "Date Started",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "date_completed",
+     "label": "Date Completed",
+     "type": "date"
+    },
+    {
+     "key": "energized_date",
+     "label": "Energized",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "results_summary",
+     "label": "Results",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "deficiencies",
+     "label": "Deficiencies",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "result",
+     "label": "Result",
+     "type": "select",
+     "options": [
+      "",
+      "Pass",
+      "Fail",
+      "Pass with Punch",
+      "Retest"
+     ]
+    },
+    {
+     "key": "punch_item_ref",
+     "label": "Punch Item Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "commissioned_by",
+     "label": "Commissioned By"
+    },
+    {
+     "key": "witnessed_by",
+     "label": "Witnessed By",
+     "hideInTable": true
+    },
+    {
+     "key": "client_rep",
+     "label": "Client Representative",
+     "hideInTable": true
+    },
+    {
+     "key": "accepted_date",
+     "label": "Accepted",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Submitted",
+      "Accepted",
+      "Rejected"
+     ]
+    },
+    {
+     "key": "report_file",
+     "label": "Signed Report",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing",
+     "type": "select",
+     "optionsFrom": [
+      {
+       "module": "drawings",
+       "valueKey": "dwg_no"
+      }
+     ],
+     "hideInTable": true
+    }
+   ]
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "ncr_no",
+     "label": "NCR No."
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Cable Installation",
+      "Termination",
+      "Grounding",
+      "Raceway",
+      "Equipment",
+      "Testing",
+      "Instrumentation",
+      "Documentation",
+      "Other"
+     ]
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "Minor",
+      "Major",
+      "Critical"
+     ]
+    },
+    {
+     "key": "root_cause",
+     "label": "Root Cause",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "corrective_action",
+     "label": "Corrective Action",
+     "type": "textarea"
+    },
+    {
+     "key": "preventive_action",
+     "label": "Preventive Action",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing / Spec Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "item_no",
+     "label": "Cable / Equipment Tag",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "hideInTable": true
+    },
+    {
+     "key": "quantity_affected",
+     "label": "Circuits / Cables Affected",
+     "hideInTable": true
+    },
+    {
+     "key": "spec_clause",
+     "label": "Spec / Clause Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "cost_impact",
+     "label": "Cost Impact",
+     "hideInTable": true
+    },
+    {
+     "key": "disposition",
+     "label": "Disposition",
+     "type": "select",
+     "options": [
+      "",
+      "Use As Is",
+      "Repair",
+      "Rework",
+      "Reject / Replace"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "verified_by",
+     "label": "Verified By",
+     "hideInTable": true
+    },
+    {
+     "key": "client_notified",
+     "label": "Client Notified / Date",
+     "hideInTable": true
+    },
+    {
+     "key": "reinspection_ref",
+     "label": "Retest Reference",
+     "hideInTable": true
+    },
+    {
+     "key": "assigned_to",
+     "label": "Assigned To",
+     "hideInTable": true
+    },
+    {
+     "key": "due_date",
+     "label": "Due Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "closed_date",
+     "label": "Closed Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Progress",
+      "Closed",
+      "Void"
+     ]
+    },
+    {
+     "key": "ncr_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-help",
+   "cols": [
+    {
+     "key": "rfi_no",
+     "label": "RFI No."
+    },
+    {
+     "key": "subject",
+     "label": "Subject"
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Power",
+      "Controls",
+      "Instrumentation",
+      "Grounding",
+      "Lighting",
+      "Civil / Duct Bank",
+      "Safety"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "question",
+     "label": "Question",
+     "type": "textarea"
+    },
+    {
+     "key": "response",
+     "label": "Response",
+     "type": "textarea"
+    },
+    {
+     "key": "submitted_by",
+     "label": "Submitted By"
+    },
+    {
+     "key": "date_submitted",
+     "label": "Date Submitted",
+     "type": "date"
+    },
+    {
+     "key": "responded_by",
+     "label": "Responded By",
+     "hideInTable": true
+    },
+    {
+     "key": "date_responded",
+     "label": "Date Responded",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "drawing_ref",
+     "label": "Drawing Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "rfi_time",
+     "label": "Time",
+     "hideInTable": true
+    },
+    {
+     "key": "response_required_by",
+     "label": "Response Required By",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "contractor_sending",
+     "label": "Contractor Sending RFI",
+     "hideInTable": true
+    },
+    {
+     "key": "contractor_pm",
+     "label": "Contractor Project Manager",
+     "hideInTable": true
+    },
+    {
+     "key": "rfi_to",
+     "label": "To",
+     "hideInTable": true
+    },
+    {
+     "key": "page_number",
+     "label": "Page / Detail No.",
+     "hideInTable": true
+    },
+    {
+     "key": "schedule_impact",
+     "label": "Schedule / Cost Impact",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Answered",
+      "Closed"
+     ]
+    },
+    {
+     "key": "rfi_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-pen",
+   "cols": [
+    {
+     "key": "obs_no",
+     "label": "Observation No.",
+     "readonly": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "area",
+     "label": "Area / System"
+    },
+    {
+     "key": "observation",
+     "label": "Observation",
+     "type": "textarea"
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "Quality",
+      "Safety",
+      "Housekeeping",
+      "Documentation",
+      "Positive Observation"
+     ]
+    },
+    {
+     "key": "action_required",
+     "label": "Action Required",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Closed"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "raised_date",
+     "label": "Raised",
+     "type": "date"
+    },
+    {
+     "key": "target_tab",
+     "label": "Tab / Section",
+     "type": "select",
+     "optionsFrom": {
+      "tabs": true
+     }
+    },
+    {
+     "key": "reference",
+     "label": "Record / Reference"
+    },
+    {
+     "key": "severity",
+     "label": "Severity",
+     "type": "select",
+     "options": [
+      "",
+      "Blocking",
+      "Major",
+      "Minor"
+     ]
+    },
+    {
+     "key": "finding",
+     "label": "Finding",
+     "type": "textarea"
+    },
+    {
+     "key": "required_action",
+     "label": "Action Required",
+     "type": "textarea"
+    },
+    {
+     "key": "due_date",
+     "label": "Due",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Open",
+      "In Progress",
+      "Corrected",
+      "Verified",
+      "Withdrawn"
+     ]
+    },
+    {
+     "key": "corrected_by",
+     "label": "Corrected By",
+     "hideInTable": true
+    },
+    {
+     "key": "corrected_date",
+     "label": "Corrected",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "verified_date",
+     "label": "Verified",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "evidence_file",
+     "label": "Evidence",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-check",
+   "cols": [
+    {
+     "key": "item_no",
+     "label": "Item No."
+    },
+    {
+     "key": "description",
+     "label": "Description",
+     "type": "textarea"
+    },
+    {
+     "key": "system",
+     "label": "System / Area"
+    },
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "A - Blocks Energization",
+      "B - Blocks Turnover",
+      "C - Punch After Turnover"
+     ]
+    },
+    {
+     "key": "discipline",
+     "label": "Discipline",
+     "type": "select",
+     "options": [
+      "Electrical",
+      "Instrumentation",
+      "Civil",
+      "Mechanical",
+      "Documentation"
+     ]
+    },
+    {
+     "key": "raised_by",
+     "label": "Raised By"
+    },
+    {
+     "key": "date_raised",
+     "label": "Date Raised",
+     "type": "date"
+    },
+    {
+     "key": "assigned_to",
+     "label": "Assigned To",
+     "hideInTable": true
+    },
+    {
+     "key": "date_closed",
+     "label": "Date Closed",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "In Progress",
+      "Complete",
+      "Verified"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box",
+   "cols": [
+    {
+     "key": "category",
+     "label": "Category",
+     "type": "select",
+     "options": [
+      "Cable / Wire",
+      "Conduit & Fittings",
+      "Cable Tray",
+      "Wiring Devices",
+      "Lugs & Connectors",
+      "Terminations & Splices",
+      "Grounding Material",
+      "Supports & Hangers",
+      "Panels & Enclosures",
+      "Breakers",
+      "Transformers",
+      "Motors",
+      "Lighting",
+      "Heat Trace",
+      "Instruments",
+      "Fasteners",
+      "Misc",
+      "Packing Slips",
+      "Bill of Lading"
+     ]
+    },
+    {
+     "key": "part_number",
+     "label": "Part / Catalog Number"
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "description",
+     "label": "Description"
+    },
+    {
+     "key": "quantity",
+     "label": "Quantity"
+    },
+    {
+     "key": "heat_number",
+     "label": "Heat / Lot Number",
+     "hideInTable": true
+    },
+    {
+     "key": "mtr_ref",
+     "label": "MTR / Cert Ref",
+     "hideInTable": true
+    },
+    {
+     "key": "reel_no",
+     "label": "Reel No.",
+     "hideInTable": true
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial Number",
+     "hideInTable": true
+    },
+    {
+     "key": "receiving_inspection",
+     "label": "Receiving Inspection",
+     "type": "select",
+     "options": [
+      "",
+      "Accepted",
+      "Rejected",
+      "Quarantined"
+     ]
+    },
+    {
+     "key": "transfer_from",
+     "label": "Transfer From",
+     "hideInTable": true
+    },
+    {
+     "key": "transfer_to",
+     "label": "Transfer To",
+     "hideInTable": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge",
+   "cols": [
+    {
+     "key": "instrument_id",
+     "label": "Instrument ID"
+    },
+    {
+     "key": "instrument_type",
+     "label": "Instrument Type",
+     "type": "select",
+     "options": [
+      "Insulation Tester (Megger)",
+      "Ground Resistance Tester",
+      "Multimeter",
+      "Clamp Meter",
+      "Loop Calibrator",
+      "Relay Test Set",
+      "Torque Wrench",
+      "Phase Rotation Meter",
+      "Micro-ohmmeter",
+      "Hipot Tester",
+      "Thermal Camera",
+      "Other"
+     ]
+    },
+    {
+     "key": "manufacturer",
+     "label": "Manufacturer"
+    },
+    {
+     "key": "model",
+     "label": "Model"
+    },
+    {
+     "key": "serial_number",
+     "label": "Serial"
+    },
+    {
+     "key": "date_issued",
+     "label": "Date Issued",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "range",
+     "label": "Range",
+     "hideInTable": true
+    },
+    {
+     "key": "accuracy",
+     "label": "Accuracy",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "In Calibration",
+      "Expiring Soon",
+      "Expired",
+      "Out of Service"
+     ]
+    },
+    {
+     "key": "cal_file",
+     "label": "Calibration Certificate",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "electricianQuals": {
+   "label": "Electrician Qualifications",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "personnel_name",
+     "label": "Employee Name"
+    },
+    {
+     "key": "employee_id",
+     "label": "Employee ID",
+     "hideInTable": true
+    },
+    {
+     "key": "license_type",
+     "label": "License Type",
+     "type": "select",
+     "options": [
+      "Apprentice",
+      "Journeyman",
+      "Master",
+      "Electrical Contractor",
+      "Instrument Technician",
+      "Helper"
+     ]
+    },
+    {
+     "key": "license_no",
+     "label": "License No."
+    },
+    {
+     "key": "issuing_state",
+     "label": "Issuing State",
+     "hideInTable": true
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "expiration_date",
+     "label": "License Expiry",
+     "type": "date"
+    },
+    {
+     "key": "nfpa70e_date",
+     "label": "NFPA 70E Trained",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "nfpa70e_expiry",
+     "label": "NFPA 70E Expiry",
+     "type": "date"
+    },
+    {
+     "key": "qualified_person",
+     "label": "Qualified Person",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "key": "arc_flash_training",
+     "label": "Arc Flash Training",
+     "type": "date",
+     "hideInTable": true
+    },
+    {
+     "key": "other_certs",
+     "label": "Other Certifications",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Supporting Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "jsa": {
+   "label": "Job Safety Analysis",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "jsa_no",
+     "label": "JSA No.",
+     "readonly": true
+    },
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "time",
+     "label": "Time",
+     "hideInTable": true
+    },
+    {
+     "key": "crew",
+     "label": "Contractor / Crew",
+     "hideInTable": true
+    },
+    {
+     "key": "location",
+     "label": "Location / Work Area"
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "task",
+     "label": "Task / Scope of Work",
+     "type": "textarea"
+    },
+    {
+     "key": "permits",
+     "label": "Permits Required",
+     "type": "multiselect",
+     "hideInTable": true,
+     "options": [
+      "None",
+      "Energized Work",
+      "Lockout / Tagout",
+      "Hot Work",
+      "Confined Space",
+      "Excavation",
+      "Elevated Work",
+      "Critical Lift"
+     ]
+    },
+    {
+     "key": "ppe",
+     "label": "PPE Required",
+     "type": "multiselect",
+     "hideInTable": true,
+     "options": [
+      "Hard Hat",
+      "Safety Glasses",
+      "Face Shield",
+      "Hearing",
+      "Voltage-Rated Gloves",
+      "FR / AR Clothing",
+      "Arc Flash Suit",
+      "Insulated Tools",
+      "Fall Protection",
+      "Gas Monitor"
+     ]
+    },
+    {
+     "key": "arc_flash_category",
+     "label": "Arc Flash Category / Incident Energy",
+     "hideInTable": true
+    },
+    {
+     "key": "approach_boundary",
+     "label": "Approach Boundary",
+     "hideInTable": true
+    },
+    {
+     "key": "voltage_system",
+     "label": "Voltage / System",
+     "hideInTable": true
+    },
+    {
+     "key": "step_1",
+     "label": "Step 1",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_1",
+     "label": "Hazard 1",
+     "hideInTable": true
+    },
+    {
+     "key": "control_1",
+     "label": "Control 1",
+     "hideInTable": true
+    },
+    {
+     "key": "step_2",
+     "label": "Step 2",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_2",
+     "label": "Hazard 2",
+     "hideInTable": true
+    },
+    {
+     "key": "control_2",
+     "label": "Control 2",
+     "hideInTable": true
+    },
+    {
+     "key": "step_3",
+     "label": "Step 3",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_3",
+     "label": "Hazard 3",
+     "hideInTable": true
+    },
+    {
+     "key": "control_3",
+     "label": "Control 3",
+     "hideInTable": true
+    },
+    {
+     "key": "step_4",
+     "label": "Step 4",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_4",
+     "label": "Hazard 4",
+     "hideInTable": true
+    },
+    {
+     "key": "control_4",
+     "label": "Control 4",
+     "hideInTable": true
+    },
+    {
+     "key": "step_5",
+     "label": "Step 5",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_5",
+     "label": "Hazard 5",
+     "hideInTable": true
+    },
+    {
+     "key": "control_5",
+     "label": "Control 5",
+     "hideInTable": true
+    },
+    {
+     "key": "step_6",
+     "label": "Step 6",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_6",
+     "label": "Hazard 6",
+     "hideInTable": true
+    },
+    {
+     "key": "control_6",
+     "label": "Control 6",
+     "hideInTable": true
+    },
+    {
+     "key": "step_7",
+     "label": "Step 7",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_7",
+     "label": "Hazard 7",
+     "hideInTable": true
+    },
+    {
+     "key": "control_7",
+     "label": "Control 7",
+     "hideInTable": true
+    },
+    {
+     "key": "step_8",
+     "label": "Step 8",
+     "hideInTable": true
+    },
+    {
+     "key": "hazard_8",
+     "label": "Hazard 8",
+     "hideInTable": true
+    },
+    {
+     "key": "control_8",
+     "label": "Control 8",
+     "hideInTable": true
+    },
+    {
+     "key": "muster_point",
+     "label": "Muster Point",
+     "hideInTable": true
+    },
+    {
+     "key": "hospital",
+     "label": "Nearest Hospital",
+     "hideInTable": true
+    },
+    {
+     "key": "emergency_contact",
+     "label": "Emergency Contact / Phone",
+     "hideInTable": true
+    },
+    {
+     "key": "first_aid",
+     "label": "First Aid / AED Location",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Briefed",
+      "Closed"
+     ]
+    },
+    {
+     "key": "jsa_file",
+     "label": "Signed Copy",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield",
+   "cols": [
+    {
+     "key": "date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "event_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Toolbox Talk",
+      "JSA",
+      "Safety Meeting",
+      "Incident",
+      "Near Miss",
+      "Inspection",
+      "LOTO",
+      "Energized Work Permit",
+      "Arc Flash Assessment"
+     ]
+    },
+    {
+     "key": "topic",
+     "label": "Topic / Description"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "conducted_by",
+     "label": "Conducted By"
+    },
+    {
+     "key": "attendees",
+     "label": "Attendees",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "action_items",
+     "label": "Action Items",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Open",
+      "Closed"
+     ]
+    },
+    {
+     "key": "safety_file",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certifications",
+   "icon": "ic-cert",
+   "cols": [
+    {
+     "key": "personnel_name",
+     "label": "Employee Name"
+    },
+    {
+     "key": "job_title",
+     "label": "Job Title",
+     "type": "select",
+     "options": [
+      "Superintendent",
+      "Foreman",
+      "General Foreman",
+      "Lead",
+      "Journeyman Electrician",
+      "Apprentice",
+      "Instrument Technician",
+      "Helper",
+      "Labor",
+      "Operator",
+      "Driver",
+      "QA/QC",
+      "Timekeeper",
+      "Office Manager",
+      "Document Control",
+      "Other"
+     ]
+    },
+    {
+     "key": "equipment_type",
+     "label": "Equipment",
+     "type": "select",
+     "options": [
+      "Forklift",
+      "Man Lift / Aerial Lift",
+      "Scissor Lift",
+      "Boom Truck",
+      "Heavy Equipment",
+      "Small Equipment",
+      "Trencher",
+      "Other"
+     ]
+    },
+    {
+     "key": "cert_number",
+     "label": "Cert Number"
+    },
+    {
+     "key": "date_certified",
+     "label": "Date Certified",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "certified_by",
+     "label": "Certified By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "",
+      "Active",
+      "Expiring Soon",
+      "Expired"
+     ]
+    },
+    {
+     "key": "cert_file",
+     "label": "Supporting Document",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-doc",
+   "cols": [
+    {
+     "key": "permit_no",
+     "label": "Permit No."
+    },
+    {
+     "key": "permit_type",
+     "label": "Type",
+     "type": "select",
+     "options": [
+      "Electrical",
+      "Hot Work",
+      "Confined Space",
+      "Excavation",
+      "Energized Work",
+      "Lockout/Tagout",
+      "Crane / Lift",
+      "Road Closure",
+      "Other"
+     ]
+    },
+    {
+     "key": "issuing_authority",
+     "label": "Issuing Authority"
+    },
+    {
+     "key": "issue_date",
+     "label": "Issue Date",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Expired",
+      "Closed"
+     ]
+    },
+    {
+     "key": "permit_file",
+     "label": "Permit File",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "oneCalls": {
+   "label": "One-Calls",
+   "icon": "ic-phone",
+   "cols": [
+    {
+     "key": "ticket_no",
+     "label": "Ticket No."
+    },
+    {
+     "key": "date_called",
+     "label": "Date Called",
+     "type": "date"
+    },
+    {
+     "key": "expiration_date",
+     "label": "Expiration Date",
+     "type": "date"
+    },
+    {
+     "key": "location",
+     "label": "Location"
+    },
+    {
+     "key": "work_description",
+     "label": "Work Description"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Expired",
+      "Closed"
+     ]
+    },
+    {
+     "key": "attachment",
+     "label": "Attachment",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "company_name",
+     "label": "Company Name"
+    },
+    {
+     "key": "scope_of_work",
+     "label": "Scope of Work"
+    },
+    {
+     "key": "contact_name",
+     "label": "Contact Name"
+    },
+    {
+     "key": "contact_phone",
+     "label": "Contact Phone"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Active",
+      "Complete",
+      "On Hold"
+     ]
+    },
+    {
+     "key": "contract_file",
+     "label": "Contract",
+     "type": "file",
+     "storeIn": "bucket"
+    },
+    {
+     "key": "insurance_file",
+     "label": "Insurance Cert",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "dailyReports": {
+   "label": "Daily Report",
+   "icon": "ic-log",
+   "cols": [
+    {
+     "key": "report_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "report_no",
+     "label": "Report No."
+    },
+    {
+     "key": "shift",
+     "label": "Shift",
+     "type": "select",
+     "options": [
+      "Day",
+      "Night",
+      "Weekend",
+      "Outage / Turnaround"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "prepared_by",
+     "label": "Prepared By"
+    },
+    {
+     "key": "work_area",
+     "label": "Area / System"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "hideInTable": true
+    },
+    {
+     "key": "crew_count",
+     "label": "Crew on Site"
+    },
+    {
+     "key": "man_hours",
+     "label": "Man-Hours"
+    },
+    {
+     "key": "work_performed",
+     "label": "Work Performed",
+     "type": "textarea"
+    },
+    {
+     "key": "equipment_on_site",
+     "label": "Equipment on Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "materials_received",
+     "label": "Materials Received",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "subs_on_site",
+     "label": "Subcontractors on Site",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "visitors",
+     "label": "Visitors / Inspections",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "delay_cause",
+     "label": "Delay Cause",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Weather",
+      "Material",
+      "Access / Permit",
+      "Engineering / RFI",
+      "Manpower",
+      "Equipment",
+      "Client Directed",
+      "Other Trade",
+      "Other"
+     ]
+    },
+    {
+     "key": "delay_hours",
+     "label": "Delay (hrs)",
+     "hideInTable": true
+    },
+    {
+     "key": "delay_notes",
+     "label": "Delay Detail",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "safety_topic",
+     "label": "Toolbox Talk Topic",
+     "hideInTable": true
+    },
+    {
+     "key": "incidents",
+     "label": "Incidents",
+     "type": "select",
+     "options": [
+      "",
+      "None",
+      "Near Miss",
+      "First Aid",
+      "Recordable",
+      "Property Damage",
+      "Spill / Release"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "photo",
+     "label": "Photo",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "crewTimesheets": {
+   "label": "Crew Timesheet",
+   "icon": "ic-people",
+   "cols": [
+    {
+     "key": "work_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "personnel_name",
+     "label": "Employee",
+     "type": "select",
+     "optionsFrom": {
+      "module": "electricianQuals",
+      "valueKey": "personnel_name"
+     }
+    },
+    {
+     "key": "employee_id",
+     "label": "Employee ID",
+     "hideInTable": true
+    },
+    {
+     "key": "classification",
+     "label": "Classification",
+     "type": "select",
+     "options": [
+      "Superintendent",
+      "Foreman",
+      "General Foreman",
+      "Lead",
+      "Journeyman Electrician",
+      "Apprentice",
+      "Instrument Technician",
+      "Helper",
+      "Labor",
+      "Operator",
+      "Driver",
+      "QA/QC",
+      "Timekeeper",
+      "Office Manager",
+      "Document Control",
+      "Other"
+     ]
+    },
+    {
+     "key": "cost_code",
+     "label": "Cost Code / Phase"
+    },
+    {
+     "key": "work_area",
+     "label": "Area / System"
+    },
+    {
+     "key": "st_hours",
+     "label": "ST"
+    },
+    {
+     "key": "ot_hours",
+     "label": "OT"
+    },
+    {
+     "key": "dt_hours",
+     "label": "DT"
+    },
+    {
+     "key": "per_diem",
+     "label": "Per Diem",
+     "type": "select",
+     "options": [
+      "",
+      "Yes",
+      "No"
+     ],
+     "hideInTable": true
+    },
+    {
+     "key": "equipment_used",
+     "label": "Equipment / Truck",
+     "hideInTable": true
+    },
+    {
+     "key": "work_description",
+     "label": "Work Performed",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "approved_by",
+     "label": "Approved By"
+    },
+    {
+     "key": "status",
+     "label": "Status",
+     "type": "select",
+     "options": [
+      "Draft",
+      "Submitted",
+      "Approved"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea",
+     "hideInTable": true
+    },
+    {
+     "key": "timesheet_file",
+     "label": "Signed Sheet",
+     "type": "file",
+     "storeIn": "bucket"
+    }
+   ]
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info",
+   "cols": [
+    {
+     "key": "log_date",
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "key": "obs_time",
+     "label": "Observation Time"
+    },
+    {
+     "key": "source",
+     "label": "Source",
+     "type": "select",
+     "options": [
+      "Measured on site",
+      "NWS station",
+      "Manual entry"
+     ]
+    },
+    {
+     "key": "station",
+     "label": "Station / Instrument"
+    },
+    {
+     "key": "air_temp_f",
+     "label": "Air Temp (F)"
+    },
+    {
+     "key": "dew_point_f",
+     "label": "Dew Point (F)"
+    },
+    {
+     "key": "humidity_pct",
+     "label": "Relative Humidity (%)"
+    },
+    {
+     "key": "wind_mph",
+     "label": "Wind (mph)"
+    },
+    {
+     "key": "wind_dir",
+     "label": "Wind Direction"
+    },
+    {
+     "key": "conditions",
+     "label": "Conditions"
+    },
+    {
+     "key": "precip_in",
+     "label": "Precipitation (in)"
+    },
+    {
+     "key": "work_status",
+     "label": "Work Status",
+     "type": "select",
+     "options": [
+      "Normal work",
+      "Weather delay",
+      "Stood down",
+      "Work resumed"
+     ]
+    },
+    {
+     "key": "affected_work",
+     "label": "Work Affected",
+     "type": "select",
+     "options": [
+      "None",
+      "Cable pulling",
+      "Terminations",
+      "Insulation testing",
+      "Outdoor equipment",
+      "Trenching",
+      "Energized work",
+      "Multiple disciplines"
+     ]
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "type": "textarea"
+    }
+   ]
+  }
+ },
+ "TAB_GROUPS": [
+  {
+   "label": "Setup",
+   "tabs": [
+    "info",
+    "documents",
+    "electricalProcedures",
+    "drawings",
+    "voltsketch",
+    "projectSchedule",
+    "contracts"
+   ]
+  },
+  {
+   "label": "Installation",
+   "tabs": [
+    "cableSchedule",
+    "cablePulls",
+    "terminations",
+    "conduitRaceway",
+    "cableTray",
+    "groundingBonding",
+    "telecom"
+   ]
+  },
+  {
+   "label": "Equipment",
+   "tabs": [
+    "panels",
+    "transformers",
+    "motors",
+    "lighting",
+    "heatTrace",
+    "equipment",
+    "instrumentation"
+   ]
+  },
+  {
+   "label": "Testing",
+   "tabs": [
+    "insulationResistance",
+    "continuityTests",
+    "groundResistanceTests",
+    "loopChecks",
+    "functionalTests",
+    "relayTesting",
+    "torqueRecords",
+    "phaseRotation"
+   ]
+  },
+  {
+   "label": "Commissioning",
+   "tabs": [
+    "commissioningProcedures",
+    "preFunctionalChecks",
+    "commissioningReports"
+   ]
+  },
+  {
+   "label": "QA",
+   "tabs": [
+    "ncrs",
+    "rfi",
+    "observations",
+    "auditorPunch"
+   ]
+  },
+  {
+   "label": "Compliance",
+   "tabs": [
+    "tags",
+    "materials",
+    "calibrations",
+    "permits",
+    "oneCalls",
+    "subcontractors"
+   ]
+  },
+  {
+   "label": "Personnel",
+   "tabs": [
+    "electricianQuals",
+    "jsa",
+    "safety",
+    "equipmentCerts"
+   ]
+  },
+  {
+   "label": "Field Data",
+   "tabs": [
+    "dailyReports",
+    "crewTimesheets",
+    "weather"
+   ]
+  },
+  {
+   "label": "Reporting",
+   "tabs": [
+    "reports",
+    "audit",
+    "forms"
+   ]
+  },
+  {
+   "label": "Turnover",
+   "tabs": [
+    "punchList",
+    "turnover"
+   ]
+  }
+ ],
+ "TAB_META": {
+  "info": {
+   "label": "Project Information",
+   "icon": "ic-info"
+  },
+  "reports": {
+   "label": "Reports",
+   "icon": "ic-chart"
+  },
+  "turnover": {
+   "label": "Project Turnover",
+   "icon": "ic-book"
+  },
+  "audit": {
+   "label": "Audit",
+   "icon": "ic-shield"
+  },
+  "forms": {
+   "label": "Blank Forms",
+   "icon": "ic-doc"
+  },
+  "creator": {
+   "label": "Creator",
+   "icon": "ic-r-creator"
+  },
+  "voltsketch": {
+   "label": "Electrical Drawings",
+   "icon": "ic-r-volt"
+  },
+  "contracts": {
+   "label": "Contracts",
+   "icon": "ic-contract"
+  },
+  "subcontracts": {
+   "label": "Subcontracts",
+   "icon": "ic-contract"
+  },
+  "documents": {
+   "label": "Documents",
+   "icon": "ic-doc"
+  },
+  "electricalProcedures": {
+   "label": "Electrical Procedures",
+   "icon": "ic-proc"
+  },
+  "drawings": {
+   "label": "Drawings",
+   "icon": "ic-drawing"
+  },
+  "projectSchedule": {
+   "label": "Project Schedule",
+   "icon": "ic-chart"
+  },
+  "tags": {
+   "label": "Tags",
+   "icon": "ic-tag"
+  },
+  "cableSchedule": {
+   "label": "Cable Schedule",
+   "icon": "ic-log"
+  },
+  "cablePulls": {
+   "label": "Cable Pulls",
+   "icon": "ic-spool"
+  },
+  "terminations": {
+   "label": "Terminations",
+   "icon": "ic-bolt"
+  },
+  "conduitRaceway": {
+   "label": "Conduit & Raceway",
+   "icon": "ic-box"
+  },
+  "cableTray": {
+   "label": "Cable Tray",
+   "icon": "ic-box"
+  },
+  "groundingBonding": {
+   "label": "Grounding & Bonding",
+   "icon": "ic-wave"
+  },
+  "telecom": {
+   "label": "Telecom & Data",
+   "icon": "ic-phone"
+  },
+  "panels": {
+   "label": "Panels & Switchgear",
+   "icon": "ic-tank"
+  },
+  "panelSchedules": {
+   "label": "Panel Schedules",
+   "icon": "ic-log"
+  },
+  "transformers": {
+   "label": "Transformers",
+   "icon": "ic-tank"
+  },
+  "motors": {
+   "label": "Motors",
+   "icon": "ic-gauge"
+  },
+  "lighting": {
+   "label": "Lighting",
+   "icon": "ic-bolt"
+  },
+  "heatTrace": {
+   "label": "Heat Trace",
+   "icon": "ic-therm"
+  },
+  "equipment": {
+   "label": "Equipment",
+   "icon": "ic-box"
+  },
+  "instrumentation": {
+   "label": "Instrumentation",
+   "icon": "ic-gauge"
+  },
+  "insulationResistance": {
+   "label": "Insulation Resistance",
+   "icon": "ic-gauge"
+  },
+  "continuityTests": {
+   "label": "Continuity Tests",
+   "icon": "ic-check"
+  },
+  "groundResistanceTests": {
+   "label": "Ground Resistance Tests",
+   "icon": "ic-wave"
+  },
+  "loopChecks": {
+   "label": "Loop Checks",
+   "icon": "ic-gauge"
+  },
+  "functionalTests": {
+   "label": "Functional Tests",
+   "icon": "ic-check"
+  },
+  "relayTesting": {
+   "label": "Relay & Protection Testing",
+   "icon": "ic-shield"
+  },
+  "torqueRecords": {
+   "label": "Torque Records",
+   "icon": "ic-bolt"
+  },
+  "phaseRotation": {
+   "label": "Phase Rotation & Voltage",
+   "icon": "ic-wave"
+  },
+  "commissioningProcedures": {
+   "label": "Commissioning Procedures",
+   "icon": "ic-proc"
+  },
+  "preFunctionalChecks": {
+   "label": "Pre-Functional Checks",
+   "icon": "ic-check"
+  },
+  "commissioningReports": {
+   "label": "Commissioning Reports",
+   "icon": "ic-cert"
+  },
+  "ncrs": {
+   "label": "NCR",
+   "icon": "ic-alert"
+  },
+  "rfi": {
+   "label": "RFI",
+   "icon": "ic-help"
+  },
+  "observations": {
+   "label": "Observations",
+   "icon": "ic-pen"
+  },
+  "auditorPunch": {
+   "label": "Auditor Punch List",
+   "icon": "ic-alert"
+  },
+  "punchList": {
+   "label": "Punch List",
+   "icon": "ic-check"
+  },
+  "materials": {
+   "label": "Materials",
+   "icon": "ic-box"
+  },
+  "calibrations": {
+   "label": "Calibrations",
+   "icon": "ic-gauge"
+  },
+  "electricianQuals": {
+   "label": "Electrician Qualifications",
+   "icon": "ic-cert"
+  },
+  "jsa": {
+   "label": "Job Safety Analysis",
+   "icon": "ic-shield"
+  },
+  "safety": {
+   "label": "Safety",
+   "icon": "ic-shield"
+  },
+  "equipmentCerts": {
+   "label": "Equipment Certifications",
+   "icon": "ic-cert"
+  },
+  "permits": {
+   "label": "Permits",
+   "icon": "ic-doc"
+  },
+  "oneCalls": {
+   "label": "One-Calls",
+   "icon": "ic-phone"
+  },
+  "subcontractors": {
+   "label": "Subcontractors",
+   "icon": "ic-people"
+  },
+  "dailyReports": {
+   "label": "Daily Report",
+   "icon": "ic-log"
+  },
+  "crewTimesheets": {
+   "label": "Crew Timesheet",
+   "icon": "ic-people"
+  },
+  "weather": {
+   "label": "Weather",
+   "icon": "ic-info"
+  }
+ },
+ "TAB_DESCRIPTIONS": {
+  "info": "Job details, scope, project company profile, team access, and the records Trash",
+  "reports": "Compliance rollup - open NCRs, test pass rate, and qualifications or instruments needing attention. Plus the hours rollup: total straight, overtime and double time, split by employee and by cost code, and every day the foreman’s man-hours disagree with that day’s timesheet rows",
+  "audit": "Independent readiness check - every gap that would fail a turnover review",
+  "forms": "Print blank NCR, RFI, megger, loop check, termination, pre-functional check, commissioning report and punch list sheets, pre-filled with this job and your company header",
+  "turnover": "Turnover status, printable job book, and timestamped project snapshots",
+  "contracts": "Contract, AFE, and company info - admin access only",
+  "subcontracts": "Subcontracts tied to a specific contract",
+  "documents": "Project documents by type and revision - specs, procedures, and anything else the job is built against",
+  "electricalProcedures": "Installation and test procedures with the governing code and acceptance criteria the work is judged against",
+  "drawings": "One-lines, schematics, panel layouts and loop diagrams, with PDF markup and cable-number callouts. Conduit isometrics, one-line diagrams and riser diagrams can also be drawn here from scratch, with NEC checks and a redline-to-as-built workflow",
+  "projectSchedule": "The activity list the job is run against - baseline, planned and actual dates side by side, with percent complete, float and who owns each activity. An activity list, not a scheduler: it holds the schedule your planner produces, in the same area and system vocabulary the record tabs use, so progress can be read against the work that actually got signed off",
+  "tags": "Equipment and circuit tag register, with system, voltage class and area, linkable to related records",
+  "cableSchedule": "The spine of the job - every cable with its from/to, type, size, voltage class, routing and status",
+  "cablePulls": "Pull records with tension against the allowable, bend radius, lubricant and post-pull damage inspection",
+  "terminations": "Every landing with its lug, applied torque against spec, and the calibrated wrench that produced it",
+  "conduitRaceway": "Conduit and duct bank runs with fill, support spacing, area classification and seal status",
+  "cableTray": "Tray runs with type, support spacing, fill and grounding continuity - tray is a bonding path, not just a container",
+  "groundingBonding": "Ground grid, rods, risers and bonds, with connection type and whether it was inspected before backfill",
+  "telecom": "Network, phone, fiber and coax runs with media type, termination, separation from power, and certification or loss test results",
+  "panels": "Panelboards, switchgear, MCCs and control panels with ratings, feed source and arc flash labelling",
+  "panelSchedules": "Circuit-by-circuit schedule for a panel - breaker, poles, wire size and connected load",
+  "transformers": "Transformers with ratings, connection, taps, and turns-ratio and insulation test results",
+  "motors": "Motors with nameplate data, overload setting, and rotation checked uncoupled before the coupling goes on",
+  "lighting": "Fixtures by circuit, mounting height and area classification, including emergency and egress",
+  "heatTrace": "Heat trace circuits with controller and sensor, and megger readings taken before and after insulation",
+  "equipment": "Major equipment with manufacturer, model, serial number, bill of lading and photos",
+  "instrumentation": "Instrument tags with type, range, signal type, location and calibration date",
+  "insulationResistance": "Megger readings per phase combination, with test voltage, temperature correction, DAR/PI and the acceptance criterion",
+  "continuityTests": "Point-to-point continuity with measured resistance against the expected value",
+  "groundResistanceTests": "Ground resistance by fall-of-potential or clamp-on, with soil condition and the acceptance criterion",
+  "loopChecks": "Loop verification at 0, 50 and 100 percent, against the DCS or PLC reading - a single-point check misses non-linearity",
+  "functionalTests": "Functional, interlock, alarm and trip testing with expected against actual result",
+  "relayTesting": "Protective relay testing with settings, injection results and trip time, recorded as-found and as-left",
+  "torqueRecords": "Bolted connection torque for bus, ground bar and equipment hardware, against spec and by calibrated wrench",
+  "phaseRotation": "Phase rotation and phase-to-phase/phase-to-ground voltage readings before energization",
+  "commissioningProcedures": "Per-system commissioning procedures with prerequisites, acceptance criteria and whether the client witnesses",
+  "preFunctionalChecks": "The gate before energization - installation, torque, insulation, grounding and protection settings signed off per equipment tag",
+  "commissioningReports": "Executed commissioning results by stage, through energization and final acceptance, with the client sign-off on the record",
+  "ncrs": "Non-conformances with root cause, corrective and preventive action, tracked to closure",
+  "rfi": "Requests for information logged, printed, and tracked to a response",
+  "observations": "General QC walk-down notes - what was seen, where, and whether it needs chasing",
+  "auditorPunch": "What the reviewer found missing or wrong, worked by the crew and signed off by the reviewer",
+  "punchList": "Outstanding items by category - what blocks energization, what blocks turnover, and what can follow",
+  "voltsketch": "Conduit isometrics and one-line diagrams for this project's drawings, drawn in Electrical Drawings",
+  "creator": "Lay out this project's sidebar and build tabs with their own printed form - fields, checks, photos and sign-off lines",
+  "materials": "Receiving inspection and traceability by electrical material category, with reel, lot and cert references",
+  "calibrations": "Calibration status for every test instrument - an out-of-cal megger invalidates every reading it produced",
+  "electricianQuals": "Licences, NFPA 70E training and qualified-person status, with the expiry dates the audit checks",
+  "jsa": "Job safety analyses with the eight step, hazard and control rows, arc flash data, PPE and permits, and the emergency details &mdash; printable onto the JSA sheet for tailgate sign-on",
+  "safety": "Toolbox talks, LOTO, energized work permits and incident records for this project",
+  "equipmentCerts": "Employee equipment-operation certifications, with a printable company certificate per entry",
+  "permits": "Permits by issuing authority, with expiry - the audit flags any that lapse during the job",
+  "oneCalls": "811/One-Call tickets for duct bank, ground grid and underground feeder work, with expiry tracking",
+  "subcontractors": "Subcontractor documentation, scope and insurance certificates",
+  "dailyReports": "What happened on site each day - crew and hours, work performed, who visited, and what caused a delay and for how long. The record a change order or a schedule claim is argued from, written the day it describes",
+  "crewTimesheets": "Hours by person by day, split straight time, overtime and double time, against a cost code. Employee names come off the qualification records so a total is never split across two spellings of one person",
+  "weather": "Daily site conditions - humidity and dew point change what an insulation reading means, and observations cannot be backfilled"
+ },
+ "NESTED_TABS": {
+  "panels": [
+   "panelSchedules"
+  ]
+ },
+ "JB_SECTION_ORDER": [
+  [
+   "documents",
+   "Documents"
+  ],
+  [
+   "electricalProcedures",
+   "Electrical Procedures"
+  ],
+  [
+   "drawings",
+   "Drawings"
+  ],
+  [
+   "projectSchedule",
+   "Project Schedule"
+  ],
+  [
+   "tags",
+   "Tags"
+  ],
+  [
+   "cableSchedule",
+   "Cable Schedule"
+  ],
+  [
+   "cablePulls",
+   "Cable Pulls"
+  ],
+  [
+   "terminations",
+   "Terminations"
+  ],
+  [
+   "conduitRaceway",
+   "Conduit & Raceway"
+  ],
+  [
+   "cableTray",
+   "Cable Tray"
+  ],
+  [
+   "groundingBonding",
+   "Grounding & Bonding"
+  ],
+  [
+   "telecom",
+   "Telecom & Data"
+  ],
+  [
+   "panels",
+   "Panels & Switchgear"
+  ],
+  [
+   "panelSchedules",
+   "Panel Schedules"
+  ],
+  [
+   "transformers",
+   "Transformers"
+  ],
+  [
+   "motors",
+   "Motors"
+  ],
+  [
+   "lighting",
+   "Lighting"
+  ],
+  [
+   "heatTrace",
+   "Heat Trace"
+  ],
+  [
+   "equipment",
+   "Equipment"
+  ],
+  [
+   "instrumentation",
+   "Instrumentation"
+  ],
+  [
+   "insulationResistance",
+   "Insulation Resistance (Megger) Tests"
+  ],
+  [
+   "continuityTests",
+   "Continuity Tests"
+  ],
+  [
+   "groundResistanceTests",
+   "Ground Resistance Tests"
+  ],
+  [
+   "loopChecks",
+   "Loop Checks"
+  ],
+  [
+   "functionalTests",
+   "Functional Tests"
+  ],
+  [
+   "relayTesting",
+   "Relay & Protection Testing"
+  ],
+  [
+   "torqueRecords",
+   "Torque Records"
+  ],
+  [
+   "phaseRotation",
+   "Phase Rotation & Voltage"
+  ],
+  [
+   "commissioningProcedures",
+   "Commissioning Procedures"
+  ],
+  [
+   "preFunctionalChecks",
+   "Pre-Functional Checks"
+  ],
+  [
+   "commissioningReports",
+   "Commissioning Reports"
+  ],
+  [
+   "ncrs",
+   "Non-Conformance Reports"
+  ],
+  [
+   "rfi",
+   "Requests for Information"
+  ],
+  [
+   "observations",
+   "Observations"
+  ],
+  [
+   "auditorPunch",
+   "Auditor Punch List"
+  ],
+  [
+   "punchList",
+   "Punch List"
+  ],
+  [
+   "materials",
+   "Materials"
+  ],
+  [
+   "calibrations",
+   "Calibrations"
+  ],
+  [
+   "electricianQuals",
+   "Electrician Qualifications"
+  ],
+  [
+   "jsa",
+   "Job Safety Analysis"
+  ],
+  [
+   "safety",
+   "Safety"
+  ],
+  [
+   "equipmentCerts",
+   "Equipment Certifications"
+  ],
+  [
+   "permits",
+   "Permits"
+  ],
+  [
+   "oneCalls",
+   "One-Calls"
+  ],
+  [
+   "subcontractors",
+   "Subcontractors"
+  ],
+  [
+   "dailyReports",
+   "Daily Report"
+  ],
+  [
+   "weather",
+   "Weather"
+  ]
+ ]
+}

@@ -4,6 +4,8 @@ import { Navigate, useParams } from 'react-router-dom';
 const ON_PROJECTS = ['project_management', 'submittals', 'document_control', 'job_cost', 'contracts'];
 import { useOrg } from '../lib/org';
 import PipingDrawings from './PipingDrawings';
+import QcModule from './QcModule';
+import { QC_MODULES } from '../lib/qc';
 
 // Stage 1 module mount: the module's own web app runs in a frame inside the
 // Draco shell. Only modules the org has switched on (org_modules, enforced by
@@ -19,6 +21,8 @@ export default function ModuleFrame() {
   }
   // Drawing programs that run inside Draco, served from Draco's own site.
   if (mod.module_key === 'piping_drawings') return <PipingDrawings />;
+  // QC modules on Draco's data, laid out from their source apps' tab lists.
+  if (QC_MODULES[mod.module_key]) return <QcModule key={mod.module_key} moduleKey={mod.module_key} />;
   if (!mod.url && mod.module_key === 'safety') return <Navigate to="../../forms?m=safety" relative="path" replace />;
   if (!mod.url && ON_PROJECTS.includes(mod.module_key)) return <Navigate to="../../projects" relative="path" replace />;
   if (!mod.url) {

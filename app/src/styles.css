@@ -478,3 +478,26 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .dc-row span:last-child { text-align: right; font-weight: 600; }
 .dc-row--head { border-radius: 6px; border: 0; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #5d6679; }
 .dc-row--tot { border: 1px solid; border-radius: 6px; font-weight: 600; font-family: var(--font-display); }
+
+/* QC modules */
+.qc-proj { display: flex; flex-direction: column; font-size: .8rem; gap: 2px; min-width: 260px; }
+.qc-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: start; }
+.qc-nav { position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow-y: auto; padding-right: 4px; }
+.qc-group { margin-bottom: 10px; }
+.qc-group__h { display: block; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); padding: 4px 8px; font-family: var(--font-mono); }
+.qc-tab { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; color: var(--text); font: inherit; font-size: .88rem; cursor: pointer; }
+.qc-tab:hover { background: var(--surface-hover); }
+.qc-tab.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.qc-tab em { font-style: normal; font-size: .72rem; color: var(--text-muted); background: var(--surface-subtle); border-radius: 999px; padding: 0 7px; }
+.qc-tab--sub { padding-left: 22px; font-size: .82rem; }
+.qc-main { min-width: 0; }
+.qc-tabhead { margin-bottom: 10px; gap: 12px; flex-wrap: wrap; }
+.qc-table { overflow-x: auto; }
+.qc-table td, .qc-table th { white-space: nowrap; }
+.qc-actions { display: flex; gap: 4px; }
+.qc-section h4 { margin: 10px 0 4px; font-family: var(--font-display); font-size: .9rem; color: var(--primary); border-bottom: 1px solid var(--line-subtle); padding-bottom: 4px; }
+.qc-multi { border: 1px solid var(--line-control); border-radius: 8px; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.qc-linklist { display: flex; flex-direction: column; max-height: 180px; overflow-y: auto; width: 100%; }
+.qc-files ul { list-style: none; padding: 0; margin: 4px 0; }
+.qc-files li { display: flex; gap: 6px; align-items: center; }
+@media (max-width: 860px) { .qc-body { grid-template-columns: 1fr; } .qc-nav { position: static; max-height: none; } }
