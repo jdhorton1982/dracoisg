@@ -4,10 +4,10 @@
 // field list does, so switching views loses nothing.
 import type { ReactNode } from 'react';
 import type { FormField } from '../lib/formLibrary';
-import type { FormRecord } from '../lib/forms';
+import { fixedRows, ticked, type FormRecord } from '../lib/forms';
 
 type Sig = FormRecord['signatures'][number];
-const CHOICE = new Set(['passfail', 'yesno', 'picklist']);
+const CHOICE = new Set(['passfail', 'yesno', 'picklist', 'multi']);
 const optionsOf = (f: FormField): { v: string; label: string }[] =>
   f.type === 'passfail' ? [{ v: 'pass', label: 'Pass' }, { v: 'fail', label: 'Fail' }, { v: 'na', label: 'N/A' }]
   : f.type === 'yesno' ? [{ v: 'yes', label: 'Yes' }, { v: 'no', label: 'No' }]
@@ -18,6 +18,8 @@ const labelOf = (f: FormField) => {
 };
 const BLOCK = ['section', 'table', 'people', 'textarea', 'checkbox', 'photo', 'signature', 'hold_point'];
 const simple = (g?: FormField) => !!g && !BLOCK.includes(g.type);
+// checklist answers (pass / fail, yes / no, or a short tick list) run two to a row
+const yn = (g?: FormField) => !!g && (g.type === 'passfail' || g.type === 'yesno' || (g.type === 'picklist' && (g.options ?? []).length <= 4 && (g.options ?? []).join('').length <= 20)) && g.width !== 'half';
 
 export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, subtitle, sigOf, canSign, onSign, photos }: {
   rec: FormRecord; data: Record<string, unknown>; set: (id: string, v: unknown) => void; disabled: boolean; orgName: string; projectLabel: string | null; subtitle?: string;
@@ -33,12 +35,12 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
   const cell = (f: FormField) => {
     const v = data[f.id];
     const opts = optionsOf(f);
-    if (CHOICE.has(f.type) && opts.length > 0 && opts.length <= 8) return (
+    if (CHOICE.has(f.type) && opts.length > 0 && (f.type === 'multi' || opts.length <= 8)) return (
       <div className="sh-cell" key={f.id} role="group" aria-label={f.label}>
         <span className="sh-lab">{labelOf(f)}{req(f)}</span>
-        <div className="sh-ticks">{opts.map((o) => { const on = String(v ?? '') === o.v;
+        <div className="sh-ticks">{opts.map((o) => { const on = ticked(v, o.v); const many = f.type === 'multi'; const list = Array.isArray(v) ? (v as string[]) : v ? [String(v)] : [];
           return <button type="button" key={o.v} className={`sh-tick ${on ? 'on' : ''} ${f.type === 'passfail' ? `sh-tick--${o.v}` : ''}`} aria-pressed={on} disabled={disabled}
-            onClick={() => set(f.id, on ? '' : o.v)}><span className="sh-box" aria-hidden="true">{on ? '✕' : ''}</span>{o.label}</button>; })}</div>
+            onClick={() => set(f.id, many ? (on ? list.filter((x) => x !== o.v) : [...list, o.v]) : on ? '' : o.v)}><span className="sh-box" aria-hidden="true">{on ? '✕' : ''}</span>{o.label}</button>; })}</div>
       </div>);
     const n = v === '' || v == null ? NaN : Number(v);
     const bad = f.type === 'number' && !isNaN(n) && ((f.min != null && n < f.min) || (f.max != null && n > f.max));
@@ -54,11 +56,12 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
   const grid = (f: FormField) => {
     const people = f.type === 'people';
     const cols = people ? ['Name', 'Company / craft'] : (f.columns ?? ['Item']);
-    const rows = (data[f.id] as string[][] | undefined) ?? [];
-    const shown = Math.max(rows.length + (disabled ? 0 : 1), disabled ? 1 : 4);
+    const fixed = !people && !!f.rows?.length;
+    const rows = fixed ? fixedRows(f, data[f.id]) : (data[f.id] as string[][] | undefined) ?? [];
+    const shown = fixed ? rows.length : Math.max(rows.length + (disabled ? 0 : 1), disabled ? 1 : 4);
     const upd = (i: number, j: number, val: string) => {
       const r = Array.from({ length: Math.max(rows.length, i + 1) }, (_, k) => cols.map((_, c) => rows[k]?.[c] ?? ''));
-      r[i]![j] = val; while (r.length && r[r.length - 1]!.every((c) => !c)) r.pop();   // blank rows at the end are just paper
+      r[i]![j] = val; if (!fixed) while (r.length && r[r.length - 1]!.every((c) => !c)) r.pop();   // blank rows at the end are just paper
       set(f.id, r);
     };
     return (
@@ -67,7 +70,7 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
         <div className="sh-scroll"><table>
           <thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}{people && <th>Signature</th>}</tr></thead>
           <tbody>{Array.from({ length: shown }, (_, i) => (
-            <tr key={i}>{cols.map((c, j) => <td key={j}><input aria-label={`${f.label}, row ${i + 1}, ${c}`} value={rows[i]?.[j] ?? ''} disabled={disabled} onChange={(e) => upd(i, j, e.target.value)} /></td>)}
+            <tr key={i}>{cols.map((c, j) => <td key={j}><input aria-label={`${f.label}, row ${i + 1}, ${c}`} value={rows[i]?.[j] ?? ''} disabled={disabled} readOnly={fixed && j === 0} onChange={(e) => upd(i, j, e.target.value)} /></td>)}
               {people && <td className="sh-wet" />}</tr>))}</tbody>
         </table></div>
       </div>);
@@ -101,7 +104,7 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
       run = [f, next!]; i++;
       if (simple(body[i + 1]) && body[i + 1]!.width === 'half' && simple(body[i + 2]) && body[i + 2]!.width === 'half'
         && [...run, body[i + 1]!, body[i + 2]!].every((g) => !CHOICE.has(g.type) && labelOf(g).length <= 22)) { run.push(body[i + 1]!, body[i + 2]!); i += 2; }
-    } else if ((f.type === 'passfail' || f.type === 'yesno') && f.width !== 'half' && next && (next.type === 'passfail' || next.type === 'yesno') && next.width !== 'half') { run = [f, next]; i++; }
+    } else if (yn(f) && yn(next)) { run = [f, next!]; i++; }
     const n = f.width === 'half' && run.length === 1 ? 2 : run.length;
     push(<div className={`sh-row sh-row--${n}`} key={f.id}>{run.map(cell)}</div>);
   }

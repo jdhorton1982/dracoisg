@@ -28,6 +28,7 @@ const PALETTE: { type: FieldType; glyph: string; label: string; hint: string }[]
   { type: 'yesno', glyph: 'Y/N', label: 'Yes / No', hint: 'Yes / No' },
   { type: 'checkbox', glyph: '☑', label: 'Checkbox', hint: 'Checkbox' },
   { type: 'picklist', glyph: '▾', label: 'Pick list', hint: 'Pick list' },
+  { type: 'multi', glyph: '☑', label: 'Tick all that apply', hint: 'Tick many' },
   { type: 'table', glyph: '▦', label: 'Table / log', hint: 'Table' },
   { type: 'people', glyph: 'PP', label: 'People list', hint: 'People' },
   { type: 'weld_number', glyph: 'WN', label: 'Weld number', hint: 'Weld no. · from weld log' },
@@ -148,7 +149,7 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
   const setFields = (fs: Field[]) => { setT({ ...t, schema: { ...t.schema, fields: fs } }); setDirty(true); };
   const add = (type: FieldType) => {
     const f: Field = { id: newId(), type, label: PALETTE.find((p) => p.type === type)!.label,
-      required: false, on_pdf: true, ...(type === 'picklist' ? { options: ['Option 1', 'Option 2'] } : {}),
+      required: false, on_pdf: true, ...(type === 'picklist' || type === 'multi' ? { options: ['Option 1', 'Option 2'] } : {}),
       ...(type === 'table' ? { columns: ['Item', 'Reading', 'Result'] } : {}) };
     setFields([...fields, f]);
     setSelected(f.id);
@@ -287,7 +288,7 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
               <div className="dr-field"><label>Label
                 <input value={sel.label} disabled={!canEdit} maxLength={200} onChange={(e) => update({ label: e.target.value })} />
               </label></div>
-              {sel.type === 'picklist' && (
+              {(sel.type === 'picklist' || sel.type === 'multi') && (
                 <div className="dr-field"><label>Choices (one per line)
                   <textarea rows={4} disabled={!canEdit} value={(sel.options ?? []).join('\n')}
                     onChange={(e) => update({ options: e.target.value.split('\n') })} />
@@ -319,7 +320,7 @@ function Builder({ template, modules, orgId, canEdit, onClose }: {
                 <label className="check"><input type="checkbox" disabled={!canEdit} checked={!!sel.witness}
                   onChange={(e) => update({ witness: e.target.checked || undefined })} /> Witness (client or third party may sign)</label>
               )}
-              {!['section', 'table', 'people', 'textarea', 'signature', 'hold_point', 'photo'].includes(sel.type) && (
+              {!['section', 'table', 'people', 'textarea', 'signature', 'hold_point', 'photo', 'multi'].includes(sel.type) && (
                 <label className="check"><input type="checkbox" disabled={!canEdit} checked={sel.width === 'half'}
                   onChange={(e) => update({ width: e.target.checked ? 'half' : undefined })} /> Half width</label>
               )}

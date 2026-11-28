@@ -807,3 +807,7 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 @media (max-width: 860px) { .qp-doc { grid-template-columns: 1fr; } .qp-toc { position: static; max-height: 220px; } .qp-docid, .qp-sechead, .qp-tpls { grid-template-columns: 1fr; } }
 .qp-table th, .qp-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line-subtle); vertical-align: top; }
 .qp-table thead th { font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); background: var(--surface-subtle); white-space: nowrap; }
+
+.frm-multi { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 4px 0; }
+.frm-multi .check { margin: 0; }
+.sh-grid input[readonly] { font-weight: 600; background: #f6f6f6; }

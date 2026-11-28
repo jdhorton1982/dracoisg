@@ -6,12 +6,15 @@
 // with stricter site rules copy the form in Creator and change the limits.
 
 import { QC_FORM_LIBRARY } from './formLibraryQc';
+import APP_FORMS from './formLibraryApps.json';
 
-export type FieldType = 'section' | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'passfail' | 'yesno' | 'picklist'
+export type FieldType = 'section' | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'passfail' | 'yesno' | 'picklist' | 'multi'
   | 'checkbox' | 'people' | 'table' | 'photo' | 'signature' | 'hold_point' | 'weld_number' | 'heat_number';
 export interface FormField {
   id: string; type: FieldType; label: string; required?: boolean; help?: string; options?: string[];
-  min?: number; max?: number; unit?: string; columns?: string[]; witness?: boolean; on_pdf?: boolean; width?: 'half' | 'full';
+  min?: number; max?: number; unit?: string; columns?: string[];
+  /** Table only: fixed row names printed down the first column (a form with a set list of rows to fill across). */
+  rows?: string[]; witness?: boolean; on_pdf?: boolean; width?: 'half' | 'full';
 }
 export interface FormDef { key: string; module: string; name: string; prefix: string; version: string; description: string; fields: FormField[] }
 
@@ -142,7 +145,11 @@ const SAFETY_FORMS: FormDef[] = [
 ];
 
 /** Every standard form: safety (the base module) plus one set per QC trade. */
-export const FORM_LIBRARY: FormDef[] = [...SAFETY_FORMS, ...QC_FORM_LIBRARY];
+// The sheets carried over from the trade apps' own blank-form packs (generated from their
+// templates; see formLibraryApps.json). Where one covers the same record as an earlier Draco
+// form it takes that form's key, so plans and records that point at the key keep working.
+const APP_KEYS = new Set((APP_FORMS as FormDef[]).map((f) => f.key));
+export const FORM_LIBRARY: FormDef[] = [...SAFETY_FORMS, ...QC_FORM_LIBRARY.filter((f) => !APP_KEYS.has(f.key)), ...(APP_FORMS as FormDef[])];
 
 export const libraryFor = (module?: string) => FORM_LIBRARY.filter((f) => !module || f.module === module);
 export const libraryForm = (key: string) => FORM_LIBRARY.find((f) => f.key === key);

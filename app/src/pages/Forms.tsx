@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { libraryForm, type FormField } from '../lib/formLibrary';
-import { availableForms, evaluate, formPdf, blankFormPdf, formPackPdf, type AvailableForm, type FormRecord } from '../lib/forms';
+import { availableForms, evaluate, fixedRows, formPdf, blankFormPdf, formPackPdf, ticked, type AvailableForm, type FormRecord } from '../lib/forms';
 import { uploadRevision } from '../lib/docs';
 import { QC_MODULES } from '../lib/qc';
 import { Photos } from '../components/Photos';
@@ -241,6 +241,28 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
     const bytes = await formPdf({ rec: { ...rec, data }, orgName, projectLabel, names });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); window.open(url, '_blank'); setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
+  // The same PDF every way out: view, print, share sheet, or an email with it attached.
+  const pdfName = `${rec.number} ${rec.template_name}`.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.pdf';
+  const pdfBytes = () => formPdf({ rec: { ...rec, data }, orgName, projectLabel, names });
+  async function printPdf() {
+    setErr(''); try { const url = URL.createObjectURL(new Blob([await pdfBytes()], { type: 'application/pdf' }));
+      const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; fr.src = url;
+      fr.onload = () => { try { fr.contentWindow?.focus(); fr.contentWindow?.print(); } catch { window.open(url, '_blank'); } };
+      document.body.appendChild(fr); setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120_000); } catch (e) { setErr(errorText(e)); }
+  }
+  async function sharePdf(email: boolean) {
+    setErr(''); setMsg('');
+    try {
+      const bytes = await pdfBytes(); const file = new File([bytes], pdfName, { type: 'application/pdf' });
+      const title = `${rec.template_name} ${rec.number}`, text = `${title}${projectLabel ? ` - ${projectLabel}` : ''}`;
+      const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+      if (nav.share && nav.canShare?.({ files: [file] })) { try { await nav.share({ files: [file], title, text }); } catch (e) { if ((e as Error).name !== 'AbortError') throw e; } return; }
+      savePdf(bytes, pdfName);
+      if (email) { window.location.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${text}\n\nThe PDF "${pdfName}" was just saved to your downloads. Attach it to this message.`)}`;
+        setMsg(`Saved ${pdfName} to your downloads and opened an email. Attach the file to send it.`); }
+      else setMsg(`This browser can't open a share menu, so ${pdfName} was saved to your downloads.`);
+    } catch (e) { setErr(errorText(e)); }
+  }
   async function voidIt() {
     const reason = window.prompt('Reason for voiding this form?'); if (!reason) return;
     const { data: row, error } = await supabase.rpc('void_form', { p_record: rec.id, p_reason: reason });
@@ -266,7 +288,10 @@ function FormFill({ rec: initial, orgName: orgNameIn, projectLabel, myRole, onBa
         <div className="row">
           <Status s={rec.status === 'submitted' ? 'Waiting for sign-off' : rec.status === 'locked' ? 'Locked' : rec.status === 'void' ? 'Void' : 'Draft'} />
           {ev.result !== 'n/a' && <span className={`pm-status pm-status--${ev.result === 'pass' ? 'good' : 'bad'}`}>{ev.result.toUpperCase()}</span>}
-          {!locked && <button className="btn" onClick={preview}>Preview PDF</button>}
+          <button className="btn" onClick={preview}>{locked ? 'View PDF' : 'Preview PDF'}</button>
+          <button className="btn" onClick={printPdf}>Print</button>
+          <button className="btn" onClick={() => sharePdf(false)}>Share</button>
+          <button className="btn" onClick={() => sharePdf(true)}>Email</button>
           {!locked && canWrite(myRole) && <button className="btn primary" onClick={lock} disabled={needSigs.length > 0 || !!ev.missing.length}
             title={needSigs.length ? `Needs: ${needSigs.map((f) => f.label).join(', ')}` : ''}>Lock and file</button>}
           {rec.status === 'locked' && rec.document_id && rec.project_id && <Link className="btn" to={`/org/${rec.org_id}/projects/${rec.project_id}/documents?open=${rec.document_id}`}>Open signed PDF</Link>}
@@ -318,18 +343,22 @@ export function FieldBox({ f, v, set, disabled, sig, names, canSign, onSign, ctx
       <div className={cls}>{lab}<div className="row">{(['yes', 'no'] as const).map((o) => (
         <button key={o} type="button" disabled={disabled} className={`pf ${v === o ? 'on' : ''} ${o === 'no' ? 'fail' : ''}`} onClick={() => set(v === o ? '' : o)}>{o === 'yes' ? 'Yes' : 'No'}</button>))}</div>{help}</div>);
     case 'picklist': return <label className={cls}>{lab}<select value={String(v ?? '')} disabled={disabled} onChange={(e) => set(e.target.value)}><option value="">—</option>{(f.options ?? []).map((o) => <option key={o}>{o}</option>)}</select>{help}</label>;
+    case 'multi': { const list = Array.isArray(v) ? (v as string[]) : v ? [String(v)] : [];
+      return (<div className="frm-f" role="group" aria-label={f.label}>{lab}<div className="frm-multi">{(f.options ?? []).map((o) => (
+        <label key={o} className="check"><input type="checkbox" checked={ticked(v, o)} disabled={disabled} onChange={(e) => set(e.target.checked ? [...list, o] : list.filter((x) => x !== o))} /> {o}</label>))}</div>{help}</div>); }
     case 'checkbox': return <label className={`${cls} check`}><input type="checkbox" checked={!!v} disabled={disabled} onChange={(e) => set(e.target.checked)} /> {f.label}</label>;
     case 'table': case 'people': {
       const cols = f.type === 'people' ? ['Name', 'Company / craft'] : (f.columns ?? ['Item']);
-      const rows = ((v as string[][] | undefined) ?? []);
+      const fixed = f.type === 'table' && !!f.rows?.length;
+      const rows = fixed ? fixedRows(f, v) : ((v as string[][] | undefined) ?? []);
       const view = rows.length ? rows : [cols.map(() => '')];
       const upd = (i: number, j: number, val: string) => { const r = view.map((x) => [...x]); r[i][j] = val; set(r); };
       return (
         <div className="frm-f">{lab}
           <table className="frm-table"><thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}<th /></tr></thead>
-            <tbody>{view.map((r, i) => <tr key={i}>{cols.map((_, j) => <td key={j}><input value={r[j] ?? ''} disabled={disabled} onChange={(e) => upd(i, j, e.target.value)} /></td>)}
-              <td>{!disabled && view.length > 1 && <button type="button" className="btn sm" onClick={() => set(view.filter((_, k) => k !== i))}>✕</button>}</td></tr>)}</tbody></table>
-          {!disabled && <button type="button" className="btn sm" onClick={() => set([...view, cols.map(() => '')])}>Add row</button>}{help}</div>);
+            <tbody>{view.map((r, i) => <tr key={i}>{cols.map((_, j) => <td key={j}><input value={r[j] ?? ''} disabled={disabled} readOnly={fixed && j === 0} onChange={(e) => upd(i, j, e.target.value)} /></td>)}
+              <td>{!disabled && !fixed && view.length > 1 && <button type="button" className="btn sm" onClick={() => set(view.filter((_, k) => k !== i))}>✕</button>}</td></tr>)}</tbody></table>
+          {!disabled && !fixed && <button type="button" className="btn sm" onClick={() => set([...view, cols.map(() => '')])}>Add row</button>}{help}</div>);
     }
     case 'photo': if (ctx?.projectId) return (
       <div className="frm-f">

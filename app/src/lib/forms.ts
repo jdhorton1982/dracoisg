@@ -69,7 +69,12 @@ export async function availableForms(orgId: string, module?: string): Promise<Av
 const safe = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-')
   .replace(/₂/g, '2').replace(/²/g, '2').replace(/Ω/g, 'ohm').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[•·]/g, '-').replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '?');
 const GREEN = rgb(0.06, 0.5, 0.25), RED = rgb(0.8, 0.12, 0.1), GREY = rgb(0.33, 0.33, 0.33), LINE = rgb(0.72, 0.72, 0.72), BAR = rgb(0.95, 0.95, 0.95), INK = rgb(0.07, 0.07, 0.07);
-const CHOICE = new Set(['passfail', 'yesno', 'picklist']);
+const CHOICE = new Set(['passfail', 'yesno', 'picklist', 'multi']);
+/** Is this option ticked? A tick-many field keeps a list; the others keep one value. */
+export const ticked = (v: unknown, o: string) => (Array.isArray(v) ? v.includes(o) : String(v ?? '') === o);
+/** A table with fixed row names: its rows, first column the names, the rest what was entered. */
+export const fixedRows = (f: FormField, v: unknown): string[][] => { const cols = f.columns ?? ['Item']; const d = Array.isArray(v) ? (v as string[][]) : [];
+  return (f.rows ?? []).map((name, i) => cols.map((_, j) => (j === 0 ? name : String(d[i]?.[j] ?? '')))); };
 const optionsOf = (f: FormField): { v: string; label: string }[] =>
   f.type === 'passfail' ? [{ v: 'pass', label: 'Pass' }, { v: 'fail', label: 'Fail' }, { v: 'na', label: 'N/A' }]
   : f.type === 'yesno' ? [{ v: 'yes', label: 'Yes' }, { v: 'no', label: 'No' }]
@@ -253,14 +258,14 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     const lim = f.type === 'number' && (f.min != null || f.max != null) ? ` - limit ${f.min ?? ''}${f.min != null && f.max != null ? ' to ' : f.max != null ? 'max ' : ' min'}${f.max ?? ''}` : '';
     return `${f.label}${f.unit ? ` (${f.unit})` : ''}${lim}`;
   };
-  const useTicks = (f: FormField, w: number) => CHOICE.has(f.type) && optionsOf(f).length > 0 && optionsOf(f).length <= 8 && ticks(optionsOf(f).map((x) => ({ label: x.label, on: false })), 0, w, 0, false) <= 28;
+  const useTicks = (f: FormField, w: number) => CHOICE.has(f.type) && optionsOf(f).length > 0 && (f.type === 'multi' || optionsOf(f).length <= 8 && ticks(optionsOf(f).map((x) => ({ label: x.label, on: false })), 0, w, 0, false) <= 28);
   /** One labelled write-on field. Measures when `draw` is false. */
   const cell = (f: FormField, x: number, w: number, draw: boolean): number => {
     const v = blank ? '' : rec.data[f.id];
     const labLines = capWrap(labelOf(f), w); const lh = (labLines.length - 1) * 8;
     if (draw) labLines.forEach((ln, j) => cap(ln, x, y - 6 - j * 8));
     if (useTicks(f, w)) {
-      const sel = String(v ?? ''); const items = optionsOf(f).map((op) => ({ label: op.label, name: `${f.id}_${op.v}`, on: sel === op.v || (op.v === 'na' && sel === 'n/a'),
+      const sel = String(v ?? ''); const items = optionsOf(f).map((op) => ({ label: op.label, name: `${f.id}_${op.v}`, on: ticked(v, op.v) || (op.v === 'na' && sel === 'n/a'),
         color: f.type === 'passfail' ? (op.v === 'pass' ? GREEN : op.v === 'fail' ? RED : INK) : INK }));
       return 12 + lh + ticks(items, x, w, y - 20 - lh, draw) + 4;
     }
@@ -292,8 +297,9 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
   };
   const grid = (f: FormField) => {
     const cols = f.type === 'people' ? ['Name', 'Company / craft', 'Signature'] : (f.columns ?? ['Item']);
-    const data = blank ? [] : ((rec.data[f.id] as string[][] | undefined) ?? []).filter((r) => r.some((c) => c));
-    const rows = [...data, ...Array.from({ length: Math.max(0, (blank ? Math.max(3, (f.type === 'people' ? 8 : 6) + grow.rows + (nGrids < (grow.xr ?? 0) ? 1 : 0)) : 1) - data.length) }, () => cols.map(() => ''))];
+    const fixed = f.type === 'table' && !!f.rows?.length;
+    const data = fixed ? fixedRows(f, blank ? [] : rec.data[f.id]) : blank ? [] : ((rec.data[f.id] as string[][] | undefined) ?? []).filter((r) => r.some((c) => c));
+    const rows = fixed ? data : [...data, ...Array.from({ length: Math.max(0, (blank ? Math.max(3, (f.type === 'people' ? 8 : 6) + grow.rows + (nGrids < (grow.xr ?? 0) ? 1 : 0)) : 1) - data.length) }, () => cols.map(() => ''))];
     const x0 = X(), tw = IW(), cw = tw / cols.length; nGrids++;
     need(34 + 16); cap(fitCap(f.label, tw), x0, y - 6); y -= 11;
     const headLines = cols.map((c) => wrap(c.toUpperCase(), bold, 6.4, cw - 8)); const hh = Math.max(...headLines.map((l) => l.length)) * 8 + 8;
@@ -335,7 +341,7 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     }
     // short fields share a line: two halves side by side, or up to four in a row where the labels are short
     const next = body[i + 1];
-    const simple = (g?: FormField) => !!g && !['section', 'table', 'people', 'textarea', 'checkbox'].includes(g.type);
+    const simple = (g?: FormField) => !!g && !['section', 'table', 'people', 'textarea', 'checkbox', 'multi'].includes(g.type);
     if (f.width === 'half' && simple(next) && next!.width === 'half') {
       const run = [f, next!]; i++;
       while (run.length < 4 && simple(body[i + 1]) && body[i + 1]!.width === 'half' && simple(body[i + 2]) && body[i + 2]!.width === 'half' && run.length === 2
@@ -343,7 +349,7 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
       rowOf(run); continue;
     }
     // a checklist of pass / fail or yes / no items runs two to a row
-    const yn = (g?: FormField) => !!g && (g.type === 'passfail' || g.type === 'yesno') && g.width !== 'half';
+    const yn = (g?: FormField) => !!g && (g.type === 'passfail' || g.type === 'yesno' || (g.type === 'picklist' && (g.options ?? []).length <= 4 && (g.options ?? []).join('').length <= 20)) && g.width !== 'half';
     if (yn(f) && yn(next)) { i++; rowOf([f, next!]); continue; }
     if (f.width === 'half') { const gap = 14, w = (IW() - gap) / 2; const h = cell(f, X(), w, false); need(h); cell(f, X(), w, true); y -= h; continue; }
     rowOf([f]);
