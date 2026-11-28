@@ -501,3 +501,15 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .qc-files ul { list-style: none; padding: 0; margin: 4px 0; }
 .qc-files li { display: flex; gap: 6px; align-items: center; }
 @media (max-width: 860px) { .qc-body { grid-template-columns: 1fr; } .qc-nav { position: static; max-height: none; } }
+
+/* Turnover books */
+.tob-grid { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 16px; align-items: start; }
+.tob-list { display: flex; flex-direction: column; gap: 6px; }
+.tob-list .dr-block { cursor: pointer; }
+.tob-fixed { cursor: default !important; background: var(--surface-subtle); border-style: dashed; }
+.tob-off { opacity: .5; }
+.tob-h4 { margin: 8px 0 4px; font: 600 13px var(--font-body); color: var(--ink); }
+.tob-tabs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 18px; }
+.tob-tabs > div { display: flex; flex-direction: column; gap: 4px; }
+.tob-check ul { margin: 4px 0 0; padding-left: 18px; }
+@media (max-width: 900px) { .tob-grid { grid-template-columns: 1fr; } }

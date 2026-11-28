@@ -155,7 +155,7 @@ function SpecialTab({ s, orgId, pid, moduleKey }: { k: string; s: { label: strin
       <h2 style={{ margin: 0 }}>{s.label}</h2>
       {s.where === 'project' && <p>Project details, team and access live on the project. <Link to={`/org/${orgId}/projects/${pid}`}>Open the project</Link></p>}
       {s.where === 'forms' && <p>Fillable, signable forms for this module are in Forms. <Link to={`/org/${orgId}/projects/${pid}/forms?m=${moduleKey}`}>Open Forms</Link></p>}
-      {s.where === 'turnover' && <p>The turnover book that compiles these records and their documents is the next piece being built.</p>}
+      {s.where === 'turnover' && <p>These records, their attached files and this module's signed forms compile into the project's turnover book. <Link to={`/org/${orgId}/projects/${pid}/turnover?m=${moduleKey}`}>Open turnover books</Link></p>}
       {s.where === 'drawings' && <p>One-lines, conduit isos and load calculations come with the Electrical Drawings module.</p>}
       {s.where === 'later' && <p className="muted">This screen is being moved over from the app.</p>}
     </div>

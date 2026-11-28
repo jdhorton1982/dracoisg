@@ -57,7 +57,7 @@ const welding: FormDef[] = [
     { id: 'weld', type: 'weld_number', label: 'Weld no.', required: true, width: 'half' }, t('wps', 'WPS', { required: true }), t('welder', 'Welder stencil', { required: true }),
     pick('process', 'Process', ['SMAW', 'GTAW', 'GMAW', 'FCAW', 'SAW', 'GTAW / SMAW']), t('filler', 'Filler / electrode and lot'),
     tbl('passes', 'Pass readings', ['Pass', 'Amps', 'Volts', 'Travel speed (in/min)', 'Interpass temp (°F)', 'Within WPS']),
-    n('preheat', 'Preheat measured', '°F'), t('preheat_min', 'Preheat minimum per WPS'), pf('in_range', 'All variables within the WPS ranges'),
+    n('preheat_min', 'Preheat minimum per WPS', '°F'), n('preheat', 'Preheat measured', '°F'), pf('in_range', 'All variables within the WPS ranges'),
     remarks(), sig('sig_by', 'Checked by'),
   ]),
   F('welding_qc', 'pressure_test', 'Pressure Test Record', 'PT', 'Hydrostatic or pneumatic test with readings and witness sign-off.', [
@@ -68,6 +68,7 @@ const welding: FormDef[] = [
     sec('s_bnd', 'Boundaries'), area('bounds', 'Isolation points, blinds, valves and spec breaks', { required: true }),
     ...checks('b', ['Relief valve / overpressure protection installed', 'Vents at high points, drains at low points', 'Instruments and in-line items not rated for test removed or isolated', 'Joints left exposed for inspection']),
     sec('s_log', 'Test log'), tbl('log', 'Readings', ['Time', 'Pressure (psig)', 'Ambient (°F)', 'Metal / water temp (°F)', 'By'], { required: true }),
+    n('held', 'Actual hold time', 'min', { required: true }),
     pf('no_leaks', 'Held for the required time with no leaks and no unexplained pressure drop'), remarks(),
     sig('sig_by', 'Tested by'), sig('sig_qc', 'QA/QC witness'), wit('sig_client', 'Client / inspector witness'),
     { id: 'hp_rein', type: 'hold_point', label: 'Test released — system drained and reinstated', required: false },
@@ -75,10 +76,28 @@ const welding: FormDef[] = [
   F('welding_qc', 'pwht', 'Post Weld Heat Treatment Record', 'PWHT', 'Heat treatment cycle against the procedure.', [
     { id: 'weld', type: 'weld_number', label: 'Weld no(s).', required: true, width: 'half' }, t('proc', 'PWHT procedure', { required: true }),
     t('material', 'Material / P-No.'), n('thk', 'Thickness', 'in'), t('method', 'Method (resistance, induction, furnace)'), t('recorder', 'Recorder serial / chart no.'),
-    n('rate_up', 'Heating rate above 600°F', '°F/hr'), n('rate_up_max', 'Max allowed heating rate', '°F/hr'),
-    n('soak_temp', 'Soak temperature (min / max)', '°F'), n('soak_time', 'Soak time', 'min'), n('rate_down', 'Cooling rate to 600°F', '°F/hr'),
+    sec('s_req', 'Procedure requirements'), n('soak_min', 'Soak temperature — minimum', '°F', { required: true }), n('soak_max', 'Soak temperature — maximum', '°F', { required: true }),
+    n('soak_req', 'Required soak time', 'min', { required: true }), n('rate_max', 'Max heating / cooling rate above 600°F', '°F/hr', { required: true }),
+    sec('s_act', 'Actual (from the chart)'), n('soak_low', 'Lowest soak reading', '°F', { required: true }), n('soak_high', 'Highest soak reading', '°F', { required: true }),
+    n('soak_time', 'Actual soak time', 'min', { required: true }), n('rate_up', 'Heating rate above 600°F', '°F/hr'), n('rate_down', 'Cooling rate to 600°F', '°F/hr'),
+    n('tcs', 'Thermocouples', undefined),
     pf('in_proc', 'Cycle within the procedure limits on every thermocouple'), pick('hardness', 'Hardness test after PWHT', ['Not required', 'Acceptable', 'Rejected']),
     remarks(), sig('sig_by', 'Heat treater'), sig('sig_qc', 'QA/QC review of chart'),
+  ]),
+  F('welding_qc', 'nde', 'NDE Report', 'NDE', 'Examination results by weld, against the acceptance code.', [
+    pick('method', 'Method', ['RT', 'UT / PAUT', 'MT', 'PT', 'VT'], { required: true }), t('procedure', 'NDE procedure / rev', { required: true }),
+    pick('code', 'Acceptance code', ['ASME B31.3', 'ASME B31.1', 'ASME B31.4 / B31.8', 'API 1104', 'AWS D1.1', 'ASME VIII', 'Project spec'], { required: true }),
+    t('tech', 'Technician / level', { required: true }), t('cert', 'Technician cert no.'), t('equip', 'Source / equipment serial'), t('extent', 'Extent (100%, 10% random...)'),
+    tbl('welds', 'Results', ['Weld no.', 'Size / thickness', 'Film / scan no.', 'Indications', 'Accept / reject'], { required: true }),
+    pf('all_ok', 'All welds examined accepted (rejects listed for repair)'), remarks(),
+    sig('sig_by', 'NDE technician'), sig('sig_lvl3', 'Level II / III review', { required: false }), sig('sig_qc', 'QA/QC review'),
+  ]),
+  F('welding_qc', 'mtr_review', 'Material Receiving & MTR Review', 'MRR', 'Pipe, fittings and flanges checked against the PO, spec and mill test report.', [
+    t('po', 'PO / packing list', { required: true }), t('supplier', 'Supplier / mill'),
+    tbl('items', 'Items received', ['Description / size / schedule', 'Spec / grade', 'Heat no.', 'Qty', 'MTR on file'], { required: true }),
+    ...checks('c', ['Heat numbers on material match the MTRs', 'Chemistry and mechanical properties meet the specification', 'Markings legible (spec, grade, size, heat)',
+      'No damage, pitting, dents or bevel damage', 'Coating / end caps intact where required', 'PMI performed where the spec requires it']),
+    pick('dispo', 'Disposition', ['Accepted', 'Accepted with exceptions', 'Rejected', 'On hold'], { required: true }), remarks(), sig('sig_by', 'Received / reviewed by'),
   ]),
   F('welding_qc', 'repair', 'Weld Repair Record', 'WR', 'Defect, excavation, repair and re-examination.', [
     { id: 'weld', type: 'weld_number', label: 'Weld no.', required: true, width: 'half' }, n('rnum', 'Repair no. on this weld', undefined, { required: true }),
@@ -110,6 +129,13 @@ const electrical: FormDef[] = [
     n('max_ohm', 'Maximum allowed', 'Ω', { required: true, help: 'NEC 250.53 is 25 Ω for a single rod; many specs require 5 Ω or less.' }),
     tbl('readings', 'Readings', ['Probe spacing / %', 'Ohms']), n('result_ohm', 'Measured resistance', 'Ω', { required: true }),
     pick('soil', 'Soil condition', ['Dry', 'Moist', 'Wet', 'Frozen']), pf('meets', 'Measured resistance at or below the maximum allowed'), remarks(), ...signoff('Tested by'),
+  ]),
+  F('electrical_qc', 'cable_pull', 'Cable Pulling Record', 'CPR', 'Pull tension and bend radius against the cable limits.', [
+    t('cable', 'Cable ID(s)', { required: true }), t('from_to', 'From / to'), t('type', 'Type / size / insulation'), t('raceway', 'Raceway / tray'),
+    n('length', 'Pull length', 'ft'), n('max_tension', 'Max allowable tension', 'lbf', { required: true }), n('tension', 'Max tension recorded', 'lbf', { required: true }),
+    n('min_radius', 'Minimum bend radius', 'in'), t('lube', 'Pulling lubricant'), t('dyno', 'Dynamometer serial / cal due'),
+    ...checks('c', ['Tension stayed below the maximum allowable', 'Bend radius respected at every pull point', 'Jacket inspected — no damage', 'Ends sealed and tagged']),
+    remarks(), ...signoff('Pulled by'),
   ]),
   F('electrical_qc', 'termination', 'Termination & Torque Record', 'TQ', 'Lugs, connections and torque values.', [
     t('equip', 'Equipment / panel', { required: true }), t('cable', 'Cable(s)'), t('wrench', 'Torque wrench serial / cal due'),
@@ -301,7 +327,7 @@ const building: FormDef[] = [
   F('building_qc', 'bolting', 'Structural Bolting Inspection', 'SB', 'High-strength bolting and pretension verification.', [
     t('area', 'Area / grid / level', { required: true }), t('bolt', 'Bolt (ASTM / diameter)'), pick('joint', 'Joint type', ['Snug-tight', 'Pretensioned', 'Slip-critical']),
     pick('method', 'Pretension method', ['Turn-of-nut', 'Calibrated wrench', 'Twist-off (TC)', 'DTI']), t('verification', 'Pre-installation verification (Skidmore) result'),
-    tbl('conns', 'Connections inspected', ['Connection', 'Bolts', 'Accept / reject']), pf('ok', 'Connections accepted'), remarks(), ...signoff(),
+    tbl('conns', 'Connections inspected', ['Connection', 'Bolts', 'Accept / reject'], { required: true }), pf('ok', 'Connections accepted'), remarks(), ...signoff(),
   ]),
   F('building_qc', 'roofing', 'Roofing Inspection', 'RF', 'Roof system checked through manufacturer final.', [
     t('area', 'Roof area', { required: true }), pick('system', 'System', ['TPO', 'PVC', 'EPDM', 'Modified bitumen', 'BUR', 'Metal', 'Shingle']),

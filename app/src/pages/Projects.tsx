@@ -12,6 +12,7 @@ import { BidPackagePage, EstimatePage, EstimatesList } from './Estimates';
 import { download, iifInvoice } from '../lib/exports';
 import { DocumentsPage } from './Documents';
 import { FormsPage } from './Forms';
+import { TurnoverBookPage, TurnoverList } from './Turnover';
 import { ProposalPage, ProposalsList } from './Proposals';
 import { RecordFiles } from '../components/RecordFiles';
 import { useAuth } from '../lib/auth';
@@ -231,6 +232,8 @@ function ProjectArea({ myRole: orgRole }: { myRole: OrgRole | null }) {
       <Route path="documents" element={<DocumentsPage p={p} myRole={myRole} />} />
       <Route path="forms" element={<FormsPage orgId={p.org_id} orgName={''} projectId={p.id} projectLabel={`${p.number ?? ''} ${p.name}`.trim()} myRole={myRole}
         header={<ProjectHeader p={p} title="Forms" />} />} />
+      <Route path="turnover" element={<TurnoverList p={p} myRole={myRole} />} />
+      <Route path="turnover/:bid" element={<TurnoverBookPage p={p} myRole={myRole} />} />
       <Route path="timesheets" element={<TimesheetsPage {...a} />} />
       <Route path="timesheets/:tid" element={<TimesheetPage {...a} />} />
       <Route path="estimates" element={<EstimatesList orgId={p.org_id} myRole={myRole} project={p} />} />
@@ -277,6 +280,7 @@ function ProjectHome({ p, recs, myRole }: Area) {
         })}
         <Link to="forms" className="pm-log"><span className="pm-log__name">Forms &amp; Safety</span><span className="pm-log__meta">JSA, permits, inspections, sign-off</span></Link>
         <Link to="documents" className="pm-log"><span className="pm-log__name">Documents</span><span className="pm-log__meta">Drawings, specs, revisions, markups</span></Link>
+        <Link to="turnover" className="pm-log"><span className="pm-log__name">Turnover Books</span><span className="pm-log__meta">Compile records, forms and documents into one book</span></Link>
         {canManage(myRole) && <>
           <Link to="sov" className="pm-log pm-log--money"><span className="pm-log__name">Schedule of Values</span><span className="pm-log__meta">Billing lines</span></Link>
           <Link to="payapps" className="pm-log pm-log--money"><span className="pm-log__name">Pay Applications</span><span className="pm-log__meta">G702 / G703</span></Link>
