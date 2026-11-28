@@ -37,6 +37,9 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
   const [q, setQ] = useState(''); const [editing, setEditing] = useState<QcRecord | 'new' | null>(null);
   const [err, setErr] = useState(''); const [msg, setMsg] = useState('');
   const [pdfBusy, setPdfBusy] = useState('');
+  // The section list down the side can be put away so the open section has the whole screen. Remembered on this device.
+  const [navHidden, setNavHidden] = useState(() => { try { return localStorage.getItem('draco.qcnav') === 'hidden'; } catch { return false; } });
+  const toggleNav = () => setNavHidden((h) => { try { localStorage.setItem('draco.qcnav', h ? 'shown' : 'hidden'); } catch { /* lasts this visit */ } return !h; });
   const [names, setNames] = useState<Map<string, string>>(new Map());
   useEffect(() => { if (orgId) supabase.rpc('org_member_names', { p_org: orgId }).then(({ data }) => setNames(new Map(((data ?? []) as { user_id: string; name: string }[]).map((x) => [x.user_id, x.name])))); }, [orgId]);
 
@@ -124,8 +127,9 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
             {projects.map((p) => <option key={p.id} value={p.id}>{p.number ? `${p.number} · ` : ''}{p.name}</option>)}</select></label>
       </header>
       {!projects.length && <div className="card"><p>Add a project first: QC records belong to a project.</p><Link className="btn primary" to={`/org/${orgId}/projects/new`}>New project</Link></div>}
-      {pid && <div className="qc-body">
-        <nav className="qc-nav" aria-label={`${meta.name} tabs`}>
+      {pid && <div className={`qc-body ${navHidden ? 'qc-body--full' : ''}`}>
+        <nav className="qc-nav" id="qc-nav" aria-label={`${meta.name} sections`} hidden={navHidden}>
+          <button type="button" className="qc-navhide" onClick={toggleNav} aria-controls="qc-nav" aria-expanded="true">‹ Hide sections</button>
           {cfg.TAB_GROUPS.map((g) => (
             <div key={g.label} className="qc-group"><span className="qc-group__h">{g.label}</span>
               {g.tabs.filter((k) => tabs[k] || specialTab(cfg, k)).filter((k) => manager || !tabs[k]?.adminOnly).map((k) => (
@@ -138,6 +142,14 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
             </div>))}
         </nav>
         <main className="qc-main">
+          {navHidden && (
+            <div className="qc-navbar">
+              <button type="button" className="btn sm" onClick={toggleNav} aria-controls="qc-nav" aria-expanded="false">☰ Sections</button>
+              <select aria-label="Go to section" value={tab} onChange={(e) => go(e.target.value)}>
+                {cfg.TAB_GROUPS.map((g) => { const ks = g.tabs.filter((k) => tabs[k] || specialTab(cfg, k)).filter((k) => manager || !tabs[k]?.adminOnly).flatMap((k) => [k, ...(cfg.NESTED_TABS[k] ?? []).filter((c) => tabs[c] && (manager || !tabs[c].adminOnly))]);
+                  return ks.length ? <optgroup key={g.label} label={g.label}>{ks.map((k) => <option key={k} value={k}>{tabs[k]?.label ?? specialTab(cfg, k)?.label ?? cfg.TAB_META[k]?.label}{counts[k] ? ` (${counts[k]})` : ''}</option>)}</optgroup> : null; })}
+              </select>
+            </div>)}
           {special && !t && <SpecialTab k={tab} s={special} orgId={orgId} pid={pid} moduleKey={moduleKey} />}
           {t && <>
             <div className="row between qc-tabhead">
@@ -174,7 +186,7 @@ export default function QcModule({ moduleKey }: { moduleKey: string }) {
       </div>}
       {editing && t && <RecordForm cfg={cfg} t={t} tab={tab} rec={editing === 'new' ? null : editing} all={recs} extra={extraOptions}
         orgId={orgId} pid={pid} moduleKey={moduleKey} userId={session?.user.id ?? ''} userName={names.get(session?.user.id ?? '') ?? ''}
-        moduleName={meta.name} project={projOf()} names={names}
+        moduleName={meta.name} project={projOf()} names={names} orgName={current?.org_name ?? ''} about={cfg.TAB_DESCRIPTIONS[tab]}
         onClose={() => setEditing(null)} onSaved={(m) => { setEditing(null); setMsg(m); load(); }} onRefresh={load} />}
     </div>
   );
@@ -193,15 +205,19 @@ function SpecialTab({ s, orgId, pid, moduleKey }: { k: string; s: { label: strin
   );
 }
 
-function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userId, userName, moduleName, project, names, onClose, onSaved, onRefresh }: {
+function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userId, userName, moduleName, project, names, orgName, about, onClose, onSaved, onRefresh }: {
   cfg: QcConfig; t: QcTab; tab: string; rec: QcRecord | null; all: QcRecord[]; extra: Record<string, string[]>;
   orgId: string; pid: string; moduleKey: string; userId: string; userName: string; moduleName: string; project: { number: string | null; name: string };
-  names: Map<string, string>; onClose: () => void; onSaved: (m: string) => void; onRefresh: () => void;
+  names: Map<string, string>; orgName: string; about?: string; onClose: () => void; onSaved: (m: string) => void; onRefresh: () => void;
 }) {
   const [v, setV] = useState<Record<string, unknown>>(() => ({ ...(rec?.data ?? {}) }));
   const [id] = useState(() => rec?.id ?? crypto.randomUUID());
   const [busy, setBusy] = useState(''); const [err, setErr] = useState('');
   const set = (k: string, x: unknown) => setV((o) => ({ ...o, [k]: x }));
+  // Form view (the section's own sheet, typed on) or the plain field list. Shares the choice with Forms.
+  const [view, setViewState] = useState<'sheet' | 'list'>(() => { try { const x = localStorage.getItem('draco.formview'); if (x === 'sheet' || x === 'list') return x; } catch { /* default below */ }
+    return window.matchMedia('(max-width: 700px)').matches ? 'list' : 'sheet'; });
+  const setView = (x: 'sheet' | 'list') => { setViewState(x); try { localStorage.setItem('draco.formview', x); } catch { /* lasts this visit */ } };
 
   async function addFiles(c: QcCol, files: FileList | null) {
     if (!files?.length) return;
@@ -274,10 +290,60 @@ function RecordForm({ cfg, t, tab, rec, all, extra, orgId, pid, moduleKey, userI
       value={String(val ?? '')} readOnly={c.readonly} onChange={(e) => set(c.key, c.type === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value)} /></label>;
   };
 
+  // ---- Form view: this section's sheet, laid out like the printed forms, every line an input
+  const OFF_SHEET = ['file', 'linkPicker'];
+  const sheetCell = (c: QcCol) => {
+    const val = v[c.key];
+    if (c.type === 'textarea') return <label key={c.key} className="sh-cell sh-span"><span className="sh-lab">{c.label}</span>
+      <textarea className="sh-area sh-area--in" rows={Math.max(3, String(val ?? '').split('\n').length + 1)} value={String(val ?? '')} readOnly={c.readonly} onChange={(e) => set(c.key, e.target.value)} /></label>;
+    if (c.type === 'checkbox') { const on = !!val; return <div key={c.key} className="sh-cell sh-cell--tick"><button type="button" className={`sh-tick ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => set(c.key, !on)}>
+      <span className="sh-box" aria-hidden="true">{on ? '✕' : ''}</span>{c.label}</button></div>; }
+    if (c.type === 'select' || c.type === 'multiselect') {
+      const multi = c.type === 'multiselect';
+      const opts = optionsFor(c, all, cfg, extra).filter(Boolean); const cur = multi ? (Array.isArray(val) ? (val as string[]) : val ? [String(val)] : []) : [String(val ?? '')].filter(Boolean);
+      const short = !c.optionsFrom && opts.length > 0 && opts.length <= (multi ? 14 : 6) && opts.join('').length <= (multi ? 150 : 44);
+      if (short && !c.readonly) return (
+        <div key={c.key} className={`sh-cell ${multi || opts.join('').length > 22 ? 'sh-span' : ''}`} role="group" aria-label={c.label}><span className="sh-lab">{c.label}</span>
+          <div className="sh-ticks">{opts.map((o) => { const on = cur.includes(o);
+            return <button type="button" key={o} className={`sh-tick ${on ? 'on' : ''}`} aria-pressed={on}
+              onClick={() => set(c.key, multi ? (on ? cur.filter((x) => x !== o) : [...cur, o]) : on ? '' : o)}><span className="sh-box" aria-hidden="true">{on ? '✕' : ''}</span>{o}</button>; })}
+            {!multi && cur[0] && !opts.includes(cur[0]) && <span className="small">{cur[0]}</span>}</div></div>);
+      if (multi) return <div key={c.key} className="sh-cell sh-span"><span className="sh-lab">{c.label}</span><div className="sh-off">{field(c)}</div></div>;
+      const one = String(val ?? ''); const all2 = optionsFor(c, all, cfg, extra);
+      return <label key={c.key} className="sh-cell"><span className="sh-lab">{c.label}</span><select className="sh-in" value={one} disabled={c.readonly} onChange={(e) => set(c.key, e.target.value)}>
+        {!all2.includes(one) && <option value={one}>{one}</option>}{all2.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>;
+    }
+    return <label key={c.key} className="sh-cell"><span className="sh-lab">{c.label}</span><input className="sh-in" type={c.type === 'date' ? 'date' : 'text'} inputMode={c.type === 'number' ? 'decimal' : undefined}
+      value={String(val ?? '')} readOnly={c.readonly} onChange={(e) => set(c.key, c.type === 'number' && e.target.value !== '' && !isNaN(Number(e.target.value)) && !/[.]$/.test(e.target.value) ? Number(e.target.value) : e.target.value)} /></label>;
+  };
+  const groups = formGroups(t);
+  const offSheet = t.cols.filter((c) => OFF_SHEET.includes(c.type ?? ''));
+  const sheet = (
+    <div className="sh-desk w12">
+      <article className="sh-paper" aria-label={t.label}>
+        <header className="sh-head"><div><h2>{t.label}</h2>{about && <p>{about}</p>}</div><div className="sh-org"><b>{orgName || 'Draco'}</b><span>Document Control</span><span>{moduleName}</span></div></header>
+        <div className="sh-id">
+          <div><span className="sh-lab">Project</span><b>{`${project.number ?? ''} ${project.name}`.trim()}</b></div>
+          <div><span className="sh-lab">Record</span><b>{rec ? recordTitle(t, { ...rec, data: v }) : 'New'}</b></div>
+          <div><span className="sh-lab">Entered</span><b>{(rec?.created_at ?? new Date().toISOString()).slice(0, 10)}</b></div>
+          <div><span className="sh-lab">By</span><b>{(rec ? names.get(rec.created_by ?? '') : userName) || ''}</b></div>
+        </div>
+        {groups.map((g, i) => { const cols = g.cols.filter((c) => !OFF_SHEET.includes(c.type ?? '')); if (!cols.length) return null;
+          const grid = <div className="sh-auto">{cols.map(sheetCell)}</div>;
+          return g.title ? <section className="sh-sec" key={i}><h3>{g.title}</h3><div className="sh-secbody">{grid}</div></section> : <div key={i} className="sh-free">{grid}</div>; })}
+        <footer className="sh-foot"><span>{moduleName} | {t.label}</span><span>{`${project.number ?? ''}`}</span></footer>
+      </article>
+      {offSheet.length > 0 && <div className="card pm-form">{offSheet.map(field)}</div>}
+    </div>);
+
   return (
-    <Modal title={rec ? `${t.label}: ${recordTitle(t, rec)}` : `Add ${t.label.toLowerCase()}`} onClose={onClose} wide>
+    <Modal title={rec ? `${t.label}: ${recordTitle(t, rec)}` : `Add — ${t.label}`} onClose={onClose} wide>
+      <div className="frm-view" role="group" aria-label="How to fill in this record">
+        <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}>Field list</button>
+        <button type="button" aria-pressed={view === 'sheet'} onClick={() => setView('sheet')}>Form view</button>
+      </div>
       <form className="pm-form" onSubmit={save}>
-        {formGroups(t).map((g, i) => <div key={i} className="w12 qc-section">{g.title && <h4>{g.title}</h4>}<div className="pm-form">{g.cols.map(field)}</div></div>)}
+        {view === 'sheet' ? sheet : groups.map((g, i) => <div key={i} className="w12 qc-section">{g.title && <h4>{g.title}</h4>}<div className="pm-form">{g.cols.map(field)}</div></div>)}
         <div className="w12 qc-section"><Photos value={asPhotos(v._photos)} onChange={(x) => set('_photos', x)} orgId={orgId} projectId={pid} recordId={id} by={userName || undefined} /></div>
         {(busy || err) && <p className={`w12 ${err ? 'error' : 'muted'}`}>{err || busy}</p>}
         <div className="w12 row"><button className="btn primary" disabled={!!busy}>Save</button>
