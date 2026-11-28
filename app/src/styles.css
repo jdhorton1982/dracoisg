@@ -23,7 +23,7 @@ body { margin: 0; background: var(--surface-page); }
 .stack { display: flex; flex-direction: column; gap: var(--space-12); }
 .row { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
-.page { max-width: 1040px; }
+.page { max-width: none; }
 
 /* cards = design-system panels */
 .card { background: var(--surface-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-24); margin-bottom: var(--space-16); }
@@ -97,7 +97,7 @@ td { padding: 10px 8px; border-bottom: 1px solid var(--line-subtle); vertical-al
 .theme-glass .rail-org { background: rgba(0,0,0,0.25); }
 
 /* dashboard */
-.dash { max-width: 1180px; }
+.dash { max-width: none; }
 .dash-title { font-size: 38px !important; font-weight: 700 !important; margin: 10px 0 4px !important; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-12); }
 .dr-kpi small { font: 500 15px var(--font-body); color: var(--text-muted); }
@@ -228,7 +228,7 @@ html:not(.theme-glass):not(.theme-frost) .auth-dragon { background: #101828; }
 }
 
 /* ---------- Projects (project management, from Black Bull) ---------- */
-.pm { display: flex; flex-direction: column; gap: var(--space-16); max-width: 1280px; }
+.pm { display: flex; flex-direction: column; gap: var(--space-16); max-width: none; }
 .pm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-16); flex-wrap: wrap; }
 .pm-head h1 { margin: 2px 0 0; }
 .pm-crumb, .pm-crumb a { font: 600 13px var(--font-body); color: var(--text-muted); text-decoration: none; }

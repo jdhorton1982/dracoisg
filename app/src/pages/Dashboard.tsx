@@ -112,14 +112,14 @@ export function Dashboard() {
           <p className="muted small" style={{ margin: 0 }}>Changes recorded in the audit log, last 14 days</p>
           {isAdmin ? (
             <>
-              <svg viewBox="0 0 600 200" className="chart" role="img"
+              <svg viewBox="0 0 600 200" preserveAspectRatio="none" className="chart" role="img"
                 aria-label={`Activity over 14 days, ${activity.length} events in total`}>
                 <defs><linearGradient id="dashg" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="var(--primary)" stopOpacity="0.45" />
                   <stop offset="1" stopColor="var(--primary)" stopOpacity="0" /></linearGradient></defs>
-                {[30, 105, 180].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="var(--line-subtle)" />)}
+                {[30, 105, 180].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="var(--line-subtle)" vectorEffect="non-scaling-stroke" />)}
                 <path d={`${line} L600 200 L0 200 Z`} fill="url(#dashg)" />
-                <path d={line} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" />
+                <path d={line} fill="none" stroke="var(--primary)" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>
               <div className="row between small muted"><span>{days[0]?.label}</span><span>{activity.length} events</span><span>Today</span></div>
             </>
