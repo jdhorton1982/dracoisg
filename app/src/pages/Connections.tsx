@@ -15,8 +15,11 @@ const SYNC: Record<string, string> = { customers: 'Customers', projects: 'Jobs',
   vendors: 'Vendors', payroll_hours: 'Payroll hours', job_cost: 'Job cost', employees: 'Employees' };
 const MCP_TOOLS = ['List my companies and projects', 'Project status: contract value, changes, completion, open and late items',
   'Search submittals, RFIs, change orders, dailies, punch and closeout', 'Open any record in full', 'Create RFIs and log deficiencies (asks first)',
-  'Close RFIs and update punch items (asks first)', 'Billing and pay app status (managers)', 'Crew hours by week and cost code', 'Project documents',
-  'Read the bid documents on an estimate and send a takeoff for you to review (managers; asks first)'];
+  'Close RFIs and update punch items (asks first)', 'Billing and pay app status (managers)', 'Crew hours by week and cost code', 'Read project documents and the schedule',
+  'Read the bid documents on an estimate and send a takeoff for you to review (managers; asks first)',
+  'Build schedule activities from a project\'s documents and send them for you to review (asks first)',
+  'Build a submittal register from the specifications and send it for you to review (asks first)',
+  'File a small document, or one it wrote, in Document Control as a draft (asks first)'];
 
 export function Connections({ orgId, myRole }: { orgId: string; myRole: OrgRole | null }) {
   const loc = useLocation();

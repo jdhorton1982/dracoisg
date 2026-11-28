@@ -1,3 +1,4 @@
+import { ScheduleProposals } from './AssistantLists';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { errorText, supabase, type OrgRole } from '../lib/supabase';
 import { fdate, type Project } from '../lib/pm';
@@ -90,6 +91,7 @@ export function SchedulePage({ p, myRole }: { p: Project; myRole: OrgRole | null
           pct_complete: 0, predecessors: last ? [last.code] : [], sort: (list.length + 1) * 10 })}>Add activity</button>}
       </ProjectHeader>
       {(msg || err) && <p className={err ? 'error' : 'info'}>{err || msg}</p>}
+      <ScheduleProposals p={p} existing={list} canWrite={write} onAdded={(m) => { setMsg(m); load(); }} />
       <div className="kpis" style={{ margin: '12px 0' }}>
         <Kpi label="Activities" value={String(list.length)} sub={span ? `${fdate(span.s)} to ${fdate(span.f)}` : 'None yet'} />
         <Kpi label="Complete" value={totalDays ? `${Math.round((earned / totalDays) * 100)}%` : '—'} sub="Weighted by duration" />

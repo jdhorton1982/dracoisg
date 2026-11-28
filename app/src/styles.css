@@ -660,3 +660,5 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .cv-doc--approved, .cv-doc--issued, .cv-doc--as_built { background: rgba(18, 183, 106, .14); color: var(--status-success-fg); }
 .cv-doc--void, .cv-doc--superseded { text-decoration: line-through; }
 .pm-table td.mono { white-space: nowrap; }
+.imp-start { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.imp-start input { width: auto; flex: none; }

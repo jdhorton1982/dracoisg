@@ -41,6 +41,8 @@ const ACTION: Record<string, string> = {
   'mcp.call': 'Assistant tool used',
   'estimate.document_read': 'Bid document read',
   'estimate.takeoff_submitted': 'Takeoff sent by assistant',
+  'project.schedule_proposed': 'Schedule activities sent by assistant', 'project.schedule_accepted': 'Assistant\'s schedule activities added', 'project.schedule_dismissed': 'Assistant\'s schedule list dismissed',
+  'project.submittals_proposed': 'Submittal register sent by assistant', 'project.submittals_accepted': 'Assistant\'s submittals created', 'project.submittals_dismissed': 'Assistant\'s submittal register dismissed',
 };
 
 // Record tables written by the shared trigger arrive as "<table>.insert|update|delete".

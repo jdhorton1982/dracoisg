@@ -25,6 +25,7 @@ import { ProposalPage, ProposalsList } from './Proposals';
 import { RecordFiles } from '../components/RecordFiles';
 import { useAuth } from '../lib/auth';
 import { Portfolio } from './Portfolio';
+import { SubmittalProposals } from './AssistantLists';
 import { CompanyDocuments, CompanySchedule, CompanySubmittals } from './CompanyViews';
 
 const lower = (d: LogDef) => (d.one === 'RFI' ? 'RFI' : d.one.toLowerCase());
@@ -402,6 +403,7 @@ function LogPage({ p, recs, reload, myRole }: Area) {
         {canWrite(myRole) && <button className="btn primary" onClick={() => setEditing('new')}>New {lower(def)}</button>}
       </ProjectHeader>
       {msg && <p className="info">{msg}</p>}
+      {def.kind === 'submittal' && <SubmittalProposals p={p} rows={rows} canWrite={canWrite(myRole)} onAdded={(m) => { setMsg(m); reload(); }} />}
       <div className="pm-toolbar">
         <input type="search" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={status} onChange={(e) => setStatus(e.target.value)}>

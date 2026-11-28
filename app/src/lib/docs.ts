@@ -41,6 +41,15 @@ export const STATUS_LABEL: Record<string, string> = { draft: 'Draft', in_review:
 export const isPdf = (r: Pick<Revision, 'mime_type' | 'file_name'>) => r.mime_type === 'application/pdf' || /\.pdf$/i.test(r.file_name);
 export const isImage = (r: Pick<Revision, 'mime_type' | 'file_name'>) => /^image\/(png|jpe?g|gif|webp)$/.test(r.mime_type) || /\.(png|jpe?g|gif|webp)$/i.test(r.file_name);
 
+async function saveRevisionText(revisionId: string, file: File | Blob, name: string, mime: string) {
+  try {
+    if (file.size > 40 * 1024 * 1024) return;
+    const m = await import('./estimateImport');
+    const text = mime === 'application/pdf' ? await m.pdfToText(await file.arrayBuffer()) : await m.fileText(new File([file], name, { type: mime }));
+    if (text && text.trim().length > 20) await supabase.rpc('set_revision_text', { p_revision: revisionId, p_text: text.slice(0, 400000) });
+  } catch { /* scanned or unreadable: the assistant falls back to the file itself */ }
+}
+
 export async function uploadRevision(o: {
   orgId: string; documentId?: string | null; projectId?: string | null; file: File | Blob; fileName: string; title?: string;
   revision?: string; note?: string; docNumber?: string; docType?: string; discipline?: string; moduleKey?: string;
@@ -57,6 +66,8 @@ export async function uploadRevision(o: {
   if (up.error) throw up.error;
   const fin = await supabase.rpc('finish_document_revision', { p_revision: row.revision_id });
   if (fin.error) throw fin.error;
+  // Text for an assistant to read through the connector. Best effort: the upload stands without it.
+  void saveRevisionText(row.revision_id, o.file, o.fileName, mime);
   return row;
 }
 
