@@ -30,7 +30,7 @@ export const APP_ICON: Record<string, { initials: string; color: string }> = {
   electrical_drawings: { initials: 'ED', color: 'var(--mod-electrical-dwg)' },
   materials: { initials: 'MP', color: 'var(--mod-materials)' },
   field_ops: { initials: 'FO', color: 'var(--mod-people)' },
-  weld_audit: { initials: 'WA', color: 'var(--mod-welding)' },
+  weld_audit: { initials: 'PA', color: 'var(--mod-welding)' },   // shown as Project Auditor
 };
 
 export function appIcon(key: string) {
