@@ -95,9 +95,15 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', vis); };
   }, [orgId, beat]);
 
+  // Texting needs two things: Draco's text service set up, and this company allowed to use it.
   useEffect(() => {
-    fetch(functionsUrl('chat') + '/ready').then((r) => r.json()).then((j) => setReady({ email: !!j.email, text: !!j.text })).catch(() => { /* stays off */ });
-  }, []);
+    let live = true;
+    Promise.all([
+      fetch(functionsUrl('chat') + '/ready').then((r) => r.json()).catch(() => ({})),
+      orgId ? supabase.rpc('chat_text_allowed', { p_org: orgId }).then((r) => r.data === true, () => false) : Promise.resolve(false),
+    ]).then(([j, allowed]) => { if (live) setReady({ email: !!j.email, text: !!j.text && allowed }); });
+    return () => { live = false; };
+  }, [orgId]);
 
   // New messages arrive live. The database only sends the ones this person is allowed to read.
   useEffect(() => {
