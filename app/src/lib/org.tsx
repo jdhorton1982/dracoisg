@@ -61,22 +61,13 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!current) { setModules([]); return; }
-    // Only modules the company has signed up for and that are in force today.
-    supabase.from('org_modules')
-      .select('module_key, active, starts_at, ends_at, modules(name, sort_order, standalone_url, category, company_wide, status)')
-      .eq('org_id', current.org_id).eq('active', true)
-      .then(({ data }) => {
-        const now = Date.now();
-        const rows = (data ?? []) as unknown as {
-          module_key: string; starts_at: string; ends_at: string | null;
-          modules: { name: string; sort_order: number; standalone_url: string | null; category: string; company_wide: boolean; status: string } | null }[];
-        setModules(rows
-          .filter((r) => r.modules && r.modules.status !== 'retired'
-            && Date.parse(r.starts_at) <= now && (!r.ends_at || Date.parse(r.ends_at) > now))
-          .sort((a, b) => (a.modules!.sort_order) - (b.modules!.sort_order))
-          .map((r) => ({ module_key: r.module_key, name: r.modules!.name, url: r.modules!.standalone_url,
-            category: r.modules!.category, company_wide: r.modules!.company_wide })));
-      });
+    // Only modules in force right now. The server decides that with its own clock: a browser
+    // a few seconds behind would otherwise hide a module that was switched on a moment ago.
+    supabase.rpc('org_active_modules', { p_org: current.org_id }).then(({ data }) => {
+      const rows = (data ?? []) as { module_key: string; name: string; standalone_url: string | null; category: string; company_wide: boolean }[];
+      setModules(rows.map((r) => ({ module_key: r.module_key, name: r.name, url: r.standalone_url,
+        category: r.category, company_wide: r.company_wide })));
+    });
   }, [current?.org_id, modulesTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshModules = useCallback(() => setModulesTick((n) => n + 1), []);

@@ -9,7 +9,7 @@ import { appIcon } from '../lib/apps';
 import { COMPANY_AREAS } from '../lib/industries';
 
 type Source = 'comp' | 'contract' | 'trial' | 'subscription';
-interface OrgModuleRow { key: string; source: Source; active: boolean; starts_at: string; ends_at: string | null; billed: boolean }
+interface OrgModuleRow { key: string; source: Source; active: boolean; starts_at: string; ends_at: string | null; billed: boolean; on: boolean; ended: boolean }
 interface AdminOrg {
   id: string; name: string; slug: string; plan_type: 'none' | 'single_app' | 'suite'; created_at: string;
   members: number; owner_email: string | null; industries: string[]; picks: string[]; modules: OrgModuleRow[];
@@ -19,10 +19,9 @@ interface CatModule { key: string; name: string; category: string; status: strin
 const SOURCE_LABEL: Record<Source, string> = { comp: 'Complimentary', contract: 'Contract', trial: 'Trial', subscription: 'Subscription' };
 const PLAN_LABEL: Record<AdminOrg['plan_type'], string> = { none: 'No plan yet', single_app: 'Single app', suite: 'Draco Suite' };
 
-/** On today: active, started, and not past its end date. */
-export function isOn(m: OrgModuleRow | undefined, now = Date.now()) {
-  return !!m && m.active && Date.parse(m.starts_at) <= now && (!m.ends_at || Date.parse(m.ends_at) > now);
-}
+/** On right now, as the server worked it out. Never compare dates with this computer's clock here:
+ *  one that runs a few seconds behind makes a module switched on a moment ago look off. */
+export const isOn = (m: OrgModuleRow | undefined) => !!m?.on;
 const day = (iso: string) => new Date(iso).toLocaleDateString();
 
 export function AdminConsole() {
@@ -181,7 +180,7 @@ export function AdminConsole() {
                   <ul className="adm-mods">
                     {g.items.map((m) => {
                       const row = byKey.get(m.key); const on = isOn(row); const ic = appIcon(m.key);
-                      const expired = !!row && row.active && !!row.ends_at && Date.parse(row.ends_at) <= Date.now();
+                      const expired = !!row?.ended;
                       return (
                         <li key={m.key} className={on ? 'on' : ''}>
                           <span className="dr-appicon" style={{ background: ic.color }}>{ic.initials}</span>
