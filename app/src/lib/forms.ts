@@ -217,16 +217,18 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
 
   // ---- boxed sections: a grey title bar, then a border drawn round whatever was laid out inside
   let box: { top: number } | null = null;
-  const X = () => (box ? M + PAD : M), IW = () => (box ? CW - 2 * PAD : CW);
-  const closeBox = () => { if (!box) return; y -= 3; page.drawRectangle({ x: M, y, width: CW, height: box.top - y, borderColor: INK, borderWidth: 0.8 }); box = null; y -= 10; };
+  // The strip being laid out: the full width, or one half of a two-column block.
+  let SX = M, SW = CW, inCol = false;
+  const X = () => (box ? SX + PAD : SX), IW = () => (box ? SW - 2 * PAD : SW);
+  const closeBox = () => { if (!box) return; y -= 3; page.drawRectangle({ x: SX, y, width: SW, height: box.top - y, borderColor: INK, borderWidth: 0.8 }); box = null; y -= 10; };
   const bar = (label: string) => {
-    page.drawRectangle({ x: M, y: y - 15, width: CW, height: 15, color: BAR });
-    page.drawLine({ start: { x: M, y: y - 15 }, end: { x: W - M, y: y - 15 }, thickness: 0.8, color: INK });
-    cap(fitCap(label, CW - 14, 7), M + PAD, y - 10.5, 7, bold, INK, 0.9);
+    page.drawRectangle({ x: SX, y: y - 15, width: SW, height: 15, color: BAR });
+    page.drawLine({ start: { x: SX, y: y - 15 }, end: { x: SX + SW, y: y - 15 }, thickness: 0.8, color: INK });
+    cap(fitCap(label, SW - 14, 7), SX + PAD, y - 10.5, 7, bold, INK, 0.9);
   };
   const openBox = (label: string) => { box = { top: y }; bar(label); y -= 24; };
   const need = (h: number) => {
-    if (y - h >= FOOT) return;
+    if (y - h >= FOOT || inCol) return;
     const was = box; if (was) { page.drawRectangle({ x: M, y: y + 2, width: CW, height: was.top - y - 2, borderColor: INK, borderWidth: 0.8 }); box = null; }
     footer(); page = pdf.addPage([W, H]); pageNo++; y = H - M; header(false); pageTop = y;
     if (was) { box = { top: y }; y -= 9; }
@@ -287,21 +289,23 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
   /** A lined writing area under its own grey bar (description, corrective action, comments). */
   const area = (f: FormField) => {
     const v = blank ? '' : String(rec.data[f.id] ?? '');
-    const lines = v ? wrap(v, font, 9.5, CW - 2 * PAD - 2) : [];
+    const lines = v ? wrap(v, font, 9.5, SW - 2 * PAD - 2) : [];
     const n = Math.max(lines.length, 2, (blank ? 4 : 2) + grow.lines + (nAreas < (grow.xl ?? 0) ? 1 : 0)); nAreas++;
     closeBox(); need(15 + Math.min(n, 4) * 15 + 12);
     box = { top: y }; bar(f.label); y -= 15;
-    for (let i = 0; i < n; i++) { need(15); y -= 15; if (lines[i]) page.drawText(lines[i]!, { x: M + PAD + 1, y: y + 3.5, size: 9.5, font, color: INK });
-      page.drawLine({ start: { x: M + PAD, y }, end: { x: W - M - PAD, y }, thickness: 0.4, color: LINE }); textField(`${f.id}_line${i + 1}`, M + PAD, y + 1, CW - 2 * PAD, 13); }
+    for (let i = 0; i < n; i++) { need(15); y -= 15; if (lines[i]) page.drawText(lines[i]!, { x: SX + PAD + 1, y: y + 3.5, size: 9.5, font, color: INK });
+      page.drawLine({ start: { x: SX + PAD, y }, end: { x: SX + SW - PAD, y }, thickness: 0.4, color: LINE }); textField(`${f.id}_line${i + 1}`, SX + PAD, y + 1, SW - 2 * PAD, 13); }
     y -= 6; closeBox();
   };
   const grid = (f: FormField) => {
     const cols = f.type === 'people' ? ['Name', 'Company / craft', 'Signature'] : (f.columns ?? ['Item']);
     const fixed = f.type === 'table' && !!f.rows?.length;
     const data = fixed ? fixedRows(f, blank ? [] : rec.data[f.id]) : blank ? [] : ((rec.data[f.id] as string[][] | undefined) ?? []).filter((r) => r.some((c) => c));
-    const rows = fixed ? data : [...data, ...Array.from({ length: Math.max(0, (blank ? Math.max(3, (f.type === 'people' ? 8 : 6) + grow.rows + (nGrids < (grow.xr ?? 0) ? 1 : 0)) : 1) - data.length) }, () => cols.map(() => ''))];
+    const rows = fixed ? data : [...data, ...Array.from({ length: Math.max(0, (blank ? Math.max(3, (f.minRows ?? (f.type === 'people' ? 8 : 6)) + grow.rows + (nGrids < (grow.xr ?? 0) ? 1 : 0)) : 1) - data.length) }, () => cols.map(() => ''))];
     const x0 = X(), tw = IW(), cw = tw / cols.length; nGrids++;
-    need(34 + 16); cap(fitCap(f.label, tw), x0, y - 6); y -= 11;
+    need(34 + 16);
+    // under its own section heading a table needs no second title
+    if (!(box && f.label.trim().toLowerCase() === (cols[0] ?? '').trim().toLowerCase())) { cap(fitCap(f.label, tw), x0, y - 6); y -= 11; }
     const headLines = cols.map((c) => wrap(c.toUpperCase(), bold, 6.4, cw - 8)); const hh = Math.max(...headLines.map((l) => l.length)) * 8 + 8;
     const drawHead = () => { page.drawRectangle({ x: x0, y: y - hh, width: tw, height: hh, color: BAR, borderColor: INK, borderWidth: 0.8 });
       headLines.forEach((ls, i) => { if (i) page.drawLine({ start: { x: x0 + i * cw, y }, end: { x: x0 + i * cw, y: y - hh }, thickness: 0.8, color: INK });
@@ -323,7 +327,9 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     y -= 10;
   };
 
-  const body = fields.filter((f) => f.type !== 'signature' && f.type !== 'hold_point' && f.type !== 'photo');
+  const allBody = fields.filter((f) => f.type !== 'signature' && f.type !== 'hold_point' && f.type !== 'photo');
+  const simple = (g?: FormField) => !!g && !['section', 'table', 'people', 'textarea', 'checkbox', 'multi'].includes(g.type);
+  const lay = (body: FormField[]) => {
   let pending: string | null = null;
   for (let i = 0; i < body.length; i++) {
     const f = body[i]!;
@@ -341,7 +347,13 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     }
     // short fields share a line: two halves side by side, or up to four in a row where the labels are short
     const next = body[i + 1];
-    const simple = (g?: FormField) => !!g && !['section', 'table', 'people', 'textarea', 'checkbox', 'multi'].includes(g.type);
+    // a form brought over from paper keeps its rows: as many boxes across as the sheet had
+    if (f.cols && simple(f)) {
+      const run = [f]; while (run.length < f.cols && simple(body[i + 1]) && body[i + 1]!.cols === f.cols && !body[i + 1]!.br) run.push(body[++i]!);
+      const gap = 14, w = (IW() - gap * (f.cols - 1)) / f.cols;
+      const h = Math.max(...run.map((g, k) => cell(g, X() + k * (w + gap), w, false)));
+      need(h); run.forEach((g, k) => cell(g, X() + k * (w + gap), w, true)); y -= h; continue;
+    }
     if (f.width === 'half' && simple(next) && next!.width === 'half') {
       const run = [f, next!]; i++;
       while (run.length < 4 && simple(body[i + 1]) && body[i + 1]!.width === 'half' && simple(body[i + 2]) && body[i + 2]!.width === 'half' && run.length === 2
@@ -355,6 +367,30 @@ async function build(o: PdfOpts, grow: Grow, target?: Target, final = false): Pr
     rowOf([f]);
   }
   closeBox();
+  };
+  // Rough height of a run of fields in one half, to decide whether a two-column block fits where it is.
+  const guess = (fs: FormField[]) => { let h = 0, row = 0, per = 1;
+    for (const f of fs) {
+      if (f.type === 'section') { h += 40; row = 0; continue; }
+      if (f.type === 'textarea') { h += (7 + grow.lines) * 15 + 34; row = 0; continue; }
+      if (f.type === 'table' || f.type === 'people') { h += 50 + ((f.rows?.length ?? f.minRows ?? 6) + grow.rows + 1) * 18; row = 0; continue; }
+      per = f.cols ?? (f.width === 'half' ? 2 : 1); if (row === 0 || f.br) { h += 42; row = 0; } row = (row + 1) % per;
+    } return h + 16; };
+  for (let i = 0; i < allBody.length;) {
+    let j = i;
+    if (!allBody[i]!.side) { while (j < allBody.length && !allBody[j]!.side) j++; lay(allBody.slice(i, j)); i = j; continue; }
+    while (j < allBody.length && allBody[j]!.side) j++;
+    const block = allBody.slice(i, j); i = j;
+    const left = block.filter((f) => f.side === 'left'), right = block.filter((f) => f.side === 'right');
+    const est = Math.max(guess(left), guess(right));
+    if (!left.length || !right.length || est > H - M - FOOT - 70) { lay(block); continue; }   // too tall for one page: one after the other
+    need(est);
+    const gap = 10, half = (CW - gap) / 2, y0 = y;
+    inCol = true; SW = half;
+    SX = M; lay(left); const yl = y;
+    y = y0; SX = M + half + gap; lay(right);
+    y = Math.min(y, yl); inCol = false; SX = M; SW = CW;
+  }
 
   // Photos: stored photos two to a row with captions; an older single photo kept inside the form prints full width
   if (!blank) for (const f of fields.filter((x) => x.type === 'photo')) {

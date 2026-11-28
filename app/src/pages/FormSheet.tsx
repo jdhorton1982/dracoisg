@@ -58,7 +58,7 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
     const cols = people ? ['Name', 'Company / craft'] : (f.columns ?? ['Item']);
     const fixed = !people && !!f.rows?.length;
     const rows = fixed ? fixedRows(f, data[f.id]) : (data[f.id] as string[][] | undefined) ?? [];
-    const shown = fixed ? rows.length : Math.max(rows.length + (disabled ? 0 : 1), disabled ? 1 : 4);
+    const shown = fixed ? rows.length : Math.max(rows.length + (disabled ? 0 : 1), disabled ? 1 : Math.min(f.minRows ?? 4, 8));
     const upd = (i: number, j: number, val: string) => {
       const r = Array.from({ length: Math.max(rows.length, i + 1) }, (_, k) => cols.map((_, c) => rows[k]?.[c] ?? ''));
       r[i]![j] = val; if (!fixed) while (r.length && r[r.length - 1]!.every((c) => !c)) r.pop();   // blank rows at the end are just paper
@@ -66,7 +66,7 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
     };
     return (
       <div className="sh-grid" key={f.id}>
-        <span className="sh-lab">{f.label}{req(f)}</span>
+        {f.label.trim().toLowerCase() !== (cols[0] ?? '').trim().toLowerCase() && <span className="sh-lab">{f.label}{req(f)}</span>}
         <div className="sh-scroll"><table>
           <thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}{people && <th>Signature</th>}</tr></thead>
           <tbody>{Array.from({ length: shown }, (_, i) => (
@@ -77,9 +77,10 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
   };
 
   // The same grouping the printed form uses, so the screen and the paper read alike.
+  const lay = (body: FormField[]): ReactNode[] => {
   const out: ReactNode[] = []; let box: { label: string; items: ReactNode[] } | null = null; let pending: string | null = null;
   const push = (n: ReactNode) => { if (box) box.items.push(n); else out.push(n); };
-  const close = () => { if (box) { out.push(<section className="sh-sec" key={`s${out.length}`}><h3>{box.label}</h3><div className="sh-secbody">{box.items}</div></section>); box = null; } };
+  const close = () => { if (box) { out.push(<section className="sh-sec" key={`s-${body[0]?.id}-${out.length}`}><h3>{box.label}</h3><div className="sh-secbody">{box.items}</div></section>); box = null; } };
   for (let i = 0; i < body.length; i++) {
     const f = body[i]!;
     if (f.type === 'section') { close(); pending = f.label; continue; }
@@ -100,6 +101,10 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
     }
     const next = body[i + 1];
     let run = [f];
+    if (f.cols && simple(f)) {   // a form brought over from paper keeps its rows
+      while (run.length < f.cols && simple(body[i + 1]) && body[i + 1]!.cols === f.cols && !body[i + 1]!.br) run.push(body[++i]!);
+      push(<div className={`sh-row sh-row--${f.cols}`} key={f.id}>{run.map(cell)}</div>); continue;
+    }
     if (f.width === 'half' && simple(next) && next!.width === 'half') {
       run = [f, next!]; i++;
       if (simple(body[i + 1]) && body[i + 1]!.width === 'half' && simple(body[i + 2]) && body[i + 2]!.width === 'half'
@@ -109,6 +114,17 @@ export function FormSheet({ rec, data, set, disabled, orgName, projectLabel, sub
     push(<div className={`sh-row sh-row--${n}`} key={f.id}>{run.map(cell)}</div>);
   }
   close();
+  return out;
+  };
+  // Two-column blocks stay side by side, as on the printed form.
+  const out: ReactNode[] = [];
+  for (let i = 0; i < body.length;) {
+    let j = i;
+    if (!body[i]!.side) { while (j < body.length && !body[j]!.side) j++; out.push(...lay(body.slice(i, j))); i = j; continue; }
+    while (j < body.length && body[j]!.side) j++;
+    const block = body.slice(i, j); i = j;
+    out.push(<div className="sh-two" key={`two${i}`}><div>{lay(block.filter((f) => f.side === 'left'))}</div><div>{lay(block.filter((f) => f.side === 'right'))}</div></div>);
+  }
 
   const status = rec.status === 'locked' ? 'Signed and locked' : rec.status === 'void' ? 'VOID' : rec.status === 'submitted' ? 'Waiting for sign-off' : 'Draft';
   return (

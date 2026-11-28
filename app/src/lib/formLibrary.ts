@@ -17,6 +17,9 @@ export interface FormField {
   min?: number; max?: number; unit?: string; columns?: string[];
   /** Table only: fixed row names printed down the first column (a form with a set list of rows to fill across). */
   rows?: string[]; witness?: boolean; on_pdf?: boolean; width?: 'half' | 'full';
+  /** Layout carried over from a printed form: how many boxes share this field's row, whether it starts a new row,
+   *  which half of a two-column block it sits in, and how many blank rows a table is drawn with. */
+  cols?: number; br?: boolean; side?: 'left' | 'right'; minRows?: number;
 }
 export interface FormDef { key: string; module: string; name: string; prefix: string; version: string; description: string; fields: FormField[] }
 

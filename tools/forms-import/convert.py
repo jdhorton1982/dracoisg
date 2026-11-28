@@ -25,8 +25,13 @@ def convert(path, app):
         b = slug(base); i = 2; k = b
         while k in used: k = f'{b}_{i}'; i += 1
         used.add(k); return k
-    def add(f): fields.append(f); return f
-    state = {'half': False, 'lastsec': None}
+    def add(f):
+        if state['side'] and f['type'] != 'signature': f['side'] = state['side']
+        if state['cols'] and f['type'] in ('text', 'date', 'yesno', 'picklist') and f.get('width') == 'half':
+            f['cols'] = state['cols']
+            if state['br']: f['br'] = True; state['br'] = False
+        fields.append(f); return f
+    state = {'half': False, 'lastsec': None, 'cols': 0, 'br': False, 'side': None}
     def choice(label, opts_el, key):
         opts = [txt(o) for o in opts_el.select('.opt')]; opts = [o for o in opts if o]
         if not opts: return add({'id': fid(key or label), 'type': 'checkbox', 'label': label})
@@ -37,10 +42,12 @@ def convert(path, app):
         return add({'id': fid(key or label), 'type': 'picklist' if single else 'multi', 'label': label, 'options': opts, **({'width': 'half'} if state['half'] and len(' '.join(opts)) < 26 else {})})
     def field(el):
         lab = txt(el.find('label'))
+        if re.fullmatch(r'(sheet|page)[ _]+of[ _]+', lab.lower()): return
         o = el.select_one('.opts')
         if o is not None: return choice(lab, o, o.get('data-field'))
         ln = el.select_one('.line, .ln, .lines, [data-field]')
         key = ln.get('data-field') if ln is not None else None
+        if el.select_one('[data-mirror]') is not None: return   # a box repeated from the first sheet
         area = ln is not None and ('lines' in cls(ln) or 'tall' in cls(ln))
         l = lab.lower()
         t = 'textarea' if area else 'date' if re.fullmatch(r'(.* )?date( .*)?', l) and not re.search(r'time|/|&|sign|by\b|and', l) else 'text'
@@ -119,6 +126,7 @@ def convert(path, app):
         cols = [heads[i] for i in range(n) if i not in numcol and heads[i]]
         if not cols: return
         f = {'id': fid(label), 'type': 'table', 'label': label, 'columns': cols[:12]}
+        if len(rows) >= 2: f['minRows'] = min(len(rows), 20)
         if len(filled) > 1: stats['tables_fixed'].append(f'{path}: {label} MULTI-FILLED {len(filled)}')
         add(f)
     def walk(el):
@@ -129,6 +137,14 @@ def convert(path, app):
             if ch.name in ('style', 'script') or set(c) & {'mast', 'hdr', 'foot', 'toolbar', 'note', 'scope', 'lede', 'sigcap'}: continue
             if 'sh' in c or 'bh' in c or ch.name in ('h2', 'h3'):
                 prev_heading = txt(ch); continue
+            if 'grp' in c:
+                gh = ch.select_one(':scope > .gh'); title = txt(gh)
+                sk = ch.select_one(':scope > .sketch')
+                if sk is not None:   # a box to draw or write in
+                    add({'id': fid(title), 'type': 'textarea', 'label': title, 'help': txt(sk.select_one('.sh'))}); prev_heading = None; continue
+                add({'id': fid('sec_' + title), 'type': 'section', 'label': title}); state['lastsec'] = title
+                if gh is not None: gh.extract()
+                walk(ch); prev_heading = None; continue
             if 'block' in c:
                 bh = ch.select_one(':scope > .bh'); title = txt(bh)
                 kids = [k for k in ch.children if isinstance(k, Tag) and 'bh' not in cls(k)]
@@ -160,9 +176,18 @@ def convert(path, app):
                 lb = re.sub(r'\s*/\s*(Date.*|Time.*)$', '', txt(ch.select_one('.siglabel'))).strip()
                 if lb: add({'id': fid('sig_' + lb), 'type': 'signature', 'label': lb, 'required': True})
                 continue
-            was = state['half']
-            if set(c) & {'grid', 'fr'}: state['half'] = not (set(c) & {'g1', 'c1'})
-            walk(ch); state['half'] = was
+            if 'twocol' in c:
+                sides = [k for k in ch.children if isinstance(k, Tag)]
+                for k, sd in zip(sides, ('left', 'right')):
+                    w = soup.new_tag('div'); k.replace_with(w); w.append(k)   # so the half itself is visited, not only what is inside it
+                    state['side'] = sd; walk(w)
+                state['side'] = None; continue
+            was = state['half'], state['cols']
+            if set(c) & {'grid', 'fr'}:
+                state['half'] = not (set(c) & {'g1', 'c1'})
+                n = next((int(x[1:]) for x in c if re.fullmatch(r'[gc]\d', x)), 0)
+                state['cols'] = n if 2 <= n <= 5 else 0; state['br'] = True
+            walk(ch); state['half'], state['cols'] = was
     state['ntab'] = len([t for t in soup.select('.sheet table') if 'ref-tbl' not in cls(t)])
     for sh in sheets: walk(sh)
     # tidy: drop sections with nothing under them, and a leading duplicate of the title

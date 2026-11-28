@@ -3,13 +3,16 @@
 // the tabs, columns, groups and job book order match the app exactly. Records
 // live in qc_records keyed by module + tab, fields in `data`.
 import { supabase } from './supabase';
+import SHEET_GROUPS from '../qc/_groups.json';
 
 export interface QcCol {
   key: string; label: string; type?: 'text' | 'textarea' | 'date' | 'number' | 'select' | 'multiselect' | 'checkbox' | 'file' | 'hidden' | 'linkPicker';
   options?: string[]; optionsFrom?: OptFrom | OptFrom[] | { tabs: true }; hideInTable?: boolean; group?: string; readonly?: boolean; step?: string; storeIn?: string;
 }
 interface OptFrom { module: string; valueKey: string }
-export interface QcTab { label: string; icon?: string; adminOnly?: boolean; cols: QcCol[] }
+export interface QcTab { label: string; icon?: string; adminOnly?: boolean; cols: QcCol[];
+  /** The section's fields in the order and under the headings of its printed form sheet (from src/qc/_groups.json). */
+  sheet?: [string, string[]][] }
 export interface QcConfig {
   module: string; source: string; synced_at: string; SPECIAL?: Record<string, string>;
   MODULE_CONFIG: Record<string, QcTab>; TAB_GROUPS: { label: string; tabs: string[] }[];
@@ -22,19 +25,26 @@ export interface QcRecord {
   created_by: string | null; updated_by: string | null; created_at: string; updated_at: string;
 }
 
+/** Hang each section's form-sheet headings on its tab, so a long record reads in the same blocks as the paper form. */
+function withSheets(cfg: QcConfig): QcConfig {
+  const g = (SHEET_GROUPS as unknown as Record<string, Record<string, [string, string[]][]>>)[cfg.module];
+  if (g) for (const [tab, sheet] of Object.entries(g)) if (cfg.MODULE_CONFIG[tab]) cfg.MODULE_CONFIG[tab]!.sheet = sheet;
+  return cfg;
+}
+
 export const QC_MODULES: Record<string, { name: string; load: () => Promise<QcConfig> }> = {
-  welding_qc: { name: 'Welding QC', load: () => import('../qc/welding_qc.json').then((m) => m.default as unknown as QcConfig) },
-  electrical_qc: { name: 'Electrical QC', load: () => import('../qc/electrical_qc.json').then((m) => m.default as unknown as QcConfig) },
-  mechanical_qc: { name: 'Mechanical QC', load: () => import('../qc/mechanical_qc.json').then((m) => m.default as unknown as QcConfig) },
-  turnaround_qc: { name: 'Turnaround & Outage QC', load: () => import('../qc/turnaround_qc.json').then((m) => m.default as unknown as QcConfig) },
-  shop_qc: { name: 'Fabrication Shop QC', load: () => import('../qc/shop_qc.json').then((m) => m.default as unknown as QcConfig) },
-  civil_qc: { name: 'Civil QC', load: () => import('../qc/civil_qc.json').then((m) => m.default as unknown as QcConfig) },
-  building_qc: { name: 'Building QC', load: () => import('../qc/building_qc.json').then((m) => m.default as unknown as QcConfig) },
-  residential_qc: { name: 'Residential QC', load: () => import('../qc/residential_qc.json').then((m) => m.default as unknown as QcConfig) },
-  hvac_plumbing_qc: { name: 'HVAC & Plumbing QC', load: () => import('../qc/hvac_plumbing_qc.json').then((m) => m.default as unknown as QcConfig) },
-  utility_td_qc: { name: 'Power Line & Substation QC', load: () => import('../qc/utility_td_qc.json').then((m) => m.default as unknown as QcConfig) },
-  gas_distribution_qc: { name: 'Gas Distribution QC', load: () => import('../qc/gas_distribution_qc.json').then((m) => m.default as unknown as QcConfig) },
-  commissioning_qc: { name: 'Commissioning QC', load: () => import('../qc/commissioning_qc.json').then((m) => m.default as unknown as QcConfig) },
+  welding_qc: { name: 'Welding QC', load: () => import('../qc/welding_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  electrical_qc: { name: 'Electrical QC', load: () => import('../qc/electrical_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  mechanical_qc: { name: 'Mechanical QC', load: () => import('../qc/mechanical_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  turnaround_qc: { name: 'Turnaround & Outage QC', load: () => import('../qc/turnaround_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  shop_qc: { name: 'Fabrication Shop QC', load: () => import('../qc/shop_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  civil_qc: { name: 'Civil QC', load: () => import('../qc/civil_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  building_qc: { name: 'Building QC', load: () => import('../qc/building_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  residential_qc: { name: 'Residential QC', load: () => import('../qc/residential_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  hvac_plumbing_qc: { name: 'HVAC & Plumbing QC', load: () => import('../qc/hvac_plumbing_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  utility_td_qc: { name: 'Power Line & Substation QC', load: () => import('../qc/utility_td_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  gas_distribution_qc: { name: 'Gas Distribution QC', load: () => import('../qc/gas_distribution_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
+  commissioning_qc: { name: 'Commissioning QC', load: () => import('../qc/commissioning_qc.json').then((m) => withSheets(m.default as unknown as QcConfig)) },
 };
 
 /** Tabs that are hand-built screens in the source apps, and where Draco handles them. */
@@ -62,6 +72,12 @@ export const tableCols = (t: QcTab) => t.cols.filter((c) => !c.hideInTable && c.
 export const formCols = (t: QcTab) => t.cols.filter((c) => c.type !== 'hidden');
 export function formGroups(t: QcTab) {
   const out: { title: string | null; cols: QcCol[] }[] = [];
+  if (t.sheet) {
+    const by = new Map(formCols(t).map((c) => [c.key, c])); const used = new Set<string>();
+    for (const [title, keys] of t.sheet) { const cols = keys.map((k) => by.get(k)).filter((c): c is QcCol => !!c); cols.forEach((c) => used.add(c.key)); if (cols.length) out.push({ title, cols }); }
+    const rest = formCols(t).filter((c) => !used.has(c.key)); if (rest.length) out.push({ title: 'Status and files', cols: rest });
+    return out;
+  }
   for (const c of formCols(t)) {
     if (c.group || !out.length) out.push({ title: c.group ?? null, cols: [] });
     out[out.length - 1].cols.push(c);
