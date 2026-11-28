@@ -662,3 +662,13 @@ html:not(.theme-glass):not(.theme-frost) .iso-editor { background: #f2f4f7; }
 .pm-table td.mono { white-space: nowrap; }
 .imp-start { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .imp-start input { width: auto; flex: none; }
+
+/* ---------- Collapsible rail (desktop) ---------- */
+.rail-collapse { display: none; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; margin-left: -8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-muted); cursor: pointer; }
+.rail-collapse:hover { background: var(--surface-subtle); color: var(--text); border-color: var(--line); }
+@media (min-width: 761px) {
+  .rail-collapse { display: inline-flex; }
+  .dr-app--norail { grid-template-columns: minmax(0, 1fr); }
+  .dr-app--norail .dr-app__rail { display: none; }
+}
+@media print { .rail-collapse { display: none; } }

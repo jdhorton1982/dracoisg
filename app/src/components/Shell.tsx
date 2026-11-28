@@ -14,6 +14,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [theme, setThemeState] = useState<Theme>(getTheme());
   const [menuOpen, setMenuOpen] = useState(false);
+  // Desktop: the rail can be put away for more room. Remembered on this device.
+  const [railHidden, setRailHidden] = useState(() => { try { return localStorage.getItem('draco.rail') === 'hidden'; } catch { return false; } });
+  function toggleRail() {
+    setRailHidden((h) => { try { localStorage.setItem('draco.rail', h ? 'shown' : 'hidden'); } catch { /* storage blocked: lasts this visit */ } return !h; });
+  }
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
   const email = session?.user.email ?? '';
@@ -43,8 +48,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="dr-root dr-app">
-      <aside className="dr-app__rail">
+    <div className={`dr-root dr-app ${railHidden ? 'dr-app--norail' : ''}`}>
+      <aside className="dr-app__rail" id="app-rail">
         <div className="dr-app__brand">
           <img src="/draco-dragon-mark.png" alt="" />
           <span>Draco Suite<small>{current?.org_name ?? 'Industrial Software Group'}</small></span>
@@ -112,6 +117,11 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <header className="dr-app__top">
+        <button type="button" className="rail-collapse" aria-controls="app-rail" aria-expanded={!railHidden} onClick={toggleRail}
+          title={railHidden ? 'Show the menu' : 'Hide the menu for more room'}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M6.5 3v12" stroke="currentColor" strokeWidth="1.5" />{railHidden && <rect x="2.5" y="3.5" width="3.5" height="11" fill="currentColor" opacity=".35" />}</svg>
+          <span className="sr-only">{railHidden ? 'Show the menu' : 'Hide the menu'}</span>
+        </button>
         <span className="dr-app__crumbs">{current?.org_name ?? 'Draco'} / <b>{crumb}</b></span>
         <span className="dr-app__spacer" />
         <details className="user-menu">
